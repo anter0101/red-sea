@@ -149,7 +149,9 @@ export const PolicyForm = ({
 
   /* ---------------------------- Data Fetching ----------------------------- */
 
-  const { policy, isGetPolicyPending } = useGetOnePolicy(journeyId ?? null);
+  // The combined office flow has no journey yet, so there is no policy to fetch.
+  const { policy, isGetPolicyPending } = useGetOnePolicy(journeyId ?? null, !!journeyId);
+  const isPolicySettled = !journeyId || !isGetPolicyPending;
   const { tripResponse } = useGetOneTrip(journeyId ?? null);
 
   const { createTripPolicyMutation, isCreateTripPolicyPending } = useCreateTripPolicy();
@@ -200,11 +202,13 @@ export const PolicyForm = ({
     }
   }, [isEditMode, policy, form]);
 
-  // Declared after the reset above, so a restored draft is not overwritten by the defaults.
+  // The reset above runs again when the policy request settles, so the draft is restored only
+  // after that; restoring earlier gets wiped by the defaults.
   const draft = useFormDraft({
     formKey: onPayload ? policyDraftKey(vehicleMode) : `trips:${journeyId}:policy`,
     form,
     enabled: !isEditMode,
+    ready: isPolicySettled,
   });
 
   /* ----------------------------- Submit Logic ----------------------------- */
