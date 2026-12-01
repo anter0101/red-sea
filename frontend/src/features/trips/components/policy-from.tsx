@@ -159,7 +159,7 @@ export const PolicyForm = ({
   // The combined office flow has no journey yet, so there is no policy to fetch.
   const { policy, isGetPolicyPending } = useGetOnePolicy(journeyId ?? null, !!journeyId);
   const isPolicySettled = !journeyId || !isGetPolicyPending;
-  const { tripResponse } = useGetOneTrip(journeyId ?? null);
+  const { tripResponse } = useGetOneTrip(journeyId ?? null, !!journeyId);
 
   const { createTripPolicyMutation, isCreateTripPolicyPending } = useCreateTripPolicy();
   const { editTripPolicyMutation, isEditTripPolicyLoading } = useEditTripPolicy(journeyId);
