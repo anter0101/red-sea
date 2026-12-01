@@ -106,7 +106,10 @@
     "IN quantity must be greater than 0": "كمية التوريد يجب أن تكون أكبر من صفر",
     "OUT quantity must be greater than 0": "كمية الصرف يجب أن تكون أكبر من صفر",
     "must be a date string": "يجب أن يكون تاريخاً صالحاً",
-    "must be a number conforming to the specified constraints": "يجب أن يكون رقماً ضمن القيود المحددة"
+    "must be a number conforming to the specified constraints": "يجب أن يكون رقماً ضمن القيود المحددة",
+    "This request is already being processed": "جاري حفظ هذا الطلب بالفعل، انتظر قليلاً",
+    "Idempotency-Key was already used for a different request": "مفتاح الطلب مستخدم لطلب مختلف، أعد المحاولة",
+    "Idempotency-Key is too long": "مفتاح الطلب طويل جداً"
   },
   "entities": {
     "Account": "الحساب",
