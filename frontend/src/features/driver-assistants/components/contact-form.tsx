@@ -15,7 +15,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import type { IContactRequest } from '@/types/contact/mutation-request';
 import type { IUser } from '@/types/user/index';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -203,8 +202,8 @@ const DriverAssistantContactForm = ({
           <Button type="button" variant="outline" onClick={onPrevious}>
             {t('buttons.previous')}
           </Button>
-          <Button type="submit" disabled={isCreateContactPending || isUpdateContactPending}>
-            {(isCreateContactPending || isUpdateContactPending) && <Spinner />} {t('buttons.next')}
+          <Button type="submit" loading={isCreateContactPending || isUpdateContactPending}>
+            {t('buttons.next')}
           </Button>
         </div>
       </form>

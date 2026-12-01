@@ -31,7 +31,6 @@ import {
   type OfficeJourneyFormValues,
   paysTransportSupplier,
 } from '../types/office-journey-schema';
-import { saveOfficeJourneyDraft } from '../utils/office-journey-draft';
 
 import CustodyEmployeePicker from './custody-employee-picker';
 
@@ -43,6 +42,8 @@ interface OfficeJourneyStepCustodyProps {
   transportSuppliers: Array<{ id: number; name: string }>;
   isSubmitting: boolean;
   restoredFromDraft?: boolean;
+  /** Saves the draft before leaving to request custody, so the form resumes on return. */
+  onBeforeCustodyRequest?: () => void;
   /** Admins pick the office and employee the custody is taken from instead of using their own. */
   isAdmin?: boolean;
   onPrevious: () => void;
@@ -57,6 +58,7 @@ export default function OfficeJourneyStepCustody({
   transportSuppliers,
   isSubmitting,
   restoredFromDraft = false,
+  onBeforeCustodyRequest,
   isAdmin = false,
   onPrevious,
   onSubmit,
@@ -86,11 +88,7 @@ export default function OfficeJourneyStepCustody({
   }, [hasNoCustody, form]);
 
   const goCreateAskForCustody = () => {
-    saveOfficeJourneyDraft({
-      vehicleMode,
-      step: 2,
-      values: form.getValues(),
-    });
+    onBeforeCustodyRequest?.();
     const slug = vehicleModeToSlug(vehicleMode);
     router.push(`/office-requests/create?type=ASK_FOR_CUSTODY&returnTo=/office/${slug}`);
   };
@@ -146,7 +144,7 @@ export default function OfficeJourneyStepCustody({
           <div className="flex flex-col gap-1">
             <Label>{t('transportSupplier')}</Label>
             <Select
-              value={form.watch('transportSupplierId') || undefined}
+              value={form.watch('transportSupplierId') ?? ''}
               onValueChange={(v) =>
                 form.setValue('transportSupplierId', v, { shouldValidate: true })
               }
@@ -202,7 +200,7 @@ export default function OfficeJourneyStepCustody({
           <Button type="button" variant="outline" onClick={onPrevious}>
             {t('previous')}
           </Button>
-          <Button type="submit" disabled={isSubmitting || hasNoCustody}>
+          <Button type="submit" loading={isSubmitting} disabled={hasNoCustody}>
             {t('save')}
           </Button>
         </div>

@@ -48,7 +48,9 @@ export default function UpdateVehicleStatusDialog({
   }, [open, currentStatus]);
 
   const handleSave = () => {
-    if (!status) return;
+    if (!status) {
+      return;
+    }
     onSave(status as VehicleStatus);
   };
 
@@ -84,8 +86,8 @@ export default function UpdateVehicleStatusDialog({
           >
             {t('cancel')}
           </Button>
-          <Button type="button" onClick={handleSave} disabled={isPending || !status}>
-            {isPending ? t('saving') : t('save')}
+          <Button type="button" onClick={handleSave} loading={isPending} disabled={!status}>
+            {t('save')}
           </Button>
         </DialogFooter>
       </DialogContent>

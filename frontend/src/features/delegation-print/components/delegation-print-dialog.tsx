@@ -35,7 +35,9 @@ export function DelegationPrintDialog({
     contentRef: printRef,
     documentTitle: `Journey-${journeyId}`,
     onAfterPrint: () => {
-      if (!markPrintedOnSuccess) return;
+      if (!markPrintedOnSuccess) {
+        return;
+      }
       void markPrintedMutation(journeyId).then(() => onOpenChange(false));
     },
   });
@@ -56,8 +58,7 @@ export function DelegationPrintDialog({
             <PrintableCard ref={printRef} data={tripResponse as ITripResponse} />
 
             <div className="flex items-center justify-center">
-              <Button onClick={handlePrint} disabled={isMarkPrintedPending}>
-                {isMarkPrintedPending && <Spinner className="mr-2" />}
+              <Button onClick={handlePrint} loading={isMarkPrintedPending}>
                 {t('print.delegation')}
               </Button>
             </div>

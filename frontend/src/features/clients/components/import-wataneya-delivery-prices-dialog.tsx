@@ -27,12 +27,15 @@ interface ImportWataneyaDeliveryPricesDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   clientId: string;
+  /** Called after prices were saved, e.g. to go back to the form that needed them. */
+  onImported?: () => void;
 }
 
 export default function ImportWataneyaDeliveryPricesDialog({
   open,
   onOpenChange,
   clientId,
+  onImported,
 }: ImportWataneyaDeliveryPricesDialogProps) {
   const router = useRouter();
   const t = useTranslations('clients.delivery-prices');
@@ -184,6 +187,9 @@ export default function ImportWataneyaDeliveryPricesDialog({
         onOpenChange(false);
         resetState();
         router.refresh();
+        if (errorCount === 0) {
+          onImported?.();
+        }
       }
 
       if (errorCount > 0) {
@@ -371,9 +377,10 @@ export default function ImportWataneyaDeliveryPricesDialog({
           </Button>
           <Button
             onClick={handleImport}
-            disabled={!canImport || isCreateDeliveryPricePending || isProcessing}
+            loading={isCreateDeliveryPricePending || isProcessing}
+            disabled={!canImport}
           >
-            {isProcessing ? t('saving') : t('import.confirm')}
+            {t('import.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

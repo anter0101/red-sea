@@ -83,7 +83,6 @@ src/features/{feature}/
   types/        # Zod schemas + inferred types
   enums/        # Domain enums
   utils/        # Pure helpers (e.g., Excel export)
-  store/        # Zustand stores (only for multi-step forms with persisted state)
   constants/    # Static data
   mappers/      # Field mapping for display
 ```
@@ -92,10 +91,16 @@ Current features: `branches`, `cars`, `clients`, `drivers`, `driver-assistants`,
 
 ### Forms
 
-Simple forms use React Hook Form + Zod via `@hookform/resolvers/zod`. Multi-step forms come in two flavors:
+Simple forms use React Hook Form + Zod via `@hookform/resolvers/zod`. Wizards (cars, trailers, drivers, driver-assistants, office journey) keep the step and the created entity ID in component state; each step fetches/updates the partial entity.
 
-- **Zustand-persisted** (drivers, driver-assistants): form state survives page refresh via `localStorage`; store is in `features/{feature}/store/`.
-- **Local state wizard** (cars): `CarFormWizard` manages step + entity ID in component state, each step fetches/updates the partial entity.
+**Drafts.** Create forms and wizards survive leaving the page through one Zustand store, `src/stores/form-drafts.store.ts` (persisted to `localStorage`, keyed by user ID, dropped after 7 days and on logout from the header):
+
+- `useFormDraft({ formKey, form, enabled, dateFields })` from `src/hooks/use-form-draft.ts` restores and autosaves a form. Pass `enabled: false` in edit mode, list `z.date()` fields in `dateFields`, and call `clear()` in the create `onSuccess`. Files are never stored.
+- `useWizardDraft(formKey)` stores a wizard's step and IDs.
+- Show `<DraftBanner restoredAt onStartOver />` (`components/common/draft-banner.tsx`) at the top of the form.
+- If the form resets to its defaults in an effect, call `useFormDraft` after that effect.
+
+**Saving.** Mutations go through `useLockedMutation` (`src/hooks/base/locked-mutation.ts`, already used by `useCreate`/`usePut`/`useDelete`), which ignores a second call while one is running. Save buttons use `<Button loading={isPending}>`. The axios client adds an `Idempotency-Key` to every JSON POST, reused for the same request for 2 minutes, and the backend replays the first response instead of creating twice.
 
 ### Tables
 
@@ -110,7 +115,7 @@ Simple forms use React Hook Form + Zod via `@hookform/resolvers/zod`. Multi-step
 
 ### State Management
 
-TanStack Query owns server state. Zustand is used only for multi-step create flows where partial data must survive navigation between steps (persisted to localStorage, file images excluded from persistence).
+TanStack Query owns server state. Zustand holds only form drafts (`src/stores/form-drafts.store.ts`, see Forms).
 
 ### Path Alias
 

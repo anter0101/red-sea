@@ -1,13 +1,15 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 
-import client from '@/lib/client';
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import { getApiErrorMessage } from '@/lib/api-error';
+import client from '@/lib/client';
 import queryClient from '@/lib/query-client';
+import { useQuery } from '@tanstack/react-query';
+
+import type { IPhysicalAttachmentCheck } from '../types';
 
 import { physicalAttachmentsQueryKey } from './get-list';
-import type { IPhysicalAttachmentCheck } from '../types';
 
 export function useGetAttachmentChecks(id?: number | null, enabled = true) {
   return useQuery({
@@ -26,7 +28,7 @@ export function useRecordAttachmentCheck() {
   const locale = useLocale();
   const t = useTranslations('common.message');
 
-  return useMutation({
+  return useLockedMutation({
     mutationFn: async ({ id, checked }: { id: number; checked: boolean }) => {
       const res = await client.post<IPhysicalAttachmentCheck>(
         `/api/physical-attachments/${id}/checks`,

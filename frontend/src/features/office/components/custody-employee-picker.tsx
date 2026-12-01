@@ -34,7 +34,9 @@ export default function CustodyEmployeePicker({ form }: CustodyEmployeePickerPro
 
   const onBranchChange = (value: string) => {
     form.setValue('custodyBranchId', value, { shouldValidate: true });
-    form.setValue('custodyEmployeeId', '', { shouldValidate: true });
+    // A new office needs a new employee, but that is not an error until the user saves.
+    form.setValue('custodyEmployeeId', '');
+    form.clearErrors('custodyEmployeeId');
     form.setValue('custodyAmount', '');
   };
 
@@ -50,7 +52,7 @@ export default function CustodyEmployeePicker({ form }: CustodyEmployeePickerPro
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="flex flex-col gap-1">
         <Label>{t('custodyOffice')}</Label>
-        <Select value={branchId || undefined} onValueChange={onBranchChange}>
+        <Select value={branchId ?? ''} onValueChange={onBranchChange}>
           <SelectTrigger className="w-full" aria-label={t('custodyOffice')}>
             <SelectValue placeholder={t('custodyOfficePlaceholder')} />
           </SelectTrigger>
@@ -70,7 +72,7 @@ export default function CustodyEmployeePicker({ form }: CustodyEmployeePickerPro
       <div className="flex flex-col gap-1">
         <Label>{t('custodyEmployee')}</Label>
         <Select
-          value={employeeId || undefined}
+          value={employeeId ?? ''}
           onValueChange={onEmployeeChange}
           disabled={!branchId || showNoEmployees}
         >

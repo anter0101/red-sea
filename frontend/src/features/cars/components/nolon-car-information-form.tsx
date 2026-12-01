@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import PlateInput from '@/components/common/plate-input';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -21,10 +22,14 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCreateCar } from '@/features/cars/apis/create';
 import { useUpdateCar } from '@/features/cars/apis/update';
-import { NolonCarSchema, type INolonCarFormValues } from '@/features/cars/types';
-import { buildNolonCarMutationPayload, compactPlateLetters } from '@/features/cars/utils/nolon-car-payload';
-import type { ICar } from '@/types';
+import { type INolonCarFormValues, NolonCarSchema } from '@/features/cars/types';
+import {
+  buildNolonCarMutationPayload,
+  compactPlateLetters,
+} from '@/features/cars/utils/nolon-car-payload';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { cn } from '@/lib/utils';
+import type { ICar } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface NolonCarInformationFormProps {
@@ -72,6 +77,14 @@ export default function NolonCarInformationForm({
     mode: 'onChange',
   });
 
+  // Only a new car is drafted: once it exists, this step loads it from the server.
+  const infoDraft = useFormDraft({
+    formKey: 'cars:create:nolon',
+    form,
+    enabled: !car,
+    dateFields: ['licenseExpiryDate'],
+  });
+
   useEffect(() => {
     if (car) {
       form.reset(defaultValues);
@@ -82,15 +95,13 @@ export default function NolonCarInformationForm({
     const payload = buildNolonCarMutationPayload(data);
 
     if (isEditMode) {
-      updateCarMutation(
-        { id: car.id, data: payload },
-        { onSuccess: () => onFinish?.() },
-      );
+      updateCarMutation({ id: car.id, data: payload }, { onSuccess: () => onFinish?.() });
       return;
     }
 
     createCarMutation(payload, {
       onSuccess: (createdCar) => {
+        infoDraft.clear();
         if (setCarId && createdCar?.id) {
           setCarId(createdCar.id);
         }
@@ -102,6 +113,7 @@ export default function NolonCarInformationForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <DraftBanner restoredAt={infoDraft.restoredAt} onStartOver={infoDraft.discard} />
         <h2 className="text-xl font-semibold text-right">{t('ownership.types.NOLON_CAR')}</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6" dir="rtl">
@@ -216,8 +228,8 @@ export default function NolonCarInformationForm({
           >
             {t('buttons.previous')}
           </Button>
-          <Button type="submit" disabled={isPending || isCarLoading}>
-            {isPending ? t('buttons.loading') : t('buttons.save')}
+          <Button type="submit" loading={isPending || isCarLoading}>
+            {t('buttons.save')}
           </Button>
         </div>
       </form>

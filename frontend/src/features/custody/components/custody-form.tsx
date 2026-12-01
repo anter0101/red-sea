@@ -1,11 +1,11 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -20,12 +20,14 @@ import { useGetAllAccounts } from '@/features/accounting/accounts/api/get-all';
 import { useGetAllDrivers } from '@/features/drivers/api/get-all';
 import { useGetAllEmployees } from '@/features/employees/api/get-all';
 import { useGetAllJourneys } from '@/features/trips/api/get-all/get-all-journeys';
+import { useFormDraft } from '@/hooks/use-form-draft';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreateCustody } from '../api/create';
 import { useGetOneCustody } from '../api/get-one';
 import { useUpdateCustody } from '../api/update';
 import { CUSTODY_STATUSES } from '../enums/custody-status';
-import { custodyFormSchema, toCustodyBody, type CustodyFormValues } from '../types';
+import { custodyFormSchema, type CustodyFormValues, toCustodyBody } from '../types';
 
 const EMPTY: CustodyFormValues = {
   employeeId: '',
@@ -60,6 +62,12 @@ export default function CustodyForm({ id }: CustodyFormProps) {
     defaultValues: EMPTY,
   });
 
+  const draft = useFormDraft({
+    formKey: 'custody:create',
+    form,
+    enabled: !isEditing,
+  });
+
   useEffect(() => {
     if (isEditing && custody) {
       form.reset({
@@ -75,9 +83,22 @@ export default function CustodyForm({ id }: CustodyFormProps) {
   const onSubmit = (values: CustodyFormValues) => {
     const body = toCustodyBody(values);
     if (isEditing && id) {
-      updateCustodyMutation({ id, data: body }, { onSuccess: () => router.push(`/custody/${id}`) });
+      updateCustodyMutation(
+        { id, data: body },
+        {
+          onSuccess: () => {
+            draft.clear();
+            router.push(`/custody/${id}`);
+          },
+        },
+      );
     } else {
-      createCustodyMutation(body, { onSuccess: () => router.push('/custody') });
+      createCustodyMutation(body, {
+        onSuccess: () => {
+          draft.clear();
+          router.push('/custody');
+        },
+      });
     }
   };
 
@@ -92,6 +113,7 @@ export default function CustodyForm({ id }: CustodyFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         <FormField
           control={form.control}
           name="employeeId"
@@ -220,8 +242,7 @@ export default function CustodyForm({ id }: CustodyFormProps) {
           >
             {t('form.cancel')}
           </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending && <Spinner className="mr-2" />}
+          <Button type="submit" loading={isPending}>
             {t('form.save')}
           </Button>
         </div>

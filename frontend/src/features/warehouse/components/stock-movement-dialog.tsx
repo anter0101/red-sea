@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { type Resolver, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
@@ -29,15 +28,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreateStockMovement } from '../api/create-stock-movement';
 import { useGetOneProduct } from '../api/get-one';
-import {
-  ProductCondition,
-  ProductConditionLabels,
-  StockMovementType,
-} from '../types/products';
+import { ProductCondition, ProductConditionLabels, StockMovementType } from '../types/products';
 
 const schema = z.object({
   quantity: z.coerce.number().int().min(1, 'الكمية يجب أن تكون أكبر من صفر'),
@@ -88,7 +83,9 @@ export default function StockMovementDialog({
   });
 
   useEffect(() => {
-    if (!open || !ProductInfo) return;
+    if (!open || !ProductInfo) {
+      return;
+    }
     form.reset({
       quantity: 1,
       unit: ProductInfo.unit ?? '',
@@ -96,9 +93,7 @@ export default function StockMovementDialog({
       weightNote: '',
       condition: ProductInfo.condition,
       manufacturingYear: ProductInfo.manufacturingYear,
-      purchaseDate: ProductInfo.purchaseDate
-        ? String(ProductInfo.purchaseDate).slice(0, 10)
-        : '',
+      purchaseDate: ProductInfo.purchaseDate ? String(ProductInfo.purchaseDate).slice(0, 10) : '',
       expiryDate: ProductInfo.expiryDate ? String(ProductInfo.expiryDate).slice(0, 10) : '',
       reason: '',
       notes: '',
@@ -289,8 +284,7 @@ export default function StockMovementDialog({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 إلغاء
               </Button>
-              <Button type="submit" disabled={isCreateStockMovementPending}>
-                {isCreateStockMovementPending && <Spinner className="mr-2" />}
+              <Button type="submit" loading={isCreateStockMovementPending}>
                 تأكيد
               </Button>
             </DialogFooter>

@@ -15,6 +15,7 @@ import {
   type TirePositionKey,
   VehicleChassisOverview,
 } from '@/components/common/axle-overview';
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -35,6 +36,7 @@ import {
   transformFormToApiPayload,
   transformFormToUpdatePayload,
 } from '@/features/trailers/utils/location-mapping';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { cn } from '@/lib/utils';
 import type { ITrailer } from '@/types';
 import type { IAxleFormValues } from '@/types/axles';
@@ -99,10 +101,20 @@ const AxleForm = ({ onNext, onPrevious, trailerId, trailer, isTrailerLoading }: 
     mode: 'onChange',
   });
 
+  // Tires entered with "save tire & next" are only sent on Next, so they are kept as a draft.
+  const axleDraft = useFormDraft({
+    formKey: `trailers:${trailerId}:axles`,
+    form,
+    enabled: !!trailerId,
+    ready: !!trailer && !isTrailerLoading,
+    dateFields: ['createdDate', 'updatedDate'],
+  });
+
   const watchedAxles = form.watch('axles');
 
   useEffect(() => {
-    if (trailerId) {
+    // A refetch of the trailer must not wipe tires the user entered but has not saved yet.
+    if (trailerId && !form.formState.isDirty) {
       const currentAxles = form.getValues('axles');
       if (trailer || currentAxles.length !== axleCount) {
         const formValues = transformApiAxlesToForm(trailer?.axles, axleCount, trailerId);
@@ -124,6 +136,7 @@ const AxleForm = ({ onNext, onPrevious, trailerId, trailer, isTrailerLoading }: 
       updateAxleMutation(bulkPayload, {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ['trailers'] });
+          axleDraft.clear();
           onNext();
         },
       });
@@ -132,6 +145,7 @@ const AxleForm = ({ onNext, onPrevious, trailerId, trailer, isTrailerLoading }: 
       createAxleMutation(apiPayload, {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ['trailers'] });
+          axleDraft.clear();
           onNext();
         },
       });
@@ -211,9 +225,17 @@ const AxleForm = ({ onNext, onPrevious, trailerId, trailer, isTrailerLoading }: 
       ?.focus();
   }, [axleIndex, positionKey]);
 
+  const startOver = () => {
+    axleDraft.clear();
+    if (trailerId) {
+      form.reset(transformApiAxlesToForm(trailer?.axles, axleCount, trailerId));
+    }
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <DraftBanner restoredAt={axleDraft.restoredAt} onStartOver={startOver} />
         <div className="grid grid-cols-1 gap-4 lg:h-[calc(100dvh-18rem)] lg:min-h-[22rem] lg:grid-cols-2">
           <div className="h-[min(42dvh,20rem)] min-h-0 lg:h-full">
             <VehicleChassisOverview
@@ -397,8 +419,8 @@ const AxleForm = ({ onNext, onPrevious, trailerId, trailer, isTrailerLoading }: 
           >
             {t('buttons.previous')}
           </Button>
-          <Button ref={submitRef} type="submit" disabled={isPending || isTrailerLoading}>
-            {isPending ? t('buttons.loading') : t('buttons.next')}
+          <Button ref={submitRef} type="submit" loading={isPending || isTrailerLoading}>
+            {t('buttons.next')}
           </Button>
         </div>
       </form>

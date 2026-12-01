@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { format } from 'date-fns';
 import { CalendarIcon, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -28,19 +28,20 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
+import type { SalaryTypes } from '@/enums/salary-types';
 import { UserRoles } from '@/enums/users/user-roles';
 import { UserStatus } from '@/enums/users/user-status';
-import { SalaryTypes } from '@/enums/salary-types';
-import { cn } from '@/lib/utils';
-
 import { useCreateEmployee } from '@/features/employees/api/create';
-import { useUpdateEmployee } from '@/features/employees/api/update';
 import { useGetOneEmployee } from '@/features/employees/api/get-one';
+import { useUpdateEmployee } from '@/features/employees/api/update';
 import type { IEmployee } from '@/features/employees/types';
 import {
-  createEmployeeSchema,
   type CreateEmployeeFormValues,
+  createEmployeeSchema,
 } from '@/features/employees/types/employee-schema';
+import { useFormDraft } from '@/hooks/use-form-draft';
+import { cn } from '@/lib/utils';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface EmployeeFormProps {
   branchId: number;
@@ -78,6 +79,13 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
       status: 'AVAILABLE',
       activated: true,
     },
+  });
+
+  const draft = useFormDraft({
+    formKey: `branches:${branchId}:employees:create`,
+    form,
+    enabled: !isEdit,
+    dateFields: ['personalIdExpiryDate', 'joinDate'],
   });
 
   useEffect(() => {
@@ -144,6 +152,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
         { id: employee.id, data: employeeData },
         {
           onSuccess: () => {
+            draft.clear();
             router.push(`/branches/${branchId}/employees/${employee.id}`);
           },
         },
@@ -158,6 +167,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
 
     createEmployeeMutation(employeeData, {
       onSuccess: () => {
+        draft.clear();
         router.push(`/branches/${branchId}`);
       },
     });
@@ -181,6 +191,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
           <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
@@ -258,11 +269,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
                       tabIndex={-1}
                       aria-label={showPassword ? t('hide-password') : t('show-password')}
                     >
-                      {showPassword ? (
-                        <Eye className="h-4 w-4" />
-                      ) : (
-                        <EyeOff className="h-4 w-4" />
-                      )}
+                      {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                     </Button>
                   </div>
                   <FormMessage />
@@ -293,9 +300,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
                       className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
                       tabIndex={-1}
-                      aria-label={
-                        showConfirmPassword ? t('hide-password') : t('show-password')
-                      }
+                      aria-label={showConfirmPassword ? t('hide-password') : t('show-password')}
                     >
                       {showConfirmPassword ? (
                         <Eye className="h-4 w-4" />
@@ -463,8 +468,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
           )}
 
           <div className="flex gap-2 pt-4 justify-end">
-            <Button type="submit" disabled={isLoading}>
-              {isLoading && <Spinner className="mr-2" />}
+            <Button type="submit" loading={isLoading}>
               {isEdit ? t('buttons.save') : t('add-employee')}
             </Button>
             <Button type="button" variant="outline" onClick={() => router.back()}>

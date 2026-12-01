@@ -25,7 +25,6 @@ import {
   type OfficeJourneyFormValues,
 } from '../types/office-journey-schema';
 import { filterByOwnership } from '../utils/filter-by-ownership';
-import { clearOfficeJourneyDraft } from '../utils/office-journey-draft';
 
 export function useOfficeJourneyForm(
   vehicleMode: VehicleMode,
@@ -99,7 +98,6 @@ export function useOfficeJourneyForm(
     const payload = buildOfficeJourneyPayload(values);
     createOfficeJourneyMutation(payload, {
       onSuccess: (data) => {
-        clearOfficeJourneyDraft();
         form.reset({ ...emptyOfficeJourneyValues, vehicleMode });
         onCreated(data.id);
       },

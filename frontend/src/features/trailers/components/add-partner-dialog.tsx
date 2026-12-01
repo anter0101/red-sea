@@ -240,7 +240,7 @@ const AddPartnerDialog = ({
               >
                 {t('cancel')}
               </Button>
-              <Button type="submit" disabled={isCreatePartnerPending}>
+              <Button type="submit" loading={isCreatePartnerPending}>
                 {isCreatePartnerPending ? t('saving') : t('save')}
               </Button>
             </DialogFooter>

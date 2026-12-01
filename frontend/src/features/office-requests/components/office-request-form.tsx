@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useEffect } from 'react';
-
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -24,18 +23,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useGetUnprintedJourneys } from '@/features/delegation-print/api/get-unprinted';
-
-import { resolveSafeOfficeReturnTo } from '@/features/office/utils/office-journey-draft';
+import { resolveSafeOfficeReturnTo } from '@/features/office/utils/office-return-to';
+import { useFormDraft } from '@/hooks/use-form-draft';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreateOfficeRequest } from '../api/create';
 import { OFFICE_REQUEST_TYPES, type OfficeRequestType } from '../enums/office-request-type';
 import {
   officeRequestFormSchema,
-  toOfficeRequestBody,
   type OfficeRequestFormValues,
+  toOfficeRequestBody,
 } from '../types';
 
 const EMPTY: OfficeRequestFormValues = {
@@ -68,6 +67,12 @@ export default function OfficeRequestForm() {
     },
   });
 
+  const draft = useFormDraft({
+    formKey: `office-requests:create:${resolveInitialType(searchParams.get('type'))}`,
+    form,
+    enabled: true,
+  });
+
   useEffect(() => {
     const type = resolveInitialType(searchParams.get('type'));
     if (type !== form.getValues('type')) {
@@ -82,13 +87,17 @@ export default function OfficeRequestForm() {
   const onSubmit = (values: OfficeRequestFormValues) => {
     const returnTo = resolveSafeOfficeReturnTo(searchParams.get('returnTo'));
     createOfficeRequestMutation(toOfficeRequestBody(values), {
-      onSuccess: () => router.push(returnTo ?? '/office-requests'),
+      onSuccess: () => {
+        draft.clear();
+        router.push(returnTo ?? '/office-requests');
+      },
     });
   };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" dir="rtl">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         <FormField
           control={form.control}
           name="type"
@@ -203,8 +212,7 @@ export default function OfficeRequestForm() {
           >
             {t('form.cancel')}
           </Button>
-          <Button type="submit" disabled={isCreateOfficeRequestPending}>
-            {isCreateOfficeRequestPending && <Spinner className="mr-2" />}
+          <Button type="submit" loading={isCreateOfficeRequestPending}>
             {t('form.save')}
           </Button>
         </div>

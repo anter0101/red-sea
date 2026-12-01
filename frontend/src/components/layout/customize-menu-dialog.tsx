@@ -57,7 +57,9 @@ export default function CustomizeMenuDialog({
   const move = (index: number, direction: -1 | 1) => {
     setDraftItems((prev) => {
       const target = index + direction;
-      if (target < 0 || target >= prev.length) {return prev;}
+      if (target < 0 || target >= prev.length) {
+        return prev;
+      }
       const next = [...prev];
       [next[index], next[target]] = [next[target], next[index]];
       return next;
@@ -134,7 +136,7 @@ export default function CustomizeMenuDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             إلغاء
           </Button>
-          <Button type="button" onClick={handleSave} disabled={isSaving}>
+          <Button type="button" onClick={handleSave} loading={isSaving}>
             حفظ
           </Button>
         </DialogFooter>

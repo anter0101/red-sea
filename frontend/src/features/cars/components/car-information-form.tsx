@@ -6,6 +6,8 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
+import PlateInput from '@/components/common/plate-input';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -28,7 +30,6 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import PlateInput from '@/components/common/plate-input';
 import { VehicleColors } from '@/data/vehicle-colors';
 import { OwnerShipTypes } from '@/enums/ownership';
 import { VehicleStatus } from '@/enums/vehicle-status';
@@ -37,10 +38,11 @@ import { useCreateCar } from '@/features/cars/apis/create';
 import { useUpdateCar } from '@/features/cars/apis/update';
 import CarManufacturerDropDown from '@/features/cars/components/manufacturer';
 import CarModelDropDown from '@/features/cars/components/model';
-import type { ICar } from '@/types';
 import { CarsSchema, type ICarsFormValues } from '@/features/cars/types';
+import { useFormDraft } from '@/hooks/use-form-draft';
+import { compactPlateLetters, formatPlateLettersForApi } from '@/lib/plate-letters';
 import { cn } from '@/lib/utils';
-import { formatPlateLettersForApi, compactPlateLetters } from '@/lib/plate-letters';
+import type { ICar } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface CarInformationFormProps {
@@ -72,8 +74,7 @@ const CarInformationForm = ({
   const { bulkAssignOwnersMutation, isBulkAssignOwnersPending } = useBulkAssignOwners();
 
   const isEditMode = !!car?.id;
-  const isPending =
-    isCreateCarPending || isUpdateCarPending || isBulkAssignOwnersPending;
+  const isPending = isCreateCarPending || isUpdateCarPending || isBulkAssignOwnersPending;
 
   const defaultValues = useMemo(() => {
     return {
@@ -106,6 +107,14 @@ const CarInformationForm = ({
     mode: 'onChange',
   });
 
+  // Only a new car is drafted: once it exists, this step loads it from the server.
+  const infoDraft = useFormDraft({
+    formKey: `cars:create:info:${ownerShip}`,
+    form,
+    enabled: !car,
+    dateFields: ['licenseExpiryDate'],
+  });
+
   useEffect(() => {
     if (car) {
       form.reset(defaultValues);
@@ -133,6 +142,7 @@ const CarInformationForm = ({
     } else {
       createCarMutation(apiData, {
         onSuccess: (createdCar) => {
+          infoDraft.clear();
           const newCarId = createdCar?.id;
           if (setCarId && newCarId) {
             setCarId(newCarId);
@@ -160,6 +170,7 @@ const CarInformationForm = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <DraftBanner restoredAt={infoDraft.restoredAt} onStartOver={infoDraft.discard} />
         {/* Status Switch */}
         {/* <FormField
           control={form.control}
@@ -464,8 +475,8 @@ const CarInformationForm = ({
           >
             {t('buttons.previous')}
           </Button>
-          <Button type="submit" disabled={isPending || isCarLoading}>
-            {isPending ? t('buttons.loading') : t('buttons.next')}
+          <Button type="submit" loading={isPending || isCarLoading}>
+            {t('buttons.next')}
           </Button>
         </div>
       </form>

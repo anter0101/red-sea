@@ -9,6 +9,7 @@ import z from 'zod';
 
 import { useCreateUser } from '@/apis/users/create';
 import { useUpdateUser } from '@/apis/users/udapte';
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -27,6 +28,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { UserRoles } from '@/enums/users/user-roles';
 import { UserStatus } from '@/enums/users/user-status';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { cn } from '@/lib/utils';
 import type { IUser } from '@/types/user/index';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -96,6 +98,13 @@ const DriverPersonalInformation = ({
       emergencyPhoneNumber: '',
     },
     mode: 'onChange',
+  });
+
+  const infoDraft = useFormDraft({
+    formKey: 'driver-assistants:create:info',
+    form,
+    enabled: !driverAssistant,
+    dateFields: ['personalIdExpiryDate', 'joinDate'],
   });
 
   useEffect(() => {
@@ -168,6 +177,7 @@ const DriverPersonalInformation = ({
     } else {
       createUserMutation(driverAssistantObject, {
         onSuccess: (res) => {
+          infoDraft.clear();
           setDriverAssistantId(res?.id ?? null);
           onNext();
         },
@@ -182,7 +192,7 @@ const DriverPersonalInformation = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {' '}
+        <DraftBanner restoredAt={infoDraft.restoredAt} onStartOver={infoDraft.discard} />{' '}
         {/* First Name */}
         <FormField
           control={form.control}
@@ -396,8 +406,8 @@ const DriverPersonalInformation = ({
           <Button type="button" variant="outline" onClick={onPrevious}>
             {t('buttons.cancel')}
           </Button>
-          <Button type="submit" disabled={isCreateUserPending || isUpdateUserLoading}>
-            {(isCreateUserPending || isUpdateUserLoading) && <Spinner />} {t('buttons.next')}
+          <Button type="submit" loading={isCreateUserPending || isUpdateUserLoading}>
+            {t('buttons.next')}
           </Button>
         </div>
       </form>

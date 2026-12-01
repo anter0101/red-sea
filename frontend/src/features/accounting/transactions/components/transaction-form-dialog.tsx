@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plus, Trash2, AlertCircle, CheckCircle, CalendarIcon, Lock } from 'lucide-react';
 import { format } from 'date-fns';
-import { useForm, useFieldArray } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertCircle, CalendarIcon, CheckCircle, Lock, Plus, Trash2 } from 'lucide-react';
+import { useFieldArray, useForm } from 'react-hook-form';
 
 import ExportButton from '@/components/common/export-button';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +25,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
   SelectContent,
@@ -34,19 +34,19 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useExportRows } from '@/hooks/use-export-rows';
+import { cn } from '@/lib/utils';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import AccountLeafTreeSelect from '../../accounts/components/account-leaf-tree-select';
 import {
   mapTransactionDetailLineRow,
   transactionLinesExportColumns,
 } from '../../transaction-lines/export.config';
-import { useExportRows } from '@/hooks/use-export-rows';
 import { useCreateTransaction } from '../api/create';
-import { useUpdateTransaction } from '../api/update';
 import { useGetOneTransaction } from '../api/get-one';
+import { useUpdateTransaction } from '../api/update';
 import { TransactionStatus } from '../enums';
 import { createTransactionSchema, type TransactionFormValues } from '../types';
 
@@ -103,7 +103,9 @@ export default function TransactionFormDialog({
   const statusWatch = form.watch('status');
 
   const getExportLines = useCallback(() => {
-    if (!transaction?.transactionLines?.length) return [];
+    if (!transaction?.transactionLines?.length) {
+      return [];
+    }
     return transaction.transactionLines.map((line) =>
       mapTransactionDetailLineRow(line, transaction.code),
     );
@@ -143,7 +145,9 @@ export default function TransactionFormDialog({
 
   const handleSubmit = (values: TransactionFormValues) => {
     if (isFinalizeDraft) {
-      if (values.status === 'DRAFT') return;
+      if (values.status === 'DRAFT') {
+        return;
+      }
     } else if (!isBalanced) {
       return;
     }
@@ -354,7 +358,9 @@ export default function TransactionFormDialog({
                         </thead>
                         <tbody>
                           {fields.map((field, index) => {
-                            if (field.entryType !== 'DEBIT') return null;
+                            if (field.entryType !== 'DEBIT') {
+                              return null;
+                            }
                             return (
                               <tr key={field.id} className="border-b last:border-b-0 bg-white">
                                 <td className="p-1.5 align-top">
@@ -482,7 +488,9 @@ export default function TransactionFormDialog({
                         </thead>
                         <tbody>
                           {fields.map((field, index) => {
-                            if (field.entryType !== 'CREDIT') return null;
+                            if (field.entryType !== 'CREDIT') {
+                              return null;
+                            }
                             return (
                               <tr key={field.id} className="border-b last:border-b-0 bg-white">
                                 <td className="p-1.5 align-top">
@@ -645,7 +653,7 @@ export default function TransactionFormDialog({
                 </Button>
                 <Button
                   type="submit"
-                  disabled={
+                  loading={
                     isFinalizeDraft
                       ? statusWatch === 'DRAFT' ||
                         isUpdateTransactionPending ||

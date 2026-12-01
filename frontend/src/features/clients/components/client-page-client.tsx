@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Download, FileSpreadsheet, Plus, Upload } from 'lucide-react';
+import { ArrowRight, ChevronDown, Download, FileSpreadsheet, Plus, Upload } from 'lucide-react';
 
 import { useGetAllAreas } from '@/apis/areas/get-all-areas';
 import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
@@ -18,11 +18,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-
-import JourneyList from '@/features/trips/components/journey-list';
+import { resolveSafeOfficeReturnTo } from '@/features/office/utils/office-return-to';
 import { useGetJourneyStats } from '@/features/trips/api/get-journey-stats';
+import JourneyList from '@/features/trips/components/journey-list';
 
 import { useGetDeliveryPrices } from '../api/get-delivery-prices';
+import { PricingSheetKind } from '../enums/pricing-sheet-kind';
 import { useClientPage } from '../hooks/use-client-page';
 import {
   downloadArishDeliveryPriceTemplate,
@@ -37,10 +38,11 @@ import ArishDeliveryPricesTable from './arish-delivery-prices-table';
 import ImportArishDeliveryPricesDialog from './import-arish-delivery-prices-dialog';
 import ImportWataneyaDeliveryPricesDialog from './import-wataneya-delivery-prices-dialog';
 import WataneyaDeliveryPricesTable from './wataneya-delivery-prices-table';
-import { PricingSheetKind } from '../enums/pricing-sheet-kind';
 
 function formatMoney(value: number | undefined, pending: boolean): string {
-  if (pending) return '...';
+  if (pending) {
+    return '...';
+  }
   return `${Number(value ?? 0).toLocaleString('en-EG', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -49,7 +51,13 @@ function formatMoney(value: number | undefined, pending: boolean): string {
 
 export default function ClientPageClient({ clientId }: { clientId: string }) {
   const router = useRouter();
-  const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const searchParams = useSearchParams();
+  // Sent here from the office journey because this client has no price sheet yet.
+  const returnTo = resolveSafeOfficeReturnTo(searchParams.get('returnTo'));
+  const [importDialogOpen, setImportDialogOpen] = useState(
+    () => searchParams.get('importPrices') === '1',
+  );
+  const goBackToJourney = returnTo ? () => router.push(returnTo) : undefined;
 
   const handleEdit = () => {
     router.push(`/clients/${clientId}/update`);
@@ -120,13 +128,20 @@ export default function ClientPageClient({ clientId }: { clientId: string }) {
 
   return (
     <div className="pageContainer flex flex-col gap-6">
+      {returnTo && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-sm"
+        >
+          <span>{t('delivery-prices.upload-to-continue')}</span>
+          <Button type="button" size="sm" variant="outline" onClick={goBackToJourney}>
+            <ArrowRight className="h-4 w-4" />
+            {t('delivery-prices.back-to-journey')}
+          </Button>
+        </div>
+      )}
       <div className="w-full flex justify-center">
-        <EntityToggleTabs
-          tabs={tabs}
-          value={activeTab}
-          defaultTab="info"
-          onChange={setActiveTab}
-        />
+        <EntityToggleTabs tabs={tabs} value={activeTab} defaultTab="info" onChange={setActiveTab} />
       </div>
 
       {activeTab === 'info' && client && (
@@ -239,9 +254,7 @@ export default function ClientPageClient({ clientId }: { clientId: string }) {
         </div>
       )}
 
-      {activeTab === 'trips' && (
-        <JourneyList scope={{ clientId: Number(clientId) }} showStats />
-      )}
+      {activeTab === 'trips' && <JourneyList scope={{ clientId: Number(clientId) }} showStats />}
 
       {activeTab === 'accounts' && (
         <div className="flex flex-col gap-4">
@@ -270,12 +283,14 @@ export default function ClientPageClient({ clientId }: { clientId: string }) {
           open={importDialogOpen}
           onOpenChange={setImportDialogOpen}
           clientId={clientId}
+          onImported={goBackToJourney}
         />
       ) : (
         <ImportArishDeliveryPricesDialog
           open={importDialogOpen}
           onOpenChange={setImportDialogOpen}
           clientId={clientId}
+          onImported={goBackToJourney}
         />
       )}
     </div>

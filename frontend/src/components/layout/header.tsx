@@ -1,10 +1,14 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
-import type { UserType } from '@/types/user';
-import Breadcrumb from '../common/bread-crumb';
-import { getRouteTitle } from '@/config/routes';
 import { startTransition } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+
+import { getRouteTitle } from '@/config/routes';
+import { clearAllFormDrafts } from '@/stores/form-drafts.store';
+import type { UserType } from '@/types/user';
+
+import Breadcrumb from '../common/bread-crumb';
+
 import HeaderUserMenu from './user-menu';
 
 type Props = {
@@ -25,6 +29,8 @@ export default function Header({ user }: Readonly<Props>) {
     });
 
     if (response.ok) {
+      // Only a deliberate logout drops drafts: after a session expiry the same user returns to them.
+      clearAllFormDrafts();
       startTransition(() => router.replace('/login'));
     } else {
       console.error('Logout failed');

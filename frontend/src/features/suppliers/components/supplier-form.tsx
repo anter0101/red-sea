@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
+import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -22,15 +24,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
-import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
 import { useGetAllBranches } from '@/features/branches/api/get-all';
 import { useCreateSupplier } from '@/features/suppliers/api/create';
 import { useEditSupplier } from '@/features/suppliers/api/update';
+import { SupplierType, supplierTypeValues } from '@/features/suppliers/enums/supplier-type';
 import type { ISupplier } from '@/features/suppliers/types';
 import type { SupplierFormValues } from '@/features/suppliers/types/create-schema';
 import { SupplierSchema } from '@/features/suppliers/types/create-schema';
-import { SupplierType, supplierTypeValues } from '@/features/suppliers/enums/supplier-type';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface SupplierFormProps {
@@ -64,6 +65,12 @@ export const SupplierForm = ({ supplier }: SupplierFormProps) => {
     defaultValues,
     mode: 'onChange',
   });
+
+  const draft = useFormDraft({
+    formKey: 'suppliers:create',
+    form,
+    enabled: !supplier,
+  });
   const supplierType = form.watch('type');
 
   useEffect(() => {
@@ -88,12 +95,18 @@ export const SupplierForm = ({ supplier }: SupplierFormProps) => {
       editSupplierMutation(
         { id: supplier.id, data: payload },
         {
-          onSuccess: () => router.push('/suppliers'),
+          onSuccess: () => {
+            draft.clear();
+            router.push('/suppliers');
+          },
         },
       );
     } else {
       createSupplierMutate(payload, {
-        onSuccess: () => router.push('/suppliers'),
+        onSuccess: () => {
+          draft.clear();
+          router.push('/suppliers');
+        },
       });
     }
   };
@@ -101,6 +114,7 @@ export const SupplierForm = ({ supplier }: SupplierFormProps) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         <div className="space-y-4">
           <FormField
             control={form.control}
@@ -254,8 +268,7 @@ export const SupplierForm = ({ supplier }: SupplierFormProps) => {
           <Button type="button" variant="outline" onClick={() => router.back()}>
             {t('buttons.cancel')}
           </Button>
-          <Button type="submit" disabled={isCreateSupplierPending || isEditSupplierPending}>
-            {(isCreateSupplierPending || isEditSupplierPending) && <Spinner className="mr-2" />}
+          <Button type="submit" loading={isCreateSupplierPending || isEditSupplierPending}>
             {t('buttons.save')}
           </Button>
         </div>

@@ -6,6 +6,8 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
+import PlateInput from '@/components/common/plate-input';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -28,18 +30,18 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import PlateInput from '@/components/common/plate-input';
 import { VehicleColors } from '@/data/vehicle-colors';
-import { VehicleStatus } from '@/enums/vehicle-status';
 import { OwnerShipTypes } from '@/enums/ownership';
-import { useCreateTrailer } from '@/features/trailers/apis/create';
+import { VehicleStatus } from '@/enums/vehicle-status';
 import { useTrailerBulkAssignOwners } from '@/features/trailers/apis/bulk-assign-owners';
+import { useCreateTrailer } from '@/features/trailers/apis/create';
 import { useUpdateTrailer } from '@/features/trailers/apis/update';
 import TrailerManufacturerDropDown from '@/features/trailers/components/manufacturer';
-import type { ITrailer } from '@/types';
 import { type ITrailersFormValues, TrailersSchema } from '@/features/trailers/types';
-import { cn } from '@/lib/utils';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { compactPlateLetters, formatPlateLettersForApi } from '@/lib/plate-letters';
+import { cn } from '@/lib/utils';
+import type { ITrailer } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface TrailerInformationFormProps {
@@ -69,8 +71,7 @@ const TrailerInformationForm = ({
   const { bulkAssignOwnersMutation, isBulkAssignOwnersPending } = useTrailerBulkAssignOwners();
 
   const isEditMode = !!trailer?.id;
-  const isPending =
-    isCreateTrailerPending || isUpdateTrailerPending || isBulkAssignOwnersPending;
+  const isPending = isCreateTrailerPending || isUpdateTrailerPending || isBulkAssignOwnersPending;
 
   const defaultValues = useMemo(() => {
     return {
@@ -103,6 +104,14 @@ const TrailerInformationForm = ({
     mode: 'onChange',
   });
 
+  // Only a new trailer is drafted: once it exists, this step loads it from the server.
+  const infoDraft = useFormDraft({
+    formKey: `trailers:create:info:${ownerShip}`,
+    form,
+    enabled: !trailer,
+    dateFields: ['licenseExpiryDate'],
+  });
+
   useEffect(() => {
     if (trailer) {
       form.reset(defaultValues);
@@ -130,6 +139,7 @@ const TrailerInformationForm = ({
     } else {
       createTrailerMutation(apiData, {
         onSuccess: (createdTrailer) => {
+          infoDraft.clear();
           const newTrailerId = createdTrailer?.id;
           if (setTrailerId && newTrailerId) {
             setTrailerId(newTrailerId);
@@ -157,6 +167,7 @@ const TrailerInformationForm = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <DraftBanner restoredAt={infoDraft.restoredAt} onStartOver={infoDraft.discard} />
         {/* Status Switch */}
         {/* <FormField
           control={form.control}
@@ -431,8 +442,8 @@ const TrailerInformationForm = ({
           >
             {t('buttons.cancel')}
           </Button>
-          <Button type="submit" disabled={isPending || isTrailerLoading}>
-            {isPending ? t('buttons.loading') : t('buttons.next')}
+          <Button type="submit" loading={isPending || isTrailerLoading}>
+            {t('buttons.next')}
           </Button>
         </div>
       </form>

@@ -13,6 +13,7 @@ import NolonTrailerInformationForm from '@/features/trailers/components/nolon-tr
 import OwnershipForm from '@/features/trailers/components/ownership-form';
 import OwnershipTypeStep from '@/features/trailers/components/ownership-type-step';
 import TrailerInformationForm from '@/features/trailers/components/trailer-information-form';
+import { useWizardDraft } from '@/hooks/use-form-draft';
 
 interface TrailerFormWizardProps {
   id?: number | null;
@@ -124,8 +125,7 @@ function buildSteps(
     ),
   };
 
-  const hasContractOwner =
-    ctx.isEditMode && (ctx.trailer?.Ownerships?.length ?? 0) > 0;
+  const hasContractOwner = ctx.isEditMode && (ctx.trailer?.Ownerships?.length ?? 0) > 0;
 
   switch (ownerShip) {
     case OwnerShipTypes.NOLON_CAR:
@@ -156,6 +156,43 @@ export function TrailerFormWizard({ id, step }: TrailerFormWizardProps) {
   const [ownerShip, setOwnerShip] = useState<OwnerShipTypes | null>(null);
   const [contractOwnerId, setContractOwnerId] = useState<number | null>(null);
 
+  // A new trailer resumes where the user left: the step, the created trailer and the choices made.
+  const wizardDraft = useWizardDraft<{
+    trailerId: number | null;
+    ownerShip: OwnerShipTypes | null;
+    contractOwnerId: number | null;
+  }>('trailers:create', !isEditMode);
+  const [resumed, setResumed] = useState(isEditMode);
+
+  useEffect(() => {
+    if (resumed || wizardDraft.draft === null) {
+      return;
+    }
+    setResumed(true);
+    const meta = wizardDraft.draft?.meta;
+    if (!meta) {
+      return;
+    }
+    if (meta.ownerShip) {
+      setOwnerShip(meta.ownerShip);
+    }
+    if (meta.trailerId) {
+      setTrailerId(meta.trailerId);
+    }
+    if (meta.contractOwnerId) {
+      setContractOwnerId(meta.contractOwnerId);
+    }
+    setCurrentStep(wizardDraft.draft?.step ?? 0);
+  }, [resumed, wizardDraft.draft]);
+
+  const { save: saveWizardDraft, clear: clearWizardDraft } = wizardDraft;
+  useEffect(() => {
+    if (!resumed || isEditMode) {
+      return;
+    }
+    saveWizardDraft(currentStep, { trailerId, ownerShip, contractOwnerId });
+  }, [resumed, isEditMode, currentStep, trailerId, ownerShip, contractOwnerId, saveWizardDraft]);
+
   const { trailer, isTrailerLoading } = useGetTrailerById(trailerId);
 
   useEffect(() => {
@@ -164,11 +201,16 @@ export function TrailerFormWizard({ id, step }: TrailerFormWizardProps) {
     }
     if (trailer?.Ownerships?.length === 1) {
       const ownerId = trailer.Ownerships[0].ownerId ?? trailer.Ownerships[0].owner?.id;
-      if (ownerId) setContractOwnerId(ownerId);
+      if (ownerId) {
+        setContractOwnerId(ownerId);
+      }
     }
   }, [trailer, ownerShip]);
 
-  const finishWizard = () => router.push('/trailers');
+  const finishWizard = () => {
+    clearWizardDraft();
+    router.push('/trailers');
+  };
   const routerBack = () => router.back();
 
   const steps = useMemo(
@@ -197,7 +239,9 @@ export function TrailerFormWizard({ id, step }: TrailerFormWizardProps) {
       }
       const needsTrailerId =
         ownerShip === OwnerShipTypes.CONTRACT_CAR ? stepIndex > 2 : stepIndex > 1;
-      if (needsTrailerId) return;
+      if (needsTrailerId) {
+        return;
+      }
     }
     setCurrentStep(stepIndex);
   };
@@ -210,9 +254,7 @@ export function TrailerFormWizard({ id, step }: TrailerFormWizardProps) {
         steps={steps}
         currentStep={safeCurrentStep}
         onStepChange={handleStepChange}
-        allowStepClick={
-          isEditMode || !!trailerId || ownerShip === OwnerShipTypes.NOLON_CAR
-        }
+        allowStepClick={isEditMode || !!trailerId || ownerShip === OwnerShipTypes.NOLON_CAR}
       />
     </div>
   );

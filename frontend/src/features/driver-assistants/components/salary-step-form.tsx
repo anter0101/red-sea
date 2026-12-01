@@ -24,13 +24,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
 import { SalaryTypes } from '@/enums/salary-types';
 import {
   buildSalaryPayload,
   driverSalaryFormSchema,
-  salaryToFormDefaults,
   type DriverSalaryFormValues,
+  salaryToFormDefaults,
 } from '@/features/salary/driver-salary-form.utils';
 import type { ICreateSalaryRequest } from '@/types/salary/mutation-request';
 import type { IUser } from '@/types/user/index';
@@ -64,17 +63,16 @@ const DriverSalaryForm = ({ onNext, onPrevious, driverAssistant }: DriverSalaryF
   }, [driverAssistant, form]);
 
   const onSubmit = (data: DriverSalaryFormValues) => {
-    if (!driverAssistant?.id) return;
+    if (!driverAssistant?.id) {
+      return;
+    }
 
     const salaryData = buildSalaryPayload(data, driverAssistant.id) as ICreateSalaryRequest & {
       id?: number;
     };
 
     if (data.id) {
-      updateSalaryMutation(
-        { id: data.id, data: salaryData },
-        { onSuccess: () => onNext() },
-      );
+      updateSalaryMutation({ id: data.id, data: salaryData }, { onSuccess: () => onNext() });
     } else {
       createSalaryMutation(salaryData, { onSuccess: () => onNext() });
     }
@@ -124,7 +122,10 @@ const DriverSalaryForm = ({ onNext, onPrevious, driverAssistant }: DriverSalaryF
                       </span>
                     </div>
                   </SelectItem>
-                  <SelectItem value={SalaryTypes.NOLON_PERCENT} className="items-start h-auto py-2.5">
+                  <SelectItem
+                    value={SalaryTypes.NOLON_PERCENT}
+                    className="items-start h-auto py-2.5"
+                  >
                     <div className="flex flex-col gap-0.5 pe-2 text-start">
                       <span className="font-medium">{t('salary-types.nolon-percent')}</span>
                       <span className="text-muted-foreground text-xs font-normal whitespace-normal">
@@ -234,8 +235,8 @@ const DriverSalaryForm = ({ onNext, onPrevious, driverAssistant }: DriverSalaryF
           <Button type="button" variant="outline" onClick={onPrevious}>
             {t('buttons.previous')}
           </Button>
-          <Button type="submit" disabled={isCreateSalaryPending || isUpdateSalaryPending}>
-            {(isCreateSalaryPending || isUpdateSalaryPending) && <Spinner />} {t('buttons.save')}
+          <Button type="submit" loading={isCreateSalaryPending || isUpdateSalaryPending}>
+            {t('buttons.save')}
           </Button>
         </div>
       </form>

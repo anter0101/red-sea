@@ -78,7 +78,10 @@
     "nationalId": "National ID",
     "phoneNumber": "Phone Number",
     "email": "Email",
-    "password": "Password"
+    "password": "Password",
+    "noPricesDescription": "This client has no price sheet. Upload it first to continue the trip.",
+    "uploadPrices": "Upload price sheet",
+    "noPricesRedirect": "Upload the client's price sheet, then you'll return to the trip where you left it."
   },
   "validation": {
     "required": "This field is required",

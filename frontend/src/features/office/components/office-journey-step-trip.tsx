@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-
 import { useTranslations } from 'next-intl';
 import type { UseFormReturn } from 'react-hook-form';
 
@@ -16,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useGetDeliveryPricesCount } from '@/features/clients/api/get-delivery-prices-count';
 import { PackingType } from '@/features/clients/enums/packing-type';
 import { PricingSheetKind } from '@/features/clients/enums/pricing-sheet-kind';
 
@@ -26,6 +26,8 @@ interface OfficeJourneyStepTripProps {
   clients: Array<{ id?: number; name?: string; pricingSheetKind?: PricingSheetKind | string }>;
   onNext: () => void;
   onPrevious: () => void;
+  /** The client has no price sheet yet: send the user to upload one, then back here. */
+  onMissingPrices: (clientId: string) => void;
 }
 
 export default function OfficeJourneyStepTrip({
@@ -33,6 +35,7 @@ export default function OfficeJourneyStepTrip({
   clients,
   onNext,
   onPrevious,
+  onMissingPrices,
 }: OfficeJourneyStepTripProps) {
   const t = useTranslations('office');
   const [clientOpen, setClientOpen] = useState(false);
@@ -43,14 +46,21 @@ export default function OfficeJourneyStepTrip({
     [clients, clientId],
   );
   const isArish = selectedClient?.pricingSheetKind === PricingSheetKind.ARISH;
+  // The journey's revenue comes from the client's price sheet, so a client without one blocks the form.
+  const { deliveryPricesCount, isDeliveryPricesCountPending } = useGetDeliveryPricesCount(clientId);
+  const hasNoPrices = !!clientId && deliveryPricesCount === 0;
   const packingOptions = useMemo(
     () => (isArish || !selectedClient ? Object.values(PackingType) : [PackingType.LOOSE]),
     [isArish, selectedClient],
   );
 
   useEffect(() => {
-    if (!selectedClient) return;
-    if (isArish) return;
+    if (!selectedClient) {
+      return;
+    }
+    if (isArish) {
+      return;
+    }
     const current = form.getValues('packingType');
     if (current !== PackingType.LOOSE) {
       form.setValue('packingType', PackingType.LOOSE, { shouldValidate: true });
@@ -58,7 +68,9 @@ export default function OfficeJourneyStepTrip({
   }, [selectedClient, isArish, form]);
 
   useEffect(() => {
-    if (!selectedClient || !isArish) return;
+    if (!selectedClient || !isArish) {
+      return;
+    }
     const current = form.getValues('packingType');
     if (current && !Object.values(PackingType).includes(current as PackingType)) {
       form.setValue('packingType', '', { shouldValidate: true });
@@ -85,7 +97,16 @@ export default function OfficeJourneyStepTrip({
 
   const handleNext = async () => {
     const ok = await form.trigger(['clientId']);
-    if (!ok) return;
+    if (!ok) {
+      return;
+    }
+    if (isDeliveryPricesCountPending) {
+      return;
+    }
+    if (hasNoPrices) {
+      onMissingPrices(clientId);
+      return;
+    }
     onNext();
   };
 
@@ -113,6 +134,22 @@ export default function OfficeJourneyStepTrip({
           <p className="text-sm text-destructive">
             {form.formState.errors.clientId.message as string}
           </p>
+        )}
+        {hasNoPrices && (
+          <div
+            role="alert"
+            className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm"
+          >
+            <span className="text-destructive">{t('form.noPricesDescription')}</span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onMissingPrices(clientId)}
+            >
+              {t('form.uploadPrices')}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -145,7 +182,7 @@ export default function OfficeJourneyStepTrip({
         <Button type="button" variant="outline" onClick={onPrevious}>
           {t('form.previous')}
         </Button>
-        <Button type="button" onClick={handleNext}>
+        <Button type="button" onClick={handleNext} loading={isDeliveryPricesCountPending}>
           {t('form.next')}
         </Button>
       </div>

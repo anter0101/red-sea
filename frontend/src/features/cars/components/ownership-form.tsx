@@ -2,9 +2,9 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'react-toastify';
 import { Plus, Trash2 } from 'lucide-react';
 import { useFieldArray, useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 
 import SelectWithActions from '@/components/common/select-with-actions';
 import { StoredFileLink } from '@/components/common/stored-file-link';
@@ -19,13 +19,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { uploadFile } from '@/hooks/uploadS3/upload-file';
 import { useBulkAssignOwners } from '@/features/cars/apis/bulk-assign-owners';
 import { useGetOwners } from '@/features/cars/apis/get-owners';
 import AddPartnerDialog from '@/features/cars/components/add-partner-dialog';
-import type { ICar } from '@/types';
 import { type ISharePartnersValues, SharePartnersSchema } from '@/features/cars/types';
+import { uploadFile } from '@/hooks/uploadS3/upload-file';
 import { cn } from '@/lib/utils';
+import type { ICar } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface OwnershipFormProps {
@@ -295,7 +295,9 @@ const OwnershipForm = ({ onNext, onPrevious, carId, car }: OwnershipFormProps) =
                             disabled={uploadingContractIndex === index}
                             onDrop={async (acceptedFiles) => {
                               const file = acceptedFiles[0];
-                              if (!file) return;
+                              if (!file) {
+                                return;
+                              }
                               setUploadingContractIndex(index);
                               try {
                                 const url = await uploadFile(file);
@@ -363,11 +365,9 @@ const OwnershipForm = ({ onNext, onPrevious, carId, car }: OwnershipFormProps) =
               </Button>
               <Button
                 type="submit"
-                disabled={isBulkAssignOwnersPending || uploadingContractIndex !== null}
+                loading={isBulkAssignOwnersPending || uploadingContractIndex !== null}
               >
-                {isBulkAssignOwnersPending || uploadingContractIndex !== null
-                  ? t('buttons.loading')
-                  : t('buttons.next')}
+                {t('buttons.next')}
               </Button>
             </div>
           </form>
@@ -378,7 +378,9 @@ const OwnershipForm = ({ onNext, onPrevious, carId, car }: OwnershipFormProps) =
         open={isAddPartnerOpen}
         onOpenChange={(open) => {
           setIsAddPartnerOpen(open);
-          if (!open) refetchOwners();
+          if (!open) {
+            refetchOwners();
+          }
         }}
       />
     </div>
