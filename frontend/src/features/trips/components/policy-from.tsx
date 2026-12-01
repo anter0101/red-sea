@@ -127,7 +127,13 @@ function mapPolicyToFormValues(policy: ITripPolicyRes): TripPolicyFormValues {
 }
 
 /* --------------------------- Main Component ------------------------------- */
-export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }: PolicyFormProps) => {
+export const PolicyForm = ({
+  journeyId,
+  mode,
+  onSaved,
+  onPayload,
+  vehicleMode,
+}: PolicyFormProps) => {
   const router = useRouter();
 
   /* ---------------------------- Data Fetching ----------------------------- */
@@ -158,7 +164,11 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
     queryFn: async () => {
       const res = await client.get('/api/suppliers', { params: { page: 1, pageSize: 100 } });
       const rows = res.data?.data ?? res.data ?? [];
-      return (Array.isArray(rows) ? rows : []) as Array<{ id: number; name: string; type?: string }>;
+      return (Array.isArray(rows) ? rows : []) as Array<{
+        id: number;
+        name: string;
+        type?: string;
+      }>;
     },
     enabled: needsTransportSupplier && !tripSupplier,
   });
@@ -535,21 +545,6 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
                     field.onChange(e.target.value === '' ? undefined : Number(e.target.value))
                   }
                 />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Policy File */}
-        <FormField
-          control={form.control}
-          name="policyFile"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>ملف البوليصة</FormLabel>
-              <FormControl>
-                <Input type="text" placeholder="abc.pdf" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

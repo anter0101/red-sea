@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/select';
 
 import type { VehicleMode } from '../enums/vehicle-mode';
-import type { OfficeJourneyFormValues } from '../types/office-journey-schema';
+import { missingVehicleAssets, type OfficeJourneyFormValues } from '../types/office-journey-schema';
 
 import AssetSelectOrCreate from './inline-create/asset-select-or-create';
 
@@ -50,14 +50,10 @@ export default function OfficeJourneyStepVehicle({
   const isNolon = vehicleMode === 'NOLON_CAR';
 
   const handleNext = async () => {
-    const ok = await form.trigger(['carId']);
-    const values = form.getValues();
-    if (!ok || (!values.carId && !values.carInline)) {
-      if (!values.carId && !values.carInline) {
-        form.setError('carId', { message: 'السيارة مطلوبة' });
-      }
-      return;
-    }
+    const ok = await form.trigger(['carId', 'trailerId', 'driverId']);
+    const missing = missingVehicleAssets(form.getValues());
+    missing.forEach(({ path, message }) => form.setError(path, { message }));
+    if (!ok || missing.length > 0) return;
     onNext();
   };
 
@@ -89,41 +85,58 @@ export default function OfficeJourneyStepVehicle({
         )}
       </div>
 
-      <AssetSelectOrCreate
-        form={form}
-        label={t('form.trailer')}
-        isNolon={isNolon}
-        idField="trailerId"
-        inlineField="trailerInline"
-        items={trailers.map((tr) => ({
-          id: String(tr.id),
-          name:
-            [tr.code, tr.plateLetters, tr.plateNumber].filter(Boolean).join(' - ') || String(tr.id),
-        }))}
-        createFields={[
-          { name: 'plateLetters', label: t('form.plateLetters'), type: 'plate-letters' },
-          { name: 'plateNumber', label: t('form.plateNumber'), type: 'plate-number' },
-          { name: 'licenseNumber', label: t('form.licenseNumber') },
-          { name: 'licenseExpiryDate', label: t('form.licenseExpiryDate'), type: 'date' },
-        ]}
-      />
+      <div className="flex flex-col gap-1">
+        <AssetSelectOrCreate
+          form={form}
+          label={t('form.trailer')}
+          required
+          isNolon={isNolon}
+          idField="trailerId"
+          inlineField="trailerInline"
+          items={trailers.map((tr) => ({
+            id: String(tr.id),
+            name:
+              [tr.code, tr.plateLetters, tr.plateNumber].filter(Boolean).join(' - ') ||
+              String(tr.id),
+          }))}
+          createFields={[
+            { name: 'plateLetters', label: t('form.plateLetters'), type: 'plate-letters' },
+            { name: 'plateNumber', label: t('form.plateNumber'), type: 'plate-number' },
+            { name: 'licenseNumber', label: t('form.licenseNumber') },
+            { name: 'licenseExpiryDate', label: t('form.licenseExpiryDate'), type: 'date' },
+          ]}
+        />
+        {form.formState.errors.trailerId && (
+          <p className="text-sm text-destructive">
+            {form.formState.errors.trailerId.message as string}
+          </p>
+        )}
+      </div>
 
-      <AssetSelectOrCreate
-        form={form}
-        label={t('form.driver')}
-        isNolon={isNolon}
-        idField="driverId"
-        inlineField="driverInline"
-        items={drivers.map((d) => ({ id: String(d.id), name: d.driverName ?? String(d.id) }))}
-        createFields={[
-          { name: 'user.firstName', label: t('form.firstName') },
-          { name: 'user.lastName', label: t('form.lastName') },
-          { name: 'user.nationalId', label: t('form.nationalId') },
-          { name: 'user.phoneNumber', label: t('form.phoneNumber') },
-          { name: 'licenseNumber', label: t('form.licenseNumber') },
-          { name: 'licenseExpiryDate', label: t('form.licenseExpiryDate'), type: 'date' },
-        ]}
-      />
+      <div className="flex flex-col gap-1">
+        <AssetSelectOrCreate
+          form={form}
+          label={t('form.driver')}
+          required
+          isNolon={isNolon}
+          idField="driverId"
+          inlineField="driverInline"
+          items={drivers.map((d) => ({ id: String(d.id), name: d.driverName ?? String(d.id) }))}
+          createFields={[
+            { name: 'user.firstName', label: t('form.firstName') },
+            { name: 'user.lastName', label: t('form.lastName') },
+            { name: 'user.nationalId', label: t('form.nationalId') },
+            { name: 'user.phoneNumber', label: t('form.phoneNumber') },
+            { name: 'licenseNumber', label: t('form.licenseNumber') },
+            { name: 'licenseExpiryDate', label: t('form.licenseExpiryDate'), type: 'date' },
+          ]}
+        />
+        {form.formState.errors.driverId && (
+          <p className="text-sm text-destructive">
+            {form.formState.errors.driverId.message as string}
+          </p>
+        )}
+      </div>
 
       <div className="flex flex-col gap-1">
         <Label>{t('form.assistant')}</Label>

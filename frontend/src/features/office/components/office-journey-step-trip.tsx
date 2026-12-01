@@ -117,7 +117,6 @@ export default function OfficeJourneyStepTrip({
       </div>
 
       <Field label={t('form.direction')} name="direction" />
-      <Field label={t('form.receivedCompany')} name="receivedCompany" />
 
       <div className="flex flex-col gap-1">
         <Label>{t('form.packingType')}</Label>
