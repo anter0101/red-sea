@@ -246,6 +246,7 @@ export default function OfficeJourneyForm({
                   mode="create"
                   vehicleMode={vehicleMode}
                   onPayload={submitWithPolicy}
+                  clientId={form.watch('clientId')}
                   isSaving={createWithPolicy.isPending || savedJourneyId !== null}
                 />
               </div>

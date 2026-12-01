@@ -1,18 +1,26 @@
 import client from '@/lib/client';
 import { useQuery } from '@tanstack/react-query';
 
-/** How many delivery prices a client has, read from the list's total header (one row fetched). */
-export const useGetDeliveryPricesCount = (clientId?: string | number | null) => {
+/**
+ * How many delivery prices a client has, optionally for one delivery area. Uses the count-only
+ * endpoint, which office employees may call: they cannot read the prices themselves.
+ */
+export const useGetDeliveryPricesCount = (
+  clientId?: string | number | null,
+  areaId?: string | number | null,
+) => {
   const id = Number(clientId);
-  const enabled = Number.isInteger(id) && id > 0;
+  const area = areaId === undefined ? undefined : Number(areaId);
+  const enabled =
+    Number.isInteger(id) && id > 0 && (area === undefined || (Number.isInteger(area) && area > 0));
 
   const { data, isPending, isError } = useQuery({
-    queryKey: ['delivery-prices', String(id), 'count'],
+    queryKey: ['delivery-prices', String(id), 'count', area ?? 'all'],
     queryFn: async () => {
-      const res = await client.get('/api/delivery-prices', {
-        params: { clientId: id, page: 1, pageSize: 1 },
+      const res = await client.get<{ count: number }>('/api/delivery-prices/count', {
+        params: { clientId: id, ...(area ? { areaId: area } : {}) },
       });
-      return Number(res.headers['x-total-count'] ?? 0);
+      return Number(res.data?.count ?? 0);
     },
     enabled,
   });

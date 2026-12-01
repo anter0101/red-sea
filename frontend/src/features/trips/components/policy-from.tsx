@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 import { useGetAllAreasByGovernment } from '@/apis/areas/get-all-areas';
 import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
 import { DraftBanner } from '@/components/common/draft-banner';
+import { useGetDeliveryPricesCount } from '@/features/clients/api/get-delivery-prices-count';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -53,9 +54,14 @@ interface PolicyFormProps {
   onPayload?: (payload: ITripPolicyInfo) => void;
   /** With `onPayload` the caller does the save, so its pending state drives the Save button. */
   isSaving?: boolean;
+  /** Client of a journey that is not saved yet (combined office flow); otherwise the trip's client. */
+  clientId?: string | number;
   /** Vehicle mode of the journey being created (used when there is no saved journey yet). */
   vehicleMode?: string;
 }
+
+const NO_AREA_PRICE_MESSAGE =
+  'العميل ليس له سعر لمنطقة التسليم دي. اختر منطقة أخرى أو ارفع شيت أسعار العميل.';
 
 /* ------------------------------ Default Values ----------------------------- */
 const DEFAULT_VALUES: TripPolicyFormValues = {
@@ -143,6 +149,7 @@ export const PolicyForm = ({
   onSaved,
   onPayload,
   isSaving = false,
+  clientId,
   vehicleMode,
 }: PolicyFormProps) => {
   const router = useRouter();
@@ -166,8 +173,16 @@ export const PolicyForm = ({
     defaultValues: DEFAULT_VALUES,
   });
   const deliveryGovId = form.watch('deliveryGovId');
+  const deliveryAreaId = form.watch('deliveryAreaId');
   const { governments } = useGetAllGovernments();
   const { areas } = useGetAllAreasByGovernment(deliveryGovId || null);
+  // Revenue comes from the client's price for the delivery area, so an area without one is blocked.
+  const priceClientId = clientId || tripResponse?.client?.id;
+  const { deliveryPricesCount: areaPricesCount } = useGetDeliveryPricesCount(
+    priceClientId,
+    deliveryAreaId || null,
+  );
+  const areaHasNoPrice = !!priceClientId && !!deliveryAreaId && areaPricesCount === 0;
   const ownerShip = tripResponse?.car?.ownerShip ?? vehicleMode;
   const needsTransportSupplier = ownerShip === 'NOLON_CAR' || ownerShip === 'CONTRACT_CAR';
   const tripSupplier = tripResponse?.transportsupplier?.id ? tripResponse.transportsupplier : null;
@@ -226,6 +241,11 @@ export const PolicyForm = ({
 
     if (needsTransportSupplier && !tripSupplier && !toOptionalNumber(data.transportSupplierId)) {
       toast.error('مورد النقل مطلوب للنولون والعقد');
+      return;
+    }
+
+    if (areaHasNoPrice) {
+      toast.error(NO_AREA_PRICE_MESSAGE);
       return;
     }
 
@@ -336,6 +356,11 @@ export const PolicyForm = ({
               <Select
                 value={field.value ?? ''}
                 onValueChange={(value) => {
+                  // Radix also fires this when a loaded policy sets the value; only a real change
+                  // of governorate may clear the area, or editing a policy loses its saved area.
+                  if (!value || value === field.value) {
+                    return;
+                  }
                   field.onChange(value);
                   form.setValue('deliveryAreaId', '');
                 }}
@@ -367,6 +392,9 @@ export const PolicyForm = ({
                 منطقة التسليم <span className="text-destructive">*</span>
               </FormLabel>
               <Select
+                // Radix shows the saved area's name only if the options exist when it mounts,
+                // and they load after the governorate, so remount once they arrive.
+                key={`areas-${deliveryGovId}-${areas?.length ?? 0}`}
                 value={field.value ?? ''}
                 onValueChange={field.onChange}
                 disabled={!deliveryGovId || !areas?.length}
@@ -385,6 +413,11 @@ export const PolicyForm = ({
                 </SelectContent>
               </Select>
               <FormMessage />
+              {areaHasNoPrice && (
+                <p role="alert" className="text-sm text-destructive">
+                  {NO_AREA_PRICE_MESSAGE}
+                </p>
+              )}
             </FormItem>
           )}
         />
