@@ -326,7 +326,9 @@ export const PolicyForm = ({
           name="deliveryGovId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>محافظة التسليم</FormLabel>
+              <FormLabel>
+                محافظة التسليم <span className="text-destructive">*</span>
+              </FormLabel>
               <Select
                 value={field.value ?? ''}
                 onValueChange={(value) => {
@@ -357,7 +359,9 @@ export const PolicyForm = ({
           name="deliveryAreaId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>منطقة التسليم</FormLabel>
+              <FormLabel>
+                منطقة التسليم <span className="text-destructive">*</span>
+              </FormLabel>
               <Select
                 value={field.value ?? ''}
                 onValueChange={field.onChange}
@@ -417,7 +421,9 @@ export const PolicyForm = ({
           name="bookWeight"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>الوزن الدفتري</FormLabel>
+              <FormLabel>
+                الوزن الدفتري <span className="text-destructive">*</span>
+              </FormLabel>
               <FormControl>
                 <Input
                   type="number"
