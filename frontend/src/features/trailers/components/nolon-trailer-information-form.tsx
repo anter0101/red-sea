@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import PlateInput from '@/components/common/plate-input';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -21,13 +22,14 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCreateTrailer } from '@/features/trailers/apis/create';
 import { useUpdateTrailer } from '@/features/trailers/apis/update';
-import { NolonTrailerSchema, type INolonTrailerFormValues } from '@/features/trailers/types';
+import { type INolonTrailerFormValues, NolonTrailerSchema } from '@/features/trailers/types';
 import {
   buildNolonTrailerMutationPayload,
   compactPlateLetters,
 } from '@/features/trailers/utils/nolon-trailer-payload';
-import type { ITrailer } from '@/types';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { cn } from '@/lib/utils';
+import type { ITrailer } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface NolonTrailerInformationFormProps {
@@ -75,6 +77,14 @@ export default function NolonTrailerInformationForm({
     mode: 'onChange',
   });
 
+  // Only a new trailer is drafted: once it exists, this step loads it from the server.
+  const infoDraft = useFormDraft({
+    formKey: 'trailers:create:nolon',
+    form,
+    enabled: !trailer,
+    dateFields: ['licenseExpiryDate'],
+  });
+
   useEffect(() => {
     if (trailer) {
       form.reset(defaultValues);
@@ -85,15 +95,13 @@ export default function NolonTrailerInformationForm({
     const payload = buildNolonTrailerMutationPayload(data);
 
     if (isEditMode) {
-      updateTrailerMutation(
-        { id: trailer.id, data: payload },
-        { onSuccess: () => onFinish?.() },
-      );
+      updateTrailerMutation({ id: trailer.id, data: payload }, { onSuccess: () => onFinish?.() });
       return;
     }
 
     createTrailerMutation(payload, {
       onSuccess: (createdTrailer) => {
+        infoDraft.clear();
         if (setTrailerId && createdTrailer?.id) {
           setTrailerId(createdTrailer.id);
         }
@@ -105,6 +113,7 @@ export default function NolonTrailerInformationForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <DraftBanner restoredAt={infoDraft.restoredAt} onStartOver={infoDraft.discard} />
         <h2 className="text-xl font-semibold text-right">{t('ownership.types.NOLON_CAR')}</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6" dir="rtl">
@@ -219,8 +228,8 @@ export default function NolonTrailerInformationForm({
           >
             {t('buttons.previous')}
           </Button>
-          <Button type="submit" disabled={isPending || isTrailerLoading}>
-            {isPending ? t('buttons.loading') : t('buttons.save')}
+          <Button type="submit" loading={isPending || isTrailerLoading}>
+            {t('buttons.save')}
           </Button>
         </div>
       </form>

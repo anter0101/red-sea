@@ -55,6 +55,7 @@ import { I18nModule } from '../i18n/i18n.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
 import { CompanySettingsModule } from './modules/company-settings/company-settings.module';
 import { HealthModule } from './modules/health/health.module';
+import { IdempotencyModule } from './modules/idempotency/idempotency.module';
 
 @Module({
   imports: [
@@ -126,6 +127,7 @@ import { HealthModule } from './modules/health/health.module';
     JourneyDelegationPrintModule,
     I18nModule,
     HealthModule,
+    IdempotencyModule,
   ],
   controllers: [],
   providers: [],

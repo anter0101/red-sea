@@ -1,14 +1,15 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Resolver } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import type { Resolver } from 'react-hook-form';
+
 import { useGetAllAreasByGovernment } from '@/apis/areas/get-all-areas';
 import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
+import { DraftBanner } from '@/components/common/draft-banner';
+import { useGetDeliveryPricesCount } from '@/features/clients/api/get-delivery-prices-count';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -27,13 +28,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import client from '@/lib/client';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQuery } from '@tanstack/react-query';
 
 import { useCreateTripPolicy } from '../api/create/create-policy';
-import { useEditTripPolicy } from '../api/update/update-policy';
-import { useGetOnePolicy } from '../api/get-one/get-one-policy';
 import { useGetOneTrip } from '../api/get-one/get-one';
-import { tripPolicySchema, type TripPolicyFormValues } from '../types/activity-schema';
+import { useGetOnePolicy } from '../api/get-one/get-one-policy';
+import { useEditTripPolicy } from '../api/update/update-policy';
+import { type TripPolicyFormValues, tripPolicySchema } from '../types/activity-schema';
 import type { ITripPolicyInfo, ITripPolicyRes } from '../types/policy';
 import {
   buildPolicyExpenses,
@@ -48,9 +52,16 @@ interface PolicyFormProps {
   onSaved?: () => void;
   /** Combined office flow: the journey does not exist yet, so hand the payload to the caller. */
   onPayload?: (payload: ITripPolicyInfo) => void;
+  /** With `onPayload` the caller does the save, so its pending state drives the Save button. */
+  isSaving?: boolean;
+  /** Client of a journey that is not saved yet (combined office flow); otherwise the trip's client. */
+  clientId?: string | number;
   /** Vehicle mode of the journey being created (used when there is no saved journey yet). */
   vehicleMode?: string;
 }
+
+const NO_AREA_PRICE_MESSAGE =
+  'العميل ليس له سعر لمنطقة التسليم دي. اختر منطقة أخرى أو ارفع شيت أسعار العميل.';
 
 /* ------------------------------ Default Values ----------------------------- */
 const DEFAULT_VALUES: TripPolicyFormValues = {
@@ -89,7 +100,9 @@ function nextDay(isoDate: string): string {
 }
 
 function toOptionalNumber(value?: string | number | null): number | undefined {
-  if (value === undefined || value === null || value === '') return undefined;
+  if (value === undefined || value === null || value === '') {
+    return undefined;
+  }
   const num = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(num) ? num : undefined;
 }
@@ -126,28 +139,50 @@ function mapPolicyToFormValues(policy: ITripPolicyRes): TripPolicyFormValues {
   };
 }
 
+/** The combined office flow saves the policy with the journey, so its draft follows that flow. */
+export const policyDraftKey = (vehicleMode?: string) => `office-journey:${vehicleMode}:policy`;
+
 /* --------------------------- Main Component ------------------------------- */
-export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }: PolicyFormProps) => {
+export const PolicyForm = ({
+  journeyId,
+  mode,
+  onSaved,
+  onPayload,
+  isSaving = false,
+  clientId,
+  vehicleMode,
+}: PolicyFormProps) => {
   const router = useRouter();
 
   /* ---------------------------- Data Fetching ----------------------------- */
 
-  const { policy, isGetPolicyPending } = useGetOnePolicy(journeyId ?? null);
-  const { tripResponse } = useGetOneTrip(journeyId ?? null);
+  // The combined office flow has no journey yet, so there is no policy to fetch.
+  const { policy, isGetPolicyPending } = useGetOnePolicy(journeyId ?? null, !!journeyId);
+  const isPolicySettled = !journeyId || !isGetPolicyPending;
+  const { tripResponse } = useGetOneTrip(journeyId ?? null, !!journeyId);
 
   const { createTripPolicyMutation, isCreateTripPolicyPending } = useCreateTripPolicy();
   const { editTripPolicyMutation, isEditTripPolicyLoading } = useEditTripPolicy(journeyId);
 
   const isEditMode = mode ? mode === 'update' : !!policy;
-  const isSubmitting = isEditMode ? isEditTripPolicyLoading : isCreateTripPolicyPending;
+  const isSubmitting =
+    isSaving || (isEditMode ? isEditTripPolicyLoading : isCreateTripPolicyPending);
   /* --------------------------- Form Init ---------------------------------- */
   const form = useForm<TripPolicyFormValues>({
     resolver: zodResolver(tripPolicySchema) as Resolver<TripPolicyFormValues>,
     defaultValues: DEFAULT_VALUES,
   });
   const deliveryGovId = form.watch('deliveryGovId');
+  const deliveryAreaId = form.watch('deliveryAreaId');
   const { governments } = useGetAllGovernments();
   const { areas } = useGetAllAreasByGovernment(deliveryGovId || null);
+  // Revenue comes from the client's price for the delivery area, so an area without one is blocked.
+  const priceClientId = clientId || tripResponse?.client?.id;
+  const { deliveryPricesCount: areaPricesCount } = useGetDeliveryPricesCount(
+    priceClientId,
+    deliveryAreaId || null,
+  );
+  const areaHasNoPrice = !!priceClientId && !!deliveryAreaId && areaPricesCount === 0;
   const ownerShip = tripResponse?.car?.ownerShip ?? vehicleMode;
   const needsTransportSupplier = ownerShip === 'NOLON_CAR' || ownerShip === 'CONTRACT_CAR';
   const tripSupplier = tripResponse?.transportsupplier?.id ? tripResponse.transportsupplier : null;
@@ -158,7 +193,11 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
     queryFn: async () => {
       const res = await client.get('/api/suppliers', { params: { page: 1, pageSize: 100 } });
       const rows = res.data?.data ?? res.data ?? [];
-      return (Array.isArray(rows) ? rows : []) as Array<{ id: number; name: string; type?: string }>;
+      return (Array.isArray(rows) ? rows : []) as Array<{
+        id: number;
+        name: string;
+        type?: string;
+      }>;
     },
     enabled: needsTransportSupplier && !tripSupplier,
   });
@@ -173,8 +212,19 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
       form.reset(mapPolicyToFormValues(policy));
       return;
     }
-    if (!isEditMode) form.reset(DEFAULT_VALUES);
+    if (!isEditMode) {
+      form.reset(DEFAULT_VALUES);
+    }
   }, [isEditMode, policy, form]);
+
+  // The reset above runs again when the policy request settles, so the draft is restored only
+  // after that; restoring earlier gets wiped by the defaults.
+  const draft = useFormDraft({
+    formKey: onPayload ? policyDraftKey(vehicleMode) : `trips:${journeyId}:policy`,
+    form,
+    enabled: !isEditMode,
+    ready: isPolicySettled,
+  });
 
   /* ----------------------------- Submit Logic ----------------------------- */
   const onSubmit = (data: TripPolicyFormValues) => {
@@ -191,6 +241,11 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
 
     if (needsTransportSupplier && !tripSupplier && !toOptionalNumber(data.transportSupplierId)) {
       toast.error('مورد النقل مطلوب للنولون والعقد');
+      return;
+    }
+
+    if (areaHasNoPrice) {
+      toast.error(NO_AREA_PRICE_MESSAGE);
       return;
     }
 
@@ -228,17 +283,24 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
         {
           onSuccess: () => {
             toast.success('تم تحديث البوليصة بنجاح');
-            if (onSaved) onSaved();
-            else router.push(`/trips/${journeyId}`);
+            if (onSaved) {
+              onSaved();
+            } else {
+              router.push(`/trips/${journeyId}`);
+            }
           },
         },
       );
     } else {
       createTripPolicyMutation(payload, {
         onSuccess: () => {
+          draft.clear();
           toast.success('تم إنشاء البوليصة بنجاح');
-          if (onSaved) onSaved();
-          else router.push(`/trips/${journeyId}`);
+          if (onSaved) {
+            onSaved();
+          } else {
+            router.push(`/trips/${journeyId}`);
+          }
         },
       });
     }
@@ -252,6 +314,7 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" dir="rtl">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         {/* Policy Number */}
         <FormField
           control={form.control}
@@ -287,10 +350,17 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
           name="deliveryGovId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>محافظة التسليم</FormLabel>
+              <FormLabel>
+                محافظة التسليم <span className="text-destructive">*</span>
+              </FormLabel>
               <Select
-                value={field.value || undefined}
+                value={field.value ?? ''}
                 onValueChange={(value) => {
+                  // Radix also fires this when a loaded policy sets the value; only a real change
+                  // of governorate may clear the area, or editing a policy loses its saved area.
+                  if (!value || value === field.value) {
+                    return;
+                  }
                   field.onChange(value);
                   form.setValue('deliveryAreaId', '');
                 }}
@@ -318,9 +388,14 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
           name="deliveryAreaId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>منطقة التسليم</FormLabel>
+              <FormLabel>
+                منطقة التسليم <span className="text-destructive">*</span>
+              </FormLabel>
               <Select
-                value={field.value || undefined}
+                // Radix shows the saved area's name only if the options exist when it mounts,
+                // and they load after the governorate, so remount once they arrive.
+                key={`areas-${deliveryGovId}-${areas?.length ?? 0}`}
+                value={field.value ?? ''}
                 onValueChange={field.onChange}
                 disabled={!deliveryGovId || !areas?.length}
               >
@@ -338,6 +413,11 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
                 </SelectContent>
               </Select>
               <FormMessage />
+              {areaHasNoPrice && (
+                <p role="alert" className="text-sm text-destructive">
+                  {NO_AREA_PRICE_MESSAGE}
+                </p>
+              )}
             </FormItem>
           )}
         />
@@ -378,7 +458,9 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
           name="bookWeight"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>الوزن الدفتري</FormLabel>
+              <FormLabel>
+                الوزن الدفتري <span className="text-destructive">*</span>
+              </FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -541,21 +623,6 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
           )}
         />
 
-        {/* Policy File */}
-        <FormField
-          control={form.control}
-          name="policyFile"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>ملف البوليصة</FormLabel>
-              <FormControl>
-                <Input type="text" placeholder="abc.pdf" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
         {showExpenses && (
           <fieldset className="space-y-4 rounded-md border p-4">
             <legend className="px-1 text-sm font-semibold">مصروفات الرحلة</legend>
@@ -651,7 +718,7 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
             render={({ field }) => (
               <FormItem>
                 <FormLabel>مورد النقل</FormLabel>
-                <Select value={field.value || undefined} onValueChange={field.onChange}>
+                <Select value={field.value ?? ''} onValueChange={field.onChange}>
                   <FormControl>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="اختر مورد النقل" />
@@ -675,7 +742,7 @@ export const PolicyForm = ({ journeyId, mode, onSaved, onPayload, vehicleMode }:
 
         {/* Submit Button */}
         <div className="flex justify-end gap-2 pt-4">
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" loading={isSubmitting}>
             {isEditMode ? 'تحديث' : 'حفظ'}
           </Button>
           <Button

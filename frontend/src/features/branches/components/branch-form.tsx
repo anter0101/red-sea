@@ -1,27 +1,29 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
-import { BranchSchema, BranchFormValues } from '../types/create-schema';
-import { IBranch } from '../types';
-import { useCreateBranch } from '../api/create';
-import { useEditBranch } from '../api/update';
-
+import { DraftBanner } from '@/components/common/draft-banner';
+import { Button } from '@/components/ui/button';
 import {
   Form,
+  FormControl,
   FormField,
   FormItem,
   FormLabel,
-  FormControl,
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { useFormDraft } from '@/hooks/use-form-draft';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { useCreateBranch } from '../api/create';
+import { useEditBranch } from '../api/update';
+import type { IBranch } from '../types';
+import type { BranchFormValues } from '../types/create-schema';
+import { BranchSchema } from '../types/create-schema';
 
 interface BranchFormProps {
   branch?: IBranch; // Edit mode if provided
@@ -41,6 +43,12 @@ export const BranchForm = ({ branch }: BranchFormProps) => {
     },
   });
 
+  const draft = useFormDraft({
+    formKey: 'branches:create',
+    form,
+    enabled: !branch,
+  });
+
   useEffect(() => {
     if (branch) {
       form.reset({
@@ -57,13 +65,19 @@ export const BranchForm = ({ branch }: BranchFormProps) => {
       editBranchMutation(
         { id: branch.id, data },
         {
-          onSuccess: () => router.push('/branches'),
+          onSuccess: () => {
+            draft.clear();
+            router.push('/branches');
+          },
         },
       );
     } else {
       // Create mode
       createBranchMutate(data, {
-        onSuccess: () => router.push('/branches'),
+        onSuccess: () => {
+          draft.clear();
+          router.push('/branches');
+        },
       });
     }
   };
@@ -71,6 +85,7 @@ export const BranchForm = ({ branch }: BranchFormProps) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         {/* اسم الفرع */}
         <FormField
           control={form.control}
@@ -90,8 +105,7 @@ export const BranchForm = ({ branch }: BranchFormProps) => {
           <Button type="button" variant="outline" onClick={() => router.back()}>
             إلغاء
           </Button>
-          <Button type="submit" disabled={isCreateBranchPending || isEditBranchLoading}>
-            {(isCreateBranchPending || isEditBranchLoading) && <Spinner className="mr-2" />}
+          <Button type="submit" loading={isCreateBranchPending || isEditBranchLoading}>
             حفظ
           </Button>
         </div>

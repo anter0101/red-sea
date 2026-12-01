@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 import { useGetAllAreasByGovernment } from '@/apis/areas/get-all-areas';
 import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -30,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -101,6 +103,13 @@ export default function ArishDeliveryPricesForm({ clientId }: ArishDeliveryPrice
     },
   });
 
+  const draft = useFormDraft({
+    formKey: `clients:${clientId}:arish-prices`,
+    form,
+    enabled: true,
+    dateFields: ['validFrom', 'validTo'],
+  });
+
   // Reset areaId when governorate changes
   useEffect(() => {
     form.setValue('areaId', '');
@@ -135,6 +144,7 @@ export default function ArishDeliveryPricesForm({ clientId }: ArishDeliveryPrice
       },
       {
         onSuccess: () => {
+          draft.clear();
           router.push(`/clients/${clientId}`);
         },
       },
@@ -149,6 +159,7 @@ export default function ArishDeliveryPricesForm({ clientId }: ArishDeliveryPrice
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
           <div className="space-y-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Governorate Selection */}
             <FormField
@@ -329,7 +340,7 @@ export default function ArishDeliveryPricesForm({ clientId }: ArishDeliveryPrice
             />
           </div>
           <div className="flex gap-4">
-            <Button type="submit" disabled={isCreateBulkDeliveryPricesPending}>
+            <Button type="submit" loading={isCreateBulkDeliveryPricesPending}>
               {isCreateBulkDeliveryPricesPending ? t('saving') : t('save-prices')}
             </Button>
             <Button

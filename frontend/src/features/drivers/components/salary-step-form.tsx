@@ -24,14 +24,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
 import { SalaryTypes } from '@/enums/salary-types';
 import type { IDriver } from '@/features/drivers/types';
 import {
   buildSalaryPayload,
   driverSalaryFormSchema,
-  salaryToFormDefaults,
   type DriverSalaryFormValues,
+  salaryToFormDefaults,
 } from '@/features/salary/driver-salary-form.utils';
 import type { ICreateSalaryRequest } from '@/types/salary/mutation-request';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -64,17 +63,16 @@ const DriverSalaryForm = ({ onNext, onPrevious, driver }: DriverSalaryFormProps)
   }, [driver, form]);
 
   const onSubmit = (data: DriverSalaryFormValues) => {
-    if (!driver?.user?.id) return;
+    if (!driver?.user?.id) {
+      return;
+    }
 
     const salaryData = buildSalaryPayload(data, driver.user.id) as ICreateSalaryRequest & {
       id?: number;
     };
 
     if (data.id) {
-      updateSalaryMutation(
-        { id: data.id, data: salaryData },
-        { onSuccess: () => onNext() },
-      );
+      updateSalaryMutation({ id: data.id, data: salaryData }, { onSuccess: () => onNext() });
     } else {
       createSalaryMutation(salaryData, { onSuccess: () => onNext() });
     }
@@ -124,7 +122,10 @@ const DriverSalaryForm = ({ onNext, onPrevious, driver }: DriverSalaryFormProps)
                       </span>
                     </div>
                   </SelectItem>
-                  <SelectItem value={SalaryTypes.NOLON_PERCENT} className="items-start h-auto py-2.5">
+                  <SelectItem
+                    value={SalaryTypes.NOLON_PERCENT}
+                    className="items-start h-auto py-2.5"
+                  >
                     <div className="flex flex-col gap-0.5 pe-2 text-start">
                       <span className="font-medium">{t('salary-types.nolon-percent')}</span>
                       <span className="text-muted-foreground text-xs font-normal whitespace-normal">
@@ -234,8 +235,8 @@ const DriverSalaryForm = ({ onNext, onPrevious, driver }: DriverSalaryFormProps)
           <Button type="button" variant="outline" onClick={onPrevious}>
             {t('buttons.previous')}
           </Button>
-          <Button type="submit" disabled={isCreateSalaryPending || isUpdateSalaryPending}>
-            {(isCreateSalaryPending || isUpdateSalaryPending) && <Spinner />} {t('buttons.save')}
+          <Button type="submit" loading={isCreateSalaryPending || isUpdateSalaryPending}>
+            {t('buttons.save')}
           </Button>
         </div>
       </form>

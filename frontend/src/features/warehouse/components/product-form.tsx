@@ -1,10 +1,11 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Resolver, useForm } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
+import type { Resolver } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -22,19 +23,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
-import { useGetOneProduct } from '../api/get-one';
-import { useCreateProduct } from '../api/create';
-import { useEditProduct } from '../api/update';
-
 import { useGetAllSuppliers } from '@/features/suppliers/api/get-all';
-import { ProductFormValues, ProductSchema } from '../types/product-schema';
-import {
-  ProductCondition,
-  ProductPayload,
-  ProductResponse,
-  ProductStatus,
-} from '../types/products';
+import { useFormDraft } from '@/hooks/use-form-draft';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { useCreateProduct } from '../api/create';
+import { useGetOneProduct } from '../api/get-one';
+import { useEditProduct } from '../api/update';
+import type { ProductFormValues } from '../types/product-schema';
+import { ProductSchema } from '../types/product-schema';
+import type { ProductPayload, ProductResponse } from '../types/products';
+import { ProductCondition, ProductStatus } from '../types/products';
 
 interface ProductFromProps {
   productId?: number;
@@ -121,6 +120,12 @@ export default function ProductForm({ productId }: ProductFromProps) {
     }
   }, [isEditMode, ProductInfo, form]);
 
+  const draft = useFormDraft({
+    formKey: 'warehouse:products:create',
+    form,
+    enabled: !isEditMode,
+  });
+
   const onSubmit = async (data: ProductFormValues) => {
     const base = {
       name: data.name,
@@ -140,6 +145,7 @@ export default function ProductForm({ productId }: ProductFromProps) {
       if (isEditMode) {
         // Stock quantity only changes via توريد/صرف movements — not on product update
         await editProductMutation({ data: base as ProductPayload });
+        draft.clear();
         form.reset(DEFAULT_FORM_VALUES);
         router.push(`/warehouse/${productId}`);
       } else {
@@ -152,6 +158,7 @@ export default function ProductForm({ productId }: ProductFromProps) {
             },
           );
         });
+        draft.clear();
         form.reset(DEFAULT_FORM_VALUES);
         router.push(`/warehouse/${created.id}`);
       }
@@ -167,6 +174,7 @@ export default function ProductForm({ productId }: ProductFromProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         {/* اسم المنتج */}
         <FormField
           control={form.control}
@@ -383,7 +391,7 @@ export default function ProductForm({ productId }: ProductFromProps) {
         />
 
         {/* زر الحفظ */}
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" loading={isSubmitting}>
           {isEditMode ? 'تحديث المنتج' : 'إنشاء المنتج'}
         </Button>
       </form>

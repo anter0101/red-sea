@@ -1,7 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import { getApiErrorMessage } from '@/lib/api-error';
 import client from '@/lib/client';
 import queryClient from '@/lib/query-client';
@@ -25,10 +25,12 @@ export interface RequestActionArgs {
 export const useRequestAction = () => {
   const t = useTranslations('officeRequests');
   const locale = useLocale();
-  const mutation = useMutation<IOfficeRequestResponse, Error, RequestActionArgs>({
+  const mutation = useLockedMutation<IOfficeRequestResponse, Error, RequestActionArgs>({
     mutationFn: async ({ id, status, custody }) => {
       const body: Record<string, unknown> = { status };
-      if (custody !== undefined) body.custody = custody;
+      if (custody !== undefined) {
+        body.custody = custody;
+      }
       const res = await client.post(`api/office-requests/${id}/request-action`, body, {
         headers: { 'Accept-Language': locale },
       });

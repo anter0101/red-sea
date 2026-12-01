@@ -1,26 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-
-import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { toast } from 'react-toastify';
+import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'react-toastify';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import { MultiStepForm, type Step } from '@/components/ui/stepper';
-import { PolicyForm } from '@/features/trips/components/policy-from';
-import type { ITripPolicyInfo } from '@/features/trips/types/policy';
+import { policyDraftKey, PolicyForm } from '@/features/trips/components/policy-from';
 import { PrintDialog } from '@/features/trips/components/print-dialog';
+import type { ITripPolicyInfo } from '@/features/trips/types/policy';
+import { useFormDraft, useWizardDraft } from '@/hooks/use-form-draft';
 
-import type { VehicleMode } from '../enums/vehicle-mode';
 import { useCreateJourneyWithPolicy } from '../api/create-journey-with-policy';
+import { type VehicleMode, vehicleModeToSlug } from '../enums/vehicle-mode';
 import { useOfficeJourneyForm } from '../hooks/use-office-journey-form';
-import {
-  buildOfficeJourneyPayload,
-  emptyOfficeJourneyValues,
-} from '../types/office-journey-schema';
-import { clearOfficeJourneyDraft, loadOfficeJourneyDraft } from '../utils/office-journey-draft';
+import { buildOfficeJourneyPayload } from '../types/office-journey-schema';
+
 import OfficeJourneyStepCustody from './office-journey-step-custody';
 import OfficeJourneyStepTrip from './office-journey-step-trip';
 import OfficeJourneyStepVehicle from './office-journey-step-vehicle';
@@ -40,10 +38,14 @@ export default function OfficeJourneyForm({
   const { data: session } = useSession();
   const [currentStep, setCurrentStep] = useState(0);
   const [printJourneyId, setPrintJourneyId] = useState<number | null>(null);
+  // Set once the journey is saved, so the filled form can't be submitted a second time.
+  const [savedJourneyId, setSavedJourneyId] = useState<number | null>(null);
+  const [savedDelegateNumber, setSavedDelegateNumber] = useState<string | null>(null);
   const [restoredFromDraft, setRestoredFromDraft] = useState(false);
-  const draftRestoredRef = useRef(false);
 
-  const handleCreated = (journeyId: number) => {
+  const handleCreated = (journeyId: number, delegateNumber?: string) => {
+    setSavedJourneyId(journeyId);
+    setSavedDelegateNumber(delegateNumber ?? null);
     setPrintJourneyId(journeyId);
   };
 
@@ -55,7 +57,12 @@ export default function OfficeJourneyForm({
       const createdId = printJourneyId;
       setPrintJourneyId(null);
       if (withPolicy && createdId) {
-        router.push(`/trips/${createdId}`);
+        // The trips list, filtered to the journey just created, so it is easy to find and check.
+        router.push(
+          savedDelegateNumber
+            ? `/trips?search=${encodeURIComponent(savedDelegateNumber)}&page=1`
+            : '/trips',
+        );
         return;
       }
       router.push(isAdmin && createdId ? `/office/policy/${createdId}` : '/office');
@@ -78,15 +85,66 @@ export default function OfficeJourneyForm({
     isAdmin: pickCustodyEmployee,
   } = useOfficeJourneyForm(vehicleMode, handleCreated);
 
+  // Shared by the plain and the combined flow: asking for custody returns to the plain one.
+  const draftKey = `office-journey:${vehicleMode}`;
+  const journeyDraft = useFormDraft({ formKey: draftKey, form });
+  const stepDraft = useWizardDraft<{ pendingCustody?: boolean }>(`${draftKey}:step`);
+  const { clear: clearPolicyDraft } = useWizardDraft(policyDraftKey(vehicleMode), withPolicy);
+  const [stepRestored, setStepRestored] = useState(false);
+
   useEffect(() => {
-    if (draftRestoredRef.current) return;
-    const draft = loadOfficeJourneyDraft(vehicleMode);
-    if (!draft) return;
-    draftRestoredRef.current = true;
-    form.reset({ ...emptyOfficeJourneyValues, ...draft.values, vehicleMode });
-    setCurrentStep(Math.min(Math.max(draft.step, 0), 2));
-    setRestoredFromDraft(true);
-  }, [form, vehicleMode]);
+    if (stepRestored || stepDraft.draft === null) {
+      return;
+    }
+    setStepRestored(true);
+    if (!stepDraft.draft) {
+      return;
+    }
+    setCurrentStep(Math.min(Math.max(stepDraft.draft.step ?? 0, 0), 2));
+    setRestoredFromDraft(!!stepDraft.draft.meta?.pendingCustody);
+  }, [stepDraft.draft, stepRestored]);
+
+  // The policy step holds its own form, so only the journey steps are resumed.
+  const { save: saveStep } = stepDraft;
+  useEffect(() => {
+    if (!stepRestored || savedJourneyId !== null) {
+      return;
+    }
+    saveStep(Math.min(currentStep, 2), { pendingCustody: restoredFromDraft });
+  }, [currentStep, restoredFromDraft, saveStep, stepRestored, savedJourneyId]);
+
+  const { clear: clearJourneyDraft } = journeyDraft;
+  const { clear: clearStepDraft } = stepDraft;
+  useEffect(() => {
+    if (savedJourneyId === null) {
+      return;
+    }
+    clearJourneyDraft();
+    clearStepDraft();
+    clearPolicyDraft();
+  }, [savedJourneyId, clearJourneyDraft, clearStepDraft, clearPolicyDraft]);
+
+  const startOver = () => {
+    journeyDraft.discard();
+    stepDraft.clear();
+    clearPolicyDraft();
+    setRestoredFromDraft(false);
+    setCurrentStep(0);
+  };
+
+  const saveDraftBeforeCustodyRequest = () => {
+    journeyDraft.saveNow();
+    stepDraft.save(2, { pendingCustody: true });
+  };
+
+  // The draft resumes on the trip step once the prices are uploaded on the client page.
+  const goUploadClientPrices = (clientId: string) => {
+    journeyDraft.saveNow();
+    stepDraft.save(1, { pendingCustody: false });
+    const returnTo = `/office/${withPolicy ? 'full/' : ''}${vehicleModeToSlug(vehicleMode)}`;
+    toast.info(t('form.noPricesRedirect'));
+    router.push(`/clients/${clientId}?importPrices=1&returnTo=${encodeURIComponent(returnTo)}`);
+  };
 
   const lastStep = withPolicy ? 3 : 2;
   const goNext = () => setCurrentStep((prev) => Math.min(prev + 1, lastStep));
@@ -107,14 +165,16 @@ export default function OfficeJourneyForm({
   );
 
   const submitWithPolicy = (policy: ITripPolicyInfo) => {
+    if (savedJourneyId !== null) {
+      return;
+    }
     const { journeyId, ...policyFields } = policy;
     void journeyId;
     createWithPolicy.mutate(
       { journey: buildOfficeJourneyPayload(form.getValues()), policy: policyFields },
       {
         onSuccess: (data) => {
-          clearOfficeJourneyDraft();
-          setPrintJourneyId(data.journey.id);
+          handleCreated(data.journey.id, data.journey.delegateNumber);
         },
       },
     );
@@ -145,6 +205,7 @@ export default function OfficeJourneyForm({
         <OfficeJourneyStepTrip
           form={form}
           clients={clients}
+          onMissingPrices={goUploadClientPrices}
           onNext={goNext}
           onPrevious={goPrevious}
         />
@@ -160,8 +221,9 @@ export default function OfficeJourneyForm({
           officeCustody={officeCustody}
           isCustodyAmountPending={isCustodyAmountPending}
           transportSuppliers={transportSuppliers}
-          isSubmitting={isSubmitting}
+          isSubmitting={isSubmitting || savedJourneyId !== null}
           restoredFromDraft={restoredFromDraft}
+          onBeforeCustodyRequest={saveDraftBeforeCustodyRequest}
           isAdmin={pickCustodyEmployee}
           onPrevious={goPrevious}
           onSubmit={withPolicy ? onStepSubmit : onSubmit}
@@ -180,7 +242,13 @@ export default function OfficeJourneyForm({
                     رجوع للعهدة
                   </Button>
                 </div>
-                <PolicyForm mode="create" vehicleMode={vehicleMode} onPayload={submitWithPolicy} />
+                <PolicyForm
+                  mode="create"
+                  vehicleMode={vehicleMode}
+                  onPayload={submitWithPolicy}
+                  clientId={form.watch('clientId')}
+                  isSaving={createWithPolicy.isPending || savedJourneyId !== null}
+                />
               </div>
             ),
           },
@@ -190,6 +258,11 @@ export default function OfficeJourneyForm({
 
   return (
     <>
+      <DraftBanner
+        restoredAt={savedJourneyId === null ? journeyDraft.restoredAt : null}
+        onStartOver={startOver}
+        className="mb-4"
+      />
       <MultiStepForm
         steps={steps}
         currentStep={currentStep}

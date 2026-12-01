@@ -1,8 +1,7 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
@@ -22,20 +21,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
 import { useGetAllCars } from '@/features/cars/api/get-all';
 import { useGetAllDrivers } from '@/features/drivers/api/get-all';
 import { useGetAllEmployees } from '@/features/employees/api/get-all';
 import { useGetAllTrailers } from '@/features/trailers/api/get-all';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreateTripDelegate } from '../api/create/create-delegate';
-import { useEditTripDelegate } from '../api/update/update-delegate';
 import { useGetOneTrip } from '../api/get-one/get-one';
-
-import { CEMENT_GRADES, PACKING_TYPES, CLIENTS, CLIENT_ID_MAP, CLIENT_LABELS } from '../constants';
-import { tripSchema, type TripFormValues } from '../types/delegate-schema';
+import { useEditTripDelegate } from '../api/update/update-delegate';
+import { CEMENT_GRADES, CLIENT_ID_MAP, CLIENT_LABELS, CLIENTS, PACKING_TYPES } from '../constants';
+import type { ITrip } from '../types';
+import { type TripFormValues, tripSchema } from '../types/delegate-schema';
 import { ITripResponse } from '../types/journey';
-import { ITrip } from '../types';
 
 interface DelegateFormProps {
   journeyId?: number;
@@ -414,7 +412,7 @@ export default function DelegateForm({ journeyId }: DelegateFormProps) {
           )}
         />
         <div className="flex justify-end gap-2 pt-4">
-          <Button type="submit" disabled={isLoading}>
+          <Button type="submit" loading={isLoading}>
             {journeyId ? 'تحديث' : 'حفظ'}
           </Button>
           <Button type="button" variant="outline" onClick={handleCancel} disabled={isLoading}>

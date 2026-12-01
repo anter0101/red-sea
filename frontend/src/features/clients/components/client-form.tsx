@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -15,14 +16,20 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PricingSheetKind } from '@/features/clients/enums/pricing-sheet-kind';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useCreateClient } from '@/features/clients/api/create';
 import { useEditClient } from '@/features/clients/api/update';
+import { PricingSheetKind } from '@/features/clients/enums/pricing-sheet-kind';
 import type { IClient } from '@/features/clients/types';
 import type { ClientFormValues } from '@/features/clients/types/create-schema';
 import { ClientSchema } from '@/features/clients/types/create-schema';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface ClientFormProps {
@@ -50,6 +57,12 @@ export const ClientForm = ({ client }: ClientFormProps) => {
     mode: 'onChange',
   });
 
+  const draft = useFormDraft({
+    formKey: 'clients:create',
+    form,
+    enabled: !client,
+  });
+
   useEffect(() => {
     if (client) {
       form.reset({
@@ -70,13 +83,19 @@ export const ClientForm = ({ client }: ClientFormProps) => {
       editClientMutation(
         { id: client.id, data },
         {
-          onSuccess: () => router.push('/clients'),
+          onSuccess: () => {
+            draft.clear();
+            router.push('/clients');
+          },
         },
       );
     } else {
       // Create mode
       createClientMutate(data, {
-        onSuccess: () => router.push('/clients'),
+        onSuccess: () => {
+          draft.clear();
+          router.push('/clients');
+        },
       });
     }
   };
@@ -84,6 +103,7 @@ export const ClientForm = ({ client }: ClientFormProps) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         {/* اسم العميل */}
         <FormField
           control={form.control}
@@ -175,8 +195,7 @@ export const ClientForm = ({ client }: ClientFormProps) => {
           <Button type="button" variant="outline" onClick={() => router.back()}>
             {t('buttons.cancel')}
           </Button>
-          <Button type="submit" disabled={isCreateClientPending || isEditClientLoading}>
-            {(isCreateClientPending || isEditClientLoading) && <Spinner className="mr-2" />}
+          <Button type="submit" loading={isCreateClientPending || isEditClientLoading}>
             {t('buttons.save')}
           </Button>
         </div>

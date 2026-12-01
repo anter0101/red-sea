@@ -27,12 +27,15 @@ interface ImportArishDeliveryPricesDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   clientId: string;
+  /** Called after prices were saved, e.g. to go back to the form that needed them. */
+  onImported?: () => void;
 }
 
 export default function ImportArishDeliveryPricesDialog({
   open,
   onOpenChange,
   clientId,
+  onImported,
 }: ImportArishDeliveryPricesDialogProps) {
   const router = useRouter();
   const t = useTranslations('clients.delivery-prices');
@@ -155,6 +158,7 @@ export default function ImportArishDeliveryPricesDialog({
             onOpenChange(false);
             resetState();
             router.refresh();
+            onImported?.();
           },
         },
       );
@@ -175,7 +179,9 @@ export default function ImportArishDeliveryPricesDialog({
 
   // Format date from YYYY-MM-DD to readable format
   const formatDisplayDate = (dateStr: string | null): string => {
-    if (!dateStr) return '—';
+    if (!dateStr) {
+      return '—';
+    }
     const parts = dateStr.split('-');
     if (parts.length === 3) {
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
@@ -314,8 +320,12 @@ export default function ImportArishDeliveryPricesDialog({
           <Button variant="outline" onClick={handleClose}>
             {tButtons('cancel')}
           </Button>
-          <Button onClick={handleImport} disabled={!canImport || isCreateBulkDeliveryPricesPending}>
-            {isCreateBulkDeliveryPricesPending ? t('saving') : t('import.confirm')}
+          <Button
+            onClick={handleImport}
+            loading={isCreateBulkDeliveryPricesPending}
+            disabled={!canImport}
+          >
+            {t('import.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

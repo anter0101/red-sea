@@ -1,17 +1,17 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
-import client from '@/lib/client';
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import { getApiErrorMessage } from '@/lib/api-error';
+import client from '@/lib/client';
 import queryClient from '@/lib/query-client';
 import type { IAxle, IUpdateAxleRequest } from '@/types/axles';
-import { useMutation } from '@tanstack/react-query';
 
 export const useUpdateAxle = () => {
   const locale = useLocale();
   const t = useTranslations('common');
 
-  const mutation = useMutation<IAxle[], Error, IUpdateAxleRequest>({
+  const mutation = useLockedMutation<IAxle[], Error, IUpdateAxleRequest>({
     mutationFn: async (data) => {
       const res = await client.put('api/axles', data, {
         headers: {

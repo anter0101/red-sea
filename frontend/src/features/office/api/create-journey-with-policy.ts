@@ -1,9 +1,10 @@
 import axios from 'axios';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 
-import client from '@/lib/client';
 import type { ITripPolicyInfo } from '@/features/trips/types/policy';
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
+import client from '@/lib/client';
+import { useQueryClient } from '@tanstack/react-query';
 
 import type { CreateOfficeJourneyPayload } from '../types/office-journey-schema';
 
@@ -22,7 +23,7 @@ export type JourneyWithPolicyPayload = {
 export const useCreateJourneyWithPolicy = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useLockedMutation({
     mutationFn: async (body: JourneyWithPolicyPayload) => {
       const res = await client.post<JourneyWithPolicyResponse>(
         '/api/journey-policies/with-journey',

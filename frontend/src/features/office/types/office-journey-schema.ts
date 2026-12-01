@@ -175,6 +175,24 @@ export function buildOfficeJourneyPayload(
 
 // --- Validation schema ---
 
+/** Assets the API rejects a journey without: an existing id or an inline record. */
+export function missingVehicleAssets(
+  v: Pick<
+    OfficeJourneyFormValues,
+    'carId' | 'carInline' | 'trailerId' | 'trailerInline' | 'driverId' | 'driverInline'
+  >,
+): Array<{ path: 'carId' | 'trailerId' | 'driverId'; message: string }> {
+  const missing: ReturnType<typeof missingVehicleAssets> = [];
+  if (!v.carId && !v.carInline) missing.push({ path: 'carId', message: 'السيارة مطلوبة' });
+  if (!v.trailerId && !v.trailerInline) {
+    missing.push({ path: 'trailerId', message: 'المقطورة مطلوبة' });
+  }
+  if (!v.driverId && !v.driverInline) {
+    missing.push({ path: 'driverId', message: 'السائق مطلوب' });
+  }
+  return missing;
+}
+
 export function makeOfficeJourneySchema(
   maxCustody: number,
   options: { requireCustodyEmployee?: boolean } = {},
@@ -220,10 +238,9 @@ export function makeOfficeJourneySchema(
           });
         }
       }
-      const hasCar = !!v.carId || !!v.carInline;
-      if (!hasCar) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'السيارة مطلوبة', path: ['carId'] });
-      }
+      missingVehicleAssets(v).forEach(({ path, message }) => {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+      });
       if (paysTransportSupplier(v.vehicleMode) && !v.transportSupplierId) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

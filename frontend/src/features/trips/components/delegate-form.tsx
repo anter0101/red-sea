@@ -1,10 +1,11 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 
+import { useGetAllUsers } from '@/apis/users/get-all';
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -22,21 +23,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
 import { useGetAllCars } from '@/features/cars/api/get-all';
 import { useGetAllDrivers } from '@/features/drivers/api/get-all';
 import { useGetAllEmployees } from '@/features/employees/api/get-all';
 import { useGetAllTrailers } from '@/features/trailers/api/get-all';
+import { useFormDraft } from '@/hooks/use-form-draft';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreateTripDelegate } from '../api/create/create-delegate';
-import { useEditTripDelegate } from '../api/update/update-delegate';
 import { useGetOneTrip } from '../api/get-one/get-one';
-
-import { CEMENT_GRADES, PACKING_TYPES, CLIENTS, CLIENT_ID_MAP, CLIENT_LABELS } from '../constants';
-import { tripSchema, type TripFormValues } from '../types/delegate-schema';
-import type { ITripResponse } from '../types/journey';
+import { useEditTripDelegate } from '../api/update/update-delegate';
+import { CEMENT_GRADES, CLIENT_ID_MAP, CLIENT_LABELS, CLIENTS, PACKING_TYPES } from '../constants';
 import type { ITrip } from '../types';
-import { useGetAllUsers } from '@/apis/users/get-all';
+import { type TripFormValues, tripSchema } from '../types/delegate-schema';
+import type { ITripResponse } from '../types/journey';
 
 interface DelegateFormProps {
   journeyId?: number;
@@ -153,6 +153,12 @@ export default function DelegateForm({ journeyId }: DelegateFormProps) {
     }
   }, [isEditMode, isDataReady, tripResponse, form]);
 
+  const draft = useFormDraft({
+    formKey: 'trips:delegate:create',
+    form,
+    enabled: !isEditMode,
+  });
+
   /* ------------------------------- Submit ----------------------------------- */
 
   const onSubmit = async (data: TripFormValues) => {
@@ -179,6 +185,7 @@ export default function DelegateForm({ journeyId }: DelegateFormProps) {
       await createTripDelegateMutation(payload);
     }
 
+    draft.clear();
     form.reset(DEFAULT_FORM_VALUES);
     router.push(`/trips`);
   };
@@ -194,6 +201,7 @@ export default function DelegateForm({ journeyId }: DelegateFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" dir="rtl">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         <FormField
           control={form.control}
           name="carId"
@@ -465,7 +473,7 @@ export default function DelegateForm({ journeyId }: DelegateFormProps) {
           )}
         />
         <div className="flex justify-end gap-2 pt-4">
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" loading={isSubmitting}>
             {isEditMode ? 'تحديث' : 'حفظ'}
           </Button>
           <Button

@@ -8,11 +8,12 @@ import { OwnerShipTypes } from '@/enums/ownership';
 import { useGetCarById } from '@/features/cars/apis/get-by-id';
 import AxleForm from '@/features/cars/components/axle-form';
 import CarInformationForm from '@/features/cars/components/car-information-form';
-import NolonCarInformationForm from '@/features/cars/components/nolon-car-information-form';
 import ContractOwnerStep from '@/features/cars/components/contract-owner-step';
 import DocumentsForm from '@/features/cars/components/documents-form';
+import NolonCarInformationForm from '@/features/cars/components/nolon-car-information-form';
 import OwnershipForm from '@/features/cars/components/ownership-form';
 import OwnershipTypeStep from '@/features/cars/components/ownership-type-step';
+import { useWizardDraft } from '@/hooks/use-form-draft';
 
 interface CarFormWizardProps {
   id?: number | null;
@@ -126,8 +127,7 @@ function buildSteps(
     ),
   };
 
-  const hasContractOwner =
-    ctx.isEditMode && (ctx.car?.Ownerships?.length ?? 0) > 0;
+  const hasContractOwner = ctx.isEditMode && (ctx.car?.Ownerships?.length ?? 0) > 0;
 
   switch (ownerShip) {
     case OwnerShipTypes.NOLON_CAR:
@@ -158,6 +158,43 @@ export function CarFormWizard({ id, step }: CarFormWizardProps) {
   const [ownerShip, setOwnerShip] = useState<OwnerShipTypes | null>(null);
   const [contractOwnerId, setContractOwnerId] = useState<number | null>(null);
 
+  // A new car resumes where the user left: the step, the created car and the choices made.
+  const wizardDraft = useWizardDraft<{
+    carId: number | null;
+    ownerShip: OwnerShipTypes | null;
+    contractOwnerId: number | null;
+  }>('cars:create', !isEditMode);
+  const [resumed, setResumed] = useState(isEditMode);
+
+  useEffect(() => {
+    if (resumed || wizardDraft.draft === null) {
+      return;
+    }
+    setResumed(true);
+    const meta = wizardDraft.draft?.meta;
+    if (!meta) {
+      return;
+    }
+    if (meta.ownerShip) {
+      setOwnerShip(meta.ownerShip);
+    }
+    if (meta.carId) {
+      setCarId(meta.carId);
+    }
+    if (meta.contractOwnerId) {
+      setContractOwnerId(meta.contractOwnerId);
+    }
+    setCurrentStep(wizardDraft.draft?.step ?? 0);
+  }, [resumed, wizardDraft.draft]);
+
+  const { save: saveWizardDraft, clear: clearWizardDraft } = wizardDraft;
+  useEffect(() => {
+    if (!resumed || isEditMode) {
+      return;
+    }
+    saveWizardDraft(currentStep, { carId, ownerShip, contractOwnerId });
+  }, [resumed, isEditMode, currentStep, carId, ownerShip, contractOwnerId, saveWizardDraft]);
+
   const { car, isCarLoading } = useGetCarById(carId);
 
   useEffect(() => {
@@ -166,11 +203,16 @@ export function CarFormWizard({ id, step }: CarFormWizardProps) {
     }
     if (car?.Ownerships?.length === 1) {
       const ownerId = car.Ownerships[0].ownerId ?? car.Ownerships[0].owner?.id;
-      if (ownerId) setContractOwnerId(ownerId);
+      if (ownerId) {
+        setContractOwnerId(ownerId);
+      }
     }
   }, [car, ownerShip]);
 
-  const finishWizard = () => router.push('/cars');
+  const finishWizard = () => {
+    clearWizardDraft();
+    router.push('/cars');
+  };
   const routerBack = () => router.back();
 
   const steps = useMemo(
@@ -189,23 +231,15 @@ export function CarFormWizard({ id, step }: CarFormWizardProps) {
         finishWizard,
         routerBack,
       }),
-    [
-      ownerShip,
-      carId,
-      contractOwnerId,
-      car,
-      isCarLoading,
-      isEditMode,
-    ],
+    [ownerShip, carId, contractOwnerId, car, isCarLoading, isEditMode],
   );
 
   const handleStepChange = (stepIndex: number) => {
     if (!isEditMode && stepIndex > 0 && !carId && ownerShip !== OwnerShipTypes.NOLON_CAR) {
-      const needsCarId =
-        ownerShip === OwnerShipTypes.CONTRACT_CAR
-          ? stepIndex > 2
-          : stepIndex > 1;
-      if (needsCarId) return;
+      const needsCarId = ownerShip === OwnerShipTypes.CONTRACT_CAR ? stepIndex > 2 : stepIndex > 1;
+      if (needsCarId) {
+        return;
+      }
     }
     setCurrentStep(stepIndex);
   };

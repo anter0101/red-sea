@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 import { useGetAllAreasByGovernment } from '@/apis/areas/get-all-areas';
 import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -30,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -82,6 +84,13 @@ export default function WataneyaDeliveryPricesForm({ clientId }: WataneyaDeliver
     },
   });
 
+  const draft = useFormDraft({
+    formKey: `clients:${clientId}:wataneya-prices`,
+    form,
+    enabled: true,
+    dateFields: ['validFrom', 'validTo'],
+  });
+
   // Watch price fields to calculate total
   const basePrice = useWatch({ control: form.control, name: 'basePrice' });
   const additionalFees = useWatch({
@@ -115,6 +124,7 @@ export default function WataneyaDeliveryPricesForm({ clientId }: WataneyaDeliver
       },
       {
         onSuccess: () => {
+          draft.clear();
           router.push(`/clients/${clientId}`);
         },
       },
@@ -127,6 +137,7 @@ export default function WataneyaDeliveryPricesForm({ clientId }: WataneyaDeliver
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
           {/* Governorate Selection */}
           <div className="space-y-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
@@ -343,7 +354,7 @@ export default function WataneyaDeliveryPricesForm({ clientId }: WataneyaDeliver
 
           {/* Submit Button */}
           <div className="flex gap-4">
-            <Button type="submit" disabled={isCreateDeliveryPricePending}>
+            <Button type="submit" loading={isCreateDeliveryPricePending}>
               {isCreateDeliveryPricePending ? t('saving') : t('save-prices')}
             </Button>
             <Button

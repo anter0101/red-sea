@@ -55,6 +55,7 @@ export default function AssetSelectOrCreate({
       handleSelect={(v) => {
         form.setValue(idField, v ?? '');
         form.setValue(inlineField, undefined);
+        form.clearErrors(idField);
       }}
       handleLoadMore={() => {}}
       showSearch
@@ -77,7 +78,10 @@ export default function AssetSelectOrCreate({
 
   return (
     <div className="flex flex-col gap-1">
-      <Label>{label}</Label>
+      <Label>
+        {label}
+        {required && <span className="text-destructive mr-1">*</span>}
+      </Label>
       <Tabs
         defaultValue="select"
         onValueChange={(tab) => {

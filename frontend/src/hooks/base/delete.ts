@@ -1,10 +1,11 @@
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
-import client from '@/lib/client';
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import { getApiErrorMessage } from '@/lib/api-error';
+import client from '@/lib/client';
 import type { IBaseOptions } from '@/types/types';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 export function useDelete<TResponse, TError>({
   endPoint,
@@ -15,7 +16,7 @@ export function useDelete<TResponse, TError>({
   const t = useTranslations('common.message');
   const queryClient = useQueryClient();
 
-  return useMutation<TResponse, TError, string>({
+  return useLockedMutation<TResponse, TError, string>({
     mutationFn: async (id) => {
       const res = await client.delete(`/${endPoint}/${id}`);
       return res.data;

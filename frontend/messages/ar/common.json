@@ -119,5 +119,9 @@
   },
   "toolbar": {
     "add": "اضافة {title}"
+  },
+  "draft": {
+    "restored": "تم استرجاع مسودة محفوظة من {time}",
+    "start-over": "البدء من جديد"
   }
 }

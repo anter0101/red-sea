@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'react-toastify';
 import { isAxiosError } from 'axios';
 import { Loader2, Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import type { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,6 @@ import { useCreate } from '@/hooks/base/create';
 import { uploadFile } from '@/hooks/uploadS3/upload-file';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { useCreateDriverStore } from '../store/create-driver.store';
 import createDriverSchema from '../types/create-schema';
 
 export default function DriverAttachmentsForm({
@@ -36,7 +35,6 @@ export default function DriverAttachmentsForm({
   userId?: number | null;
 }) {
   const t = useTranslations('drivers');
-  const { goToStep } = useCreateDriverStore();
   const [isUploading, setIsUploading] = useState(false);
   const { mutateAsync: createAttachment, isPending } = useCreate<
     unknown,
@@ -79,7 +77,6 @@ export default function DriverAttachmentsForm({
     });
 
     if (selected.length === 0) {
-      goToStep(2);
       onNext();
       return;
     }
@@ -95,7 +92,6 @@ export default function DriverAttachmentsForm({
         const url = await uploadFile(item.file);
         await createAttachment({ userId, url, type: item.type });
       }
-      goToStep(2);
       onNext();
     } catch (error) {
       if (!isAxiosError(error)) {

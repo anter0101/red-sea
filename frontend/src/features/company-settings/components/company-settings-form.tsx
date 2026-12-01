@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
 
@@ -17,9 +16,10 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { useGetOne } from '@/hooks/base/get-one';
 import { usePut } from '@/hooks/base/update';
+import { zodResolver } from '@hookform/resolvers/zod';
+
 import type { CompanySettings, CompanySettingsFormValues } from '../types';
 
 const schema = z.object({
@@ -46,7 +46,9 @@ export function CompanySettingsForm() {
   });
 
   useEffect(() => {
-    if (!settings.data) return;
+    if (!settings.data) {
+      return;
+    }
     form.reset({
       name: settings.data.name ?? '',
       taxCard: settings.data.taxCard ?? '',
@@ -102,8 +104,7 @@ export function CompanySettingsForm() {
           )}
         />
         <div className="flex justify-end pt-2">
-          <Button type="submit" disabled={isPending || settings.isPending}>
-            {isPending && <Spinner className="mr-2" />}
+          <Button type="submit" loading={isPending || settings.isPending}>
             {t('save')}
           </Button>
         </div>

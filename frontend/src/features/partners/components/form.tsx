@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -22,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreatePartner } from '../api/create';
@@ -53,6 +54,12 @@ export const PartnerForm = ({ partner }: PartnerFormProps) => {
     },
   });
 
+  const draft = useFormDraft({
+    formKey: 'partners:create',
+    form,
+    enabled: !partner,
+  });
+
   // Fill form if edit mode
   useEffect(() => {
     if (partner) {
@@ -72,7 +79,10 @@ export const PartnerForm = ({ partner }: PartnerFormProps) => {
       editPartnerMutation(
         { id: partner.id, data },
         {
-          onSuccess: () => router.push('/partners'),
+          onSuccess: () => {
+            draft.clear();
+            router.push('/partners');
+          },
         },
       );
     } else {
@@ -81,7 +91,10 @@ export const PartnerForm = ({ partner }: PartnerFormProps) => {
         return;
       }
       createPartnerMutation(data, {
-        onSuccess: () => router.push('/partners'),
+        onSuccess: () => {
+          draft.clear();
+          router.push('/partners');
+        },
       });
     }
   };
@@ -89,6 +102,7 @@ export const PartnerForm = ({ partner }: PartnerFormProps) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" dir="rtl">
+        <DraftBanner restoredAt={draft.restoredAt} onStartOver={draft.discard} />
         {/* اسم الشريك */}
         <FormField
           control={form.control}
@@ -179,8 +193,7 @@ export const PartnerForm = ({ partner }: PartnerFormProps) => {
             إلغاء
           </Button>
 
-          <Button type="submit" disabled={isCreatePartnerPending || isEditPartnerLoading}>
-            {(isCreatePartnerPending || isEditPartnerLoading) && <Spinner className="mr-2" />}
+          <Button type="submit" loading={isCreatePartnerPending || isEditPartnerLoading}>
             حفظ
           </Button>
         </div>

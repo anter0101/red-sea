@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
@@ -14,8 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import {
   Form,
   FormControl,
@@ -25,6 +22,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -32,12 +30,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreateAccount } from '../api/create';
-import { useUpdateAccount } from '../api/update';
 import { useSetOpeningBalance } from '../api/set-opening-balance';
-import AccountParentTreeSelect from './account-parent-tree-select';
+import { useUpdateAccount } from '../api/update';
 import { AccountType, NormalBalance } from '../enums';
+
+import AccountParentTreeSelect from './account-parent-tree-select';
 
 /**
  * Form schema for creating an account.
@@ -164,7 +165,9 @@ export default function AccountFormDialog({
     };
     if (values.parentAccountId) {
       payload.parentAccountId = values.parentAccountId;
-      if (values.type) payload.type = values.type;
+      if (values.type) {
+        payload.type = values.type;
+      }
     } else {
       payload.type = values.type;
       payload.normalBalance = values.normalBalance;
@@ -187,7 +190,9 @@ export default function AccountFormDialog({
    */
   const onSubmitEdit = (e: FormEvent) => {
     e.preventDefault();
-    if (!editData?.id) return;
+    if (!editData?.id) {
+      return;
+    }
     const id = editData.id;
     const name = form.getValues('name')?.trim() ?? '';
     if (!name) {
@@ -206,12 +211,16 @@ export default function AccountFormDialog({
     };
 
     const saveOpening = () => {
-      if (!openingChanged) return close();
+      if (!openingChanged) {
+        return close();
+      }
       setOpeningBalanceMutation({ id, data: { amount: newOpening } }, { onSuccess: close });
     };
 
     // System accounts reject PUT /accounts/:id, so only send the name when it changed.
-    if (name === (editData.name ?? '').trim()) return saveOpening();
+    if (name === (editData.name ?? '').trim()) {
+      return saveOpening();
+    }
     updateAccountMutation({ id, data: { name } }, { onSuccess: saveOpening });
   };
 
@@ -416,7 +425,7 @@ export default function AccountFormDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={
+                loading={
                   isCreateAccountPending || isUpdateAccountPending || isSetOpeningBalancePending
                 }
               >

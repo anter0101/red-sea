@@ -135,7 +135,7 @@ export default function MaintenanceFormDialog({
           <div className="flex flex-col gap-1.5">
             <Label>{t('fields.type')}</Label>
             <Select
-              value={type || undefined}
+              value={type ?? ''}
               onValueChange={(value) => handleTypeChange(value as MaintenanceType)}
             >
               <SelectTrigger className="w-full">

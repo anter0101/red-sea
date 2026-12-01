@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
+import { DraftBanner } from '@/components/common/draft-banner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -29,6 +30,7 @@ import { useEditDrivers } from '@/features/drivers/api/update';
 import { type IDriver } from '@/features/drivers/types';
 import { type CreateDriverFormValues } from '@/features/drivers/types/create';
 import { createDriverSchema } from '@/features/drivers/types/create';
+import { useFormDraft } from '@/hooks/use-form-draft';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -67,6 +69,13 @@ const DriverPersonalInformation = ({
       emergencyPhoneNumber: '',
     },
     mode: 'onChange',
+  });
+
+  const infoDraft = useFormDraft({
+    formKey: 'drivers:create:info',
+    form,
+    enabled: !driver,
+    dateFields: ['personalIdExpiryDate', 'licenseExpiryDate', 'joinDate'],
   });
 
   useEffect(() => {
@@ -145,6 +154,7 @@ const DriverPersonalInformation = ({
     } else {
       createDriverMutation(driverObject, {
         onSuccess: (res) => {
+          infoDraft.clear();
           setDriverId(res?.id ?? null);
           onNext();
         },
@@ -159,7 +169,7 @@ const DriverPersonalInformation = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {' '}
+        <DraftBanner restoredAt={infoDraft.restoredAt} onStartOver={infoDraft.discard} />{' '}
         {/* First Name */}
         <FormField
           control={form.control}
@@ -429,8 +439,8 @@ const DriverPersonalInformation = ({
           <Button type="button" variant="outline" onClick={onPrevious}>
             {t('buttons.cancel')}
           </Button>
-          <Button type="submit" disabled={isCreateDriverPending || isEditDriversLoading}>
-            {(isCreateDriverPending || isEditDriversLoading) && <Spinner />} {t('buttons.next')}
+          <Button type="submit" loading={isCreateDriverPending || isEditDriversLoading}>
+            {t('buttons.next')}
           </Button>
         </div>
       </form>

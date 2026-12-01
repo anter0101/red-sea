@@ -1,7 +1,8 @@
 import { toast } from 'react-toastify';
 
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import client from '@/lib/client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export type MenuPreferences = { hidden: string[]; order: string[] };
 
@@ -20,7 +21,7 @@ export function useMenuPreferences() {
     staleTime: STALE_TIME_MS,
   });
 
-  const save = useMutation({
+  const save = useLockedMutation({
     mutationFn: async (prefs: MenuPreferences) => {
       const res = await client.put<MenuPreferences>('/api/users/me/menu-preferences', prefs);
       return res.data;

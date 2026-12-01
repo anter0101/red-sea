@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
-import client from '@/lib/client';
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import { getApiErrorMessage } from '@/lib/api-error';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import client from '@/lib/client';
+import { useQueryClient } from '@tanstack/react-query';
 
 import type { IAccountResponse } from './get-all';
 
@@ -24,26 +25,23 @@ export const useSetOpeningBalance = () => {
   const tCommon = useTranslations('common.message');
   const queryClient = useQueryClient();
 
-  const { mutate: setOpeningBalanceMutation, isPending: isSetOpeningBalancePending } = useMutation<
-    IAccountResponse,
-    Error,
-    { id: number; data: SetOpeningBalanceBody }
-  >({
-    mutationFn: async ({ id, data }) => {
-      const res = await client.put<IAccountResponse>(
-        `/api/accounting/accounts/${id}/opening-balance`,
-        data,
-      );
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['accounting-accounts'] });
-      toast.success(t('actions.updated'));
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, tCommon('on-error')));
-    },
-  });
+  const { mutate: setOpeningBalanceMutation, isPending: isSetOpeningBalancePending } =
+    useLockedMutation<IAccountResponse, Error, { id: number; data: SetOpeningBalanceBody }>({
+      mutationFn: async ({ id, data }) => {
+        const res = await client.put<IAccountResponse>(
+          `/api/accounting/accounts/${id}/opening-balance`,
+          data,
+        );
+        return res.data;
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['accounting-accounts'] });
+        toast.success(t('actions.updated'));
+      },
+      onError: (error) => {
+        toast.error(getApiErrorMessage(error, tCommon('on-error')));
+      },
+    });
 
   return { setOpeningBalanceMutation, isSetOpeningBalancePending };
 };

@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
 import { Button } from '@/components/ui/button';
@@ -17,9 +16,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import { getApiErrorMessage } from '@/lib/api-error';
 import client from '@/lib/client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+
 import type { CreateInvoiceBody, InvoicePreview, InvoiceView } from '../types';
+
 import { formatMoney } from './money';
 
 type Props = {
@@ -61,7 +64,7 @@ export function CreateInvoiceDialog({
     },
   });
 
-  const issue = useMutation({
+  const issue = useLockedMutation({
     mutationFn: async () => {
       const res = await client.post<InvoiceView>('/api/invoices', body);
       return res.data;
@@ -151,7 +154,8 @@ export function CreateInvoiceDialog({
           <Button
             type="button"
             onClick={() => issue.mutate()}
-            disabled={issue.isPending || preview.isFetching || !preview.data || Boolean(previewError)}
+            loading={issue.isPending}
+            disabled={preview.isFetching || !preview.data || Boolean(previewError)}
           >
             {t('issue')}
           </Button>

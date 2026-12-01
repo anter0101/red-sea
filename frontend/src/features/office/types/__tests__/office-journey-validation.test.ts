@@ -1,6 +1,7 @@
 import { makeOfficeJourneySchema, emptyOfficeJourneyValues } from '../office-journey-schema';
 
 const schema = makeOfficeJourneySchema(Infinity);
+const crew = { trailerId: '3', driverId: '1' };
 
 describe('officeJourneySchema', () => {
   it('requires clientId', () => {
@@ -17,6 +18,7 @@ describe('officeJourneySchema', () => {
       vehicleMode: 'NOLON_CAR',
       clientId: '4',
       carId: '7',
+      ...crew,
       transportSupplierId: '12',
     });
     expect(r.success).toBe(true);
@@ -30,6 +32,7 @@ describe('officeJourneySchema', () => {
         vehicleMode,
         clientId: '4',
         carId: '7',
+        ...crew,
       });
       expect(r.success).toBe(false);
       if (!r.success) {
@@ -45,6 +48,7 @@ describe('officeJourneySchema', () => {
       vehicleMode: 'COMPANY_CAR',
       clientId: '4',
       carId: '9',
+      ...crew,
     });
     expect(r.success).toBe(true);
   });
@@ -55,6 +59,7 @@ describe('officeJourneySchema', () => {
       vehicleMode: 'NOLON_CAR',
       clientId: '4',
       transportSupplierId: '12',
+      ...crew,
       carInline: {
         plateNumber: '9901',
         plateLetters: 'ن',
@@ -70,8 +75,34 @@ describe('officeJourneySchema', () => {
       ...emptyOfficeJourneyValues,
       vehicleMode: 'CONTRACT_CAR',
       clientId: '4',
+      ...crew,
     });
     expect(r.success).toBe(false);
+  });
+});
+
+describe('required trailer and driver', () => {
+  it.each([
+    ['NOLON_CAR', 'trailerId'],
+    ['NOLON_CAR', 'driverId'],
+    ['CONTRACT_CAR', 'trailerId'],
+    ['CONTRACT_CAR', 'driverId'],
+    ['COMPANY_CAR', 'trailerId'],
+    ['COMPANY_CAR', 'driverId'],
+  ] as const)('%s reports only %s when it is missing', (vehicleMode, field) => {
+    const r = schema.safeParse({
+      ...emptyOfficeJourneyValues,
+      vehicleMode,
+      clientId: '4',
+      carId: '7',
+      transportSupplierId: '12',
+      ...crew,
+      [field]: '',
+    });
+    expect(r.success).toBe(false);
+    if (!r.success) {
+      expect(r.error.issues.map((i) => i.path[0])).toEqual([field]);
+    }
   });
 });
 
@@ -81,6 +112,7 @@ describe('makeOfficeJourneySchema — custodyAmount max validation', () => {
     vehicleMode: 'NOLON_CAR' as const,
     clientId: '4',
     carId: '7',
+    ...crew,
     transportSupplierId: '12',
   };
 
@@ -116,6 +148,7 @@ describe('makeOfficeJourneySchema — admin custody employee', () => {
     vehicleMode: 'NOLON_CAR' as const,
     clientId: '4',
     carId: '7',
+    ...crew,
     transportSupplierId: '12',
   };
 

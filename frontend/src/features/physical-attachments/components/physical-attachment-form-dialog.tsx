@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-toastify';
 
 import { StoredFileLink } from '@/components/common/stored-file-link';
@@ -29,12 +28,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { uploadFile } from '@/hooks/uploadS3/upload-file';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreatePhysicalAttachment } from '../api/create';
 import { useUpdatePhysicalAttachment } from '../api/update';
 import {
-  physicalAttachmentFormSchema,
   type IPhysicalAttachment,
+  physicalAttachmentFormSchema,
   type PhysicalAttachmentFormValues,
   type VehicleType,
 } from '../types';
@@ -48,12 +48,16 @@ type Props = {
 };
 
 function toDateInputValue(value?: string) {
-  if (!value) return '';
+  if (!value) {
+    return '';
+  }
   return value.slice(0, 10);
 }
 
 function parseOptionalPrice(value?: string): number | undefined {
-  if (value == null || value.trim() === '') return undefined;
+  if (value == null || value.trim() === '') {
+    return undefined;
+  }
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
 }
@@ -85,7 +89,9 @@ export default function PhysicalAttachmentFormDialog({
   });
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     form.reset({
       name: attachment?.name ?? '',
       date: toDateInputValue(attachment?.date),
@@ -220,7 +226,9 @@ export default function PhysicalAttachmentFormDialog({
                           accept={{ 'image/*': [], 'application/pdf': [] }}
                           onDrop={(accepted) => {
                             const file = accepted?.[0];
-                            if (file) field.onChange(file);
+                            if (file) {
+                              field.onChange(file);
+                            }
                           }}
                           maxFiles={1}
                           className="w-full border-dashed"
@@ -267,7 +275,7 @@ export default function PhysicalAttachmentFormDialog({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 {t('actions.cancel')}
               </Button>
-              <Button type="submit" disabled={isPending}>
+              <Button type="submit" loading={isPending}>
                 {isPending
                   ? t('actions.saving')
                   : isEdit

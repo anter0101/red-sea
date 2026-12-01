@@ -100,6 +100,8 @@
       "description": "Upload an Excel file containing delivery prices",
       "drop-file": "Drag file here or click to select",
       "confirm": "Import"
-    }
+    },
+    "upload-to-continue": "Upload this client's price sheet to continue the trip you started.",
+    "back-to-journey": "Back to the trip"
   }
 }

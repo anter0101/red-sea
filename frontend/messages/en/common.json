@@ -123,5 +123,9 @@
   },
   "toolbar": {
     "add": "Add {title}"
+  },
+  "draft": {
+    "restored": "Restored a saved draft from {time}",
+    "start-over": "Start over"
   }
 }

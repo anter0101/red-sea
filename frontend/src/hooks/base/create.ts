@@ -1,12 +1,12 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
-import client from '@/lib/client';
+import { useLockedMutation } from '@/hooks/base/locked-mutation';
 import { getApiErrorMessage } from '@/lib/api-error';
+import client from '@/lib/client';
 import queryClient from '@/lib/query-client';
 import type { IDataOptions } from '@/types/types';
 import type { UseMutationResult } from '@tanstack/react-query';
-import { useMutation } from '@tanstack/react-query';
 
 export function useCreate<TResponse, TError, TData>({
   endPoint,
@@ -17,7 +17,7 @@ export function useCreate<TResponse, TError, TData>({
   const locale = useLocale();
   const t = useTranslations('common.message');
 
-  return useMutation<TResponse, TError, TData>({
+  return useLockedMutation<TResponse, TError, TData>({
     mutationFn: async (data) => {
       const res = await client.post<TResponse>(endPoint, data, {
         headers: {

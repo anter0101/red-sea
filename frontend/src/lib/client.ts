@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 import { isPublicPath, localeFromPathname, loginPath } from '@/lib/auth-paths';
+import { IDEMPOTENCY_HEADER, idempotencyKeyFor, isKeyableBody } from '@/lib/idempotency';
 
 const timeout = 1000 * 60;
 
@@ -12,6 +13,15 @@ const client = axios.create({
     'X-TENANT-ID': 'dms',
   },
   timeout,
+});
+
+client.interceptors.request.use((config) => {
+  const method = (config.method ?? 'get').toUpperCase();
+  if (method !== 'POST' || config.headers.has(IDEMPOTENCY_HEADER) || !isKeyableBody(config.data)) {
+    return config;
+  }
+  config.headers.set(IDEMPOTENCY_HEADER, idempotencyKeyFor(method, config.url ?? '', config.data));
+  return config;
 });
 
 let isRedirectingToLogin = false;

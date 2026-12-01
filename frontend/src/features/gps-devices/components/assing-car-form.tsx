@@ -6,7 +6,6 @@ import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-
 import {
   Form,
   FormControl,
@@ -15,7 +14,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-
 import {
   Select,
   SelectContent,
@@ -23,13 +21,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
+import { useGetAllCars } from '@/features/cars/api/get-all';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { useAssignCarDevice } from '../api/update';
-import { useGetAllCars } from '@/features/cars/api/get-all';
-import { IAssignCarRequest } from '../types/device';
-import { useQueryClient } from '@tanstack/react-query';
+import type { IAssignCarRequest } from '../types/device';
 
 /* ================= Schema ================= */
 
