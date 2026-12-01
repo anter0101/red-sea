@@ -38,7 +38,9 @@ function NumericTextInput({
   const [text, setText] = React.useState(() => toText(value));
 
   // Sync from the form only when the outside value really differs from what is typed.
+  // Without a value prop (e.g. register()) there is nothing to sync from, so keep what was typed.
   React.useEffect(() => {
+    if (value === undefined) return;
     const typed = text === '' ? 0 : Number(text);
     const external = value === undefined || value === null || value === '' ? 0 : Number(value);
     if (typed !== external) setText(toText(value));

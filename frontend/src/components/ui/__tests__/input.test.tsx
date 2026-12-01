@@ -71,3 +71,18 @@ describe('Input (type="number") as a text field', () => {
     expect(screen.getByPlaceholderText('n')).toBeDisabled();
   });
 });
+
+describe('Input (type="number") without a value prop', () => {
+  it('keeps what the user types, like a register()-ed field', () => {
+    const onChange = jest.fn();
+    render(<Input type="number" placeholder="custody" name="custodyAmount" onChange={onChange} />);
+    const input = screen.getByPlaceholderText('custody');
+
+    fireEvent.change(input, { target: { value: '200' } });
+
+    expect(input).toHaveValue('200');
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ target: expect.objectContaining({ value: '200' }) }),
+    );
+  });
+});

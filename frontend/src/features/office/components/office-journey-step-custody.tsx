@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import type { UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn, useWatch } from 'react-hook-form';
 
 import {
   AlertDialog,
@@ -72,6 +72,7 @@ export default function OfficeJourneyStepCustody({
   const hasNoCustody = !isAdmin && balanceIsZero;
   const pickedEmployeeHasNoCustody = isAdmin && balanceIsZero;
   const hasPickedEmployee = !!form.watch('custodyEmployeeId');
+  const custodyAmount = useWatch({ control: form.control, name: 'custodyAmount' });
   const [askCustodyOpen, setAskCustodyOpen] = useState(false);
 
   const custodyMessage = restoredFromDraft
@@ -182,7 +183,15 @@ export default function OfficeJourneyStepCustody({
               pickedEmployeeHasNoCustody ||
               (isAdmin && !hasPickedEmployee)
             }
-            {...form.register('custodyAmount')}
+            // The numeric Input is controlled: register() alone gives it no value and typing is lost.
+            name="custodyAmount"
+            value={custodyAmount ?? ''}
+            onChange={(e) =>
+              form.setValue('custodyAmount', e.target.value, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
           />
           {isAdmin && hasPickedEmployee && available !== null && !isCustodyAmountPending && (
             <p className="text-xs text-muted-foreground">
