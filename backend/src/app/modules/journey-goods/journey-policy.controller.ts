@@ -195,6 +195,7 @@ export class JourneyPolicyController {
       await this.applyDelegationContext(policyDto, journey, user?.id);
       await this.validatePolicyLinks(policyDto);
       this.assertTransportSupplier(journey, policyDto.transportSupplierId);
+      await this.journeyRevenueService.assertPolicyCanEarnRevenue(journey.id, policyDto, manager);
 
       const policy = await this.savePolicyInTransaction(policyDto, journey, user, manager);
       return { journey, policy };
@@ -231,6 +232,7 @@ export class JourneyPolicyController {
     await this.applyDelegationContext(dto, journey, user?.id);
     await this.validatePolicyReferences(dto.journeyId, dto);
     this.assertTransportSupplier(journey, dto.transportSupplierId);
+    await this.journeyRevenueService.assertPolicyCanEarnRevenue(dto.journeyId, dto);
 
     const saved = await withTransaction(this.dataSource, (manager) =>
       this.savePolicyInTransaction(dto, journey, user, manager),
@@ -306,6 +308,14 @@ export class JourneyPolicyController {
     await this.applyDelegationContext(dto, journey ?? existing.journey, user?.id);
     await this.validatePolicyReferences(existing.journey.id, dto);
     this.assertTransportSupplier(journey ?? existing.journey, dto.transportSupplierId);
+    // An update may send only some fields, so the policy as it will be saved is checked.
+    await this.journeyRevenueService.assertPolicyCanEarnRevenue(existing.journey.id, {
+      deliveryGovId: dto.deliveryGovId ?? existing.deliveryGov?.id,
+      deliveryAreaId: dto.deliveryAreaId ?? existing.deliveryArea?.id,
+      bookWeight: dto.bookWeight ?? existing.bookWeight,
+      tripDate: dto.tripDate ?? existing.tripDate,
+      policyDate: dto.policyDate ?? existing.policyDate,
+    });
 
     const updated = await withTransaction(this.dataSource, async (manager) => {
       const updatedEntity = mapUpdateJourneyPolicyDtoToEntity(dto, existing);

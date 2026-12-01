@@ -88,6 +88,20 @@ export class DeliveryPriceController {
     return mapDeliveryPricesGrouped(results);
   }
 
+  /** Only how many prices match, no amounts: office employees use it to check a client's sheet. */
+  @Get('/count')
+  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @ApiOperation({ summary: 'Count delivery prices for a client (and area)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Number of matching prices',
+    schema: { example: { count: 3 } },
+  })
+  async count(@Query() query: DeliveryPriceQueryDTO): Promise<{ count: number }> {
+    const [, count] = await this.deliveryPriceService.findAndCount(query, 0, 1);
+    return { count };
+  }
+
   @Get('/:id')
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get delivery price by id' })

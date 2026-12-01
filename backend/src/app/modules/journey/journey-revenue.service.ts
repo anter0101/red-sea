@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { DeliveryPrice } from '../delivery-price/delivery-price.entity';
@@ -99,6 +99,48 @@ export class JourneyRevenueService {
         updater,
         manager,
       });
+    }
+  }
+
+  /**
+   * Rejects a policy that could not produce revenue: revenue is the client's sheet price for the
+   * delivery area (on the trip date) times the book weight, so all of them must be there.
+   * Uses the same price lookup as applyFromPolicy, so a policy that passes always gets revenue.
+   */
+  async assertPolicyCanEarnRevenue(
+    journeyId: number,
+    policy: {
+      deliveryGovId?: number | null;
+      deliveryAreaId?: number | null;
+      bookWeight?: number | string | null;
+      tripDate?: Date | string | null;
+      policyDate?: Date | string | null;
+    },
+    manager?: EntityManager,
+  ): Promise<void> {
+    if (!policy.deliveryGovId) {
+      throw new BadRequestException('محافظة التسليم مطلوبة');
+    }
+    if (!policy.deliveryAreaId) {
+      throw new BadRequestException('منطقة التسليم مطلوبة');
+    }
+    if (!(Number(policy.bookWeight) > 0)) {
+      throw new BadRequestException('الوزن الدفتري لازم يكون أكبر من صفر');
+    }
+
+    const journeyRepo = manager ? manager.getRepository(Journey) : this.journeyRepository;
+    const priceRepo = manager ? manager.getRepository(DeliveryPrice) : this.deliveryPriceRepository;
+    const journey = await journeyRepo.findOne({ where: { id: journeyId }, relations: ['client'] });
+    if (!journey?.client?.id) {
+      throw new BadRequestException('الرحلة ليس لها عميل');
+    }
+
+    const date = policy.tripDate || policy.policyDate || new Date();
+    const row = await this.resolveSheetRow(priceRepo, journey, policy.deliveryAreaId, date);
+    if (!row) {
+      throw new BadRequestException(
+        'العميل ليس له سعر لمنطقة التسليم دي في تاريخ الرحلة. ارفع أو عدّل شيت أسعار العميل.',
+      );
     }
   }
 
