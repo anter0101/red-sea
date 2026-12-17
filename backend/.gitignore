@@ -57,3 +57,7 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /swagger-gps-reader/node_modules
+
+# Local database and project dumps
+*backup*.sql
+*full_project_dump*
