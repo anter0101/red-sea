@@ -5,6 +5,7 @@ import { AccountService } from '../account/account.service';
 import { AccountActorType, AccountSystemKey } from '../account/account-system-keys';
 import { DEFAULT_COMPANY_SETTINGS } from '../company-settings/company-settings.service';
 import { CompanySettings } from '../company-settings/company-settings.entity';
+import { allocateInvoiceNumber } from '../company-settings/invoice-serial';
 import { DeliveryPrice } from '../delivery-price/delivery-price.entity';
 import { Client } from '../factory/client.entity';
 import { Journey } from '../journey/journey.entity';
@@ -14,8 +15,6 @@ import { PricingSheetKind } from 'src/core/enums/pricing-sheet-kind';
 import { Transaction, TransactionStatus } from '../transaction/transaction.entity';
 import { EntryType, TransactionLine } from '../transaction-line/transaction-line.entity';
 import { TransactionService } from '../transaction/transaction.service';
-import { generateUniqueCode } from 'src/core/utils/generator';
-import { GeneratorTypes } from 'src/core/enums/generator-types';
 import { CreateInvoiceDTO } from './dtos/create-invoice.dto';
 import { QueryInvoiceDTO } from './dtos/query-invoice.dto';
 import { Invoice } from './invoice.entity';
@@ -108,9 +107,12 @@ export class InvoiceService {
     if (!manager) {
       throw new BadRequestException('إصدار الفاتورة لازم يتم في معاملة واحدة.');
     }
+    // First, so concurrent issues queue here. Any failure below rolls the number back.
+    const code = await allocateInvoiceNumber(manager);
     const loaded = await this.prepare(dto, manager);
     const invoiceRepo = manager.getRepository(Invoice);
     const invoice = invoiceRepo.create({
+      code,
       client: { id: dto.clientId } as Client,
       clientName: loaded.clientName,
       companyName: loaded.company.name,
@@ -125,7 +127,6 @@ export class InvoiceService {
       withholdingAmount: loaded.totals.withholdingAmount,
       netAmount: loaded.totals.netAmount,
     });
-    invoice.code = await generateUniqueCode(invoiceRepo, GeneratorTypes.INVOICE);
 
     let saved: Invoice;
     try {
@@ -203,7 +204,8 @@ export class InvoiceService {
     const pageSize = query.pageSize ?? 10;
     const sortFields: Record<string, string> = {
       id: 'invoice.id',
-      code: 'invoice.code',
+      // Numbers are text and issued in id order, so sorting by id keeps 999 before 1000.
+      code: 'invoice.id',
       date: 'invoice.date',
       totalRevenue: 'invoice.totalRevenue',
       netAmount: 'invoice.netAmount',
