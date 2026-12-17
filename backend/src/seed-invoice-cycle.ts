@@ -75,6 +75,10 @@ class InvoiceCycleSeeder {
       throw new Error('No areas found. Run pnpm seed first.');
     }
 
+    await this.dataSource.query(
+      'UPDATE company_settings SET invoice_start_number = 1, invoice_next_number = 1 WHERE invoice_start_number IS NULL',
+    );
+
     const createdPrices = await this.seedPrices([arish, watania], areas);
     this.logger.log(`Delivery prices created: ${createdPrices}`);
 

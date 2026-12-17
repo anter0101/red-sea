@@ -56,7 +56,7 @@
             "examples": {
               "application/json": {
                 "status": 1,
-                "user_api_hash": "$2y$10$5RACGMNxUdz3h1ug9yAttu95U2acugM0YG1K5wx01ZrNMvpL6BWMS"
+                "user_api_hash": "<user_api_hash>"
               }
             }
           },
@@ -13485,7 +13485,7 @@
       "in": "query",
       "required": true,
       "type": "string",
-      "default": "$2y$10$5RACGMNxUdz3h1ug9yAttu95U2acugM0YG1K5wx01ZrNMvpL6BWMS"
+      "default": "<user_api_hash>"
     },
     "trait:customEventId:custom_event_id": {
       "name": "custom_event_id",
