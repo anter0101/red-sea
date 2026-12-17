@@ -1,0 +1,78 @@
+{
+  "loading": "Loading...",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "print": "Print",
+  "number": "Number",
+  "serial": "Serial",
+  "date": "Date",
+  "amount": "Amount",
+  "amountInWords": "Amount in words",
+  "total": "Total",
+  "party": "Name",
+  "payer": "Payer",
+  "beneficiary": "Beneficiary",
+  "drawer": "Drawer",
+  "payee": "Payee",
+  "purpose": "Purpose",
+  "counterAccount": "Account",
+  "method": "Method",
+  "methods": {
+    "CASH": "Cash",
+    "BANK": "Bank transfer",
+    "CHECK": "Check"
+  },
+  "voucherType": "Voucher type",
+  "type": {
+    "RECEIPT": "Receipt",
+    "PAYMENT": "Payment"
+  },
+  "voucherTitle": {
+    "RECEIPT": "سند قبض",
+    "PAYMENT": "سند صرف"
+  },
+  "checkTitle": {
+    "RECEIVABLE": "إيصال استلام شيك",
+    "PAYABLE": "إصدار شيك"
+  },
+  "newVoucher": "New voucher",
+  "numberIsAutomatic": "The voucher number is assigned automatically.",
+  "serialIsAutomatic": "The serial is assigned automatically.",
+  "bankAccount": "Bank account",
+  "chooseBank": "Choose a bank",
+  "newBankAccount": "New account",
+  "bankName": "Bank",
+  "accountNumber": "Account number",
+  "drawnOnBank": "Drawn on bank",
+  "checksTitle": "Checks",
+  "receivable": "Notes receivable",
+  "payable": "Notes payable",
+  "receiveCheck": "Receive check",
+  "issueCheck": "Issue check",
+  "checkNumber": "Check number",
+  "checkKind": "Check type",
+  "kinds": {
+    "POST_DATED": "Post-dated",
+    "OPEN": "Open"
+  },
+  "dueDate": "Due date",
+  "status": "Status",
+  "collect": "Collect",
+  "pay": "Pay",
+  "collectedOn": "Collected {date}",
+  "paidOn": "Paid {date}",
+  "collectCheck": "Collect note receivable",
+  "payCheck": "Pay note",
+  "paidFrom": "Paid from: {bank}",
+  "collectInvoices": "Collect invoices",
+  "collectedToast": "Collected with receipt voucher {number}",
+  "signAccountant": "Accountant",
+  "signRecipient": "Received by",
+  "errors": {
+    "required": "This field is required",
+    "amount": "Enter an amount above zero",
+    "account": "Choose an account",
+    "bank": "Choose a bank account"
+  }
+}

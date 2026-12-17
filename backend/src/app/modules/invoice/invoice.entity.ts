@@ -3,6 +3,7 @@ import { BaseEntity } from 'src/core/utils/base.entity';
 import { Client } from '../factory/client.entity';
 import { Transaction } from '../transaction/transaction.entity';
 import { InvoiceJourney } from './invoice-journey.entity';
+import { Voucher } from '../treasury/voucher.entity';
 
 @Entity('invoices')
 @Index('IDX_invoices_client_id', ['client'])
@@ -55,6 +56,11 @@ export class Invoice extends BaseEntity {
   @ManyToOne(() => Transaction, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'transaction_id' })
   transaction?: Transaction | null;
+
+  /** Receipt voucher that collected this invoice. Null while unpaid. */
+  @ManyToOne(() => Voucher, { nullable: true })
+  @JoinColumn({ name: 'voucher_id' })
+  voucher?: Voucher | null;
 
   @OneToMany(() => InvoiceJourney, (row) => row.invoice)
   journeys?: InvoiceJourney[];

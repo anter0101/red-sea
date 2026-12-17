@@ -53,6 +53,8 @@ export interface InvoiceView {
   withholdingAmount: number;
   netAmount: number;
   transactionId: number | null;
+  /** Receipt voucher that collected it; null while unpaid. */
+  voucherNumber: number | null;
   journeyCount: number;
   journeys: InvoiceJourneyRow[];
 }

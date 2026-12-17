@@ -64,6 +64,7 @@ export interface InvoiceView {
   withholdingAmount: number;
   netAmount: number;
   transactionId: number | null;
+  voucherNumber: number | null;
   journeyCount: number;
   journeys: InvoiceJourneyView[];
 }
@@ -213,6 +214,7 @@ export class InvoiceService {
     const qb = this.invoiceRepository
       .createQueryBuilder('invoice')
       .leftJoinAndSelect('invoice.client', 'client')
+      .leftJoinAndSelect('invoice.voucher', 'voucher')
       .loadRelationCountAndMap('invoice.journeyCount', 'invoice.journeys')
       .orderBy(
         sortFields[query.sortField ?? ''] ?? 'invoice.id',
@@ -463,6 +465,7 @@ export class InvoiceService {
         'journeys.journey.journeyPolicies',
         'journeys.journey.journeyPolicies.deliveryArea',
         'transaction',
+        'voucher',
       ],
     });
   }
@@ -516,6 +519,7 @@ function toView(invoice: Invoice, claimRates = new Map<number, number>()): Invoi
     withholdingAmount: Number(invoice.withholdingAmount ?? 0),
     netAmount: Number(invoice.netAmount ?? 0),
     transactionId: invoice.transaction?.id ?? null,
+    voucherNumber: invoice.voucher?.number ?? null,
     journeyCount: invoice.journeyCount ?? journeys.length,
     journeys,
   };
