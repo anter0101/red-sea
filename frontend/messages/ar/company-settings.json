@@ -4,5 +4,13 @@
   "taxCard": "البطاقة الضريبية",
   "commercialRegister": "السجل التجاري",
   "save": "حفظ",
-  "saved": "تم حفظ بيانات الشركة"
+  "saved": "تم حفظ بيانات الشركة",
+  "invoiceStartNumber": "رقم بداية الفواتير",
+  "invoiceStartNumberHint": "الرقم المسجل في مصلحة الضرائب. كل فاتورة جديدة بتاخد الرقم اللي بعده.",
+  "invoiceStartNumberInvalid": "اكتب رقم صحيح أكبر من صفر (9 أرقام بالكتير).",
+  "invoiceNumberLocked": "الرقم اتقفل بعد إصدار فواتير بيه. الفاتورة الجاية رقمها {next}.",
+  "confirmTitle": "تأكيد رقم بداية الفواتير",
+  "confirmDescription": "أول فاتورة هتاخد رقم {number}. بعد إصدارها مش هتقدر تغير رقم البداية.",
+  "confirm": "تأكيد",
+  "cancel": "إلغاء"
 }

@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class UpdateCompanySettingsDTO {
   @ApiProperty({ example: 'البحر الاحمر لتجارة الاسمنت' })
@@ -19,4 +19,14 @@ export class UpdateCompanySettingsDTO {
   @IsNotEmpty()
   @MaxLength(50)
   commercialRegister: string;
+
+  @ApiPropertyOptional({
+    example: 1001,
+    description: 'Serial registered with the tax authority. Fixed after the first invoice uses it.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(999_999_999)
+  invoiceStartNumber?: number;
 }
