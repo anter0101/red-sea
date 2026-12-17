@@ -4,5 +4,13 @@
   "taxCard": "Tax card",
   "commercialRegister": "Commercial register",
   "save": "Save",
-  "saved": "Company details saved"
+  "saved": "Company details saved",
+  "invoiceStartNumber": "Invoice starting number",
+  "invoiceStartNumberHint": "The serial registered with the tax authority. Each new invoice takes the next number.",
+  "invoiceStartNumberInvalid": "Enter a whole number above zero (9 digits at most).",
+  "invoiceNumberLocked": "Locked because invoices already use this serial. The next invoice is {next}.",
+  "confirmTitle": "Confirm the invoice starting number",
+  "confirmDescription": "The first invoice will be number {number}. Once it is issued you cannot change the starting number.",
+  "confirm": "Confirm",
+  "cancel": "Cancel"
 }

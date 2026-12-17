@@ -33,7 +33,6 @@ export const generateUniqueCode = async <T extends Record<string, any>>(
     [GeneratorTypes.TRANSACTION]: 'TRN',
     [GeneratorTypes.CLIENT]: 'CL',
     [GeneratorTypes.JOURNEY]: 'TRIP',
-    [GeneratorTypes.INVOICE]: 'INV',
   };
 
   if (!prefixMap[type]) throw new BadRequestException('Unknown generator type');
