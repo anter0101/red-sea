@@ -27,6 +27,7 @@ These notes are the chart and API rules the UI must follow. Paths inside them (`
 | Doc | What it is |
 | --- | --- |
 | [Frontend integration](accounting/ACCOUNTING_FRONTEND_INTEGRATION.md) | Account, journal, and report rules |
+| [Cash, checks and vouchers requirements](accounting/cash-checks-vouchers-requirements.pdf) | Invoice serial, collection, checks and vouchers. Not built yet ([source](accounting/cash-checks-vouchers-requirements.html)) |
 | [Person accounts on create](accounting/PERSON_ACCOUNTS_ON_CREATE.md) | عهد / سلف / رواتب leaves created with a person |
 | [Seeded chart mindmap](accounting/SEEDED_CHART_OF_ACCOUNTS_MINDMAP.md) | Hierarchy; diagram source is [chart-of-accounts.mmd](accounting/mermaid/chart-of-accounts.mmd) |
 
