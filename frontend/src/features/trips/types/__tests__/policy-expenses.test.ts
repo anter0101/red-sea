@@ -22,12 +22,9 @@ describe('policy expenses payload', () => {
     });
   });
 
-  it.each(['NOLON_CAR', 'CONTRACT_CAR', undefined, null])(
-    'omits expenses for %s',
-    (ownerShip) => {
-      expect(buildPolicyExpenses(values, ownerShip)).toBeUndefined();
-    },
-  );
+  it.each(['NOLON_CAR', 'CONTRACT_CAR', undefined, null])('omits expenses for %s', (ownerShip) => {
+    expect(buildPolicyExpenses(values, ownerShip)).toBeUndefined();
+  });
 
   it('shows the section only for cars that settle driver custody', () => {
     expect(hasDriverExpenses('COMPANY_CAR')).toBe(true);
