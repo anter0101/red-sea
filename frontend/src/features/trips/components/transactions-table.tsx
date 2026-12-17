@@ -54,7 +54,9 @@ export default function TransactionsTable({ data }: TransactionsTableProps) {
         ) : (
           data.map((item) => (
             <TableRow key={item.id}>
-              <TableCell>{item.date ? new Date(item.date).toLocaleDateString('ar-EG') : '-'}</TableCell>
+              <TableCell>
+                {item.date ? new Date(item.date).toLocaleDateString('ar-EG') : '-'}
+              </TableCell>
               <TableCell>{item.code || '-'}</TableCell>
               <TableCell>
                 {item.accountName ? `${item.accountCode} - ${item.accountName}` : '-'}
