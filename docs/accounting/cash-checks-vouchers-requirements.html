@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accounting Requirements Preview</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color:#1f2933; line-height:1.55; font-size:11pt; margin:0; }
+  header { border-bottom:2px solid #0f6e56; padding-bottom:8px; margin-bottom:14px; }
+  h1 { font-size:21pt; margin:0 0 4px; }
+  .sub { color:#5b6770; font-size:10pt; margin:0; }
+  h2 { font-size:14pt; margin:20px 0 6px; padding-left:8px; border-left:4px solid #0f6e56; break-after:avoid; }
+  h3 { font-size:12pt; margin:14px 0 4px; color:#0f6e56; break-after:avoid; }
+  p { margin:5px 0; }
+  ul, ol { margin:5px 0; padding-left:22px; }
+  table { width:100%; border-collapse:collapse; margin:8px 0 10px; font-size:10pt; break-inside:avoid; }
+  th, td { border:1px solid #d9dee3; padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:#f4f6f8; }
+  .dr { color:#0f6e56; font-weight:600; }
+  .box { background:#e6f4ee; border-radius:5px; padding:7px 11px; margin:8px 0; break-inside:avoid; }
+  .fields { columns:2; column-gap:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Accounting Requirements Preview</h1>
+  <p class="sub">Invoices, collection, checks (notes receivable / payable), and receipt and payment vouchers. Summary for the accountant from the notes dated 15-12-2026. Entries are written as Debit / Credit.</p>
+</header>
+
+<h2>1. Invoice numbering (matches the tax authority serial)</h2>
+<ul>
+  <li>In company settings the user enters the starting number, which is the serial registered with the tax authority.</li>
+  <li>From that point the system increments the number automatically, invoice after invoice.</li>
+</ul>
+
+<h2>2. Collecting invoices</h2>
+<h3>Steps</h3>
+<ol>
+  <li>Select one or more invoices for the client.</li>
+  <li>Choose the collection method: cash, bank transfer via the app, or check (written paper).</li>
+  <li>The accounting entry is generated automatically for the chosen method.</li>
+</ol>
+<table>
+  <tr><th>Collection method</th><th>Debit</th><th>Credit</th></tr>
+  <tr><td>Cash</td><td class="dr">Cash (treasury)</td><td>The client's own account</td></tr>
+  <tr><td>Bank transfer via the app</td><td class="dr">Company bank</td><td>The client's own account</td></tr>
+  <tr><td>Check (written paper)</td><td class="dr">Notes receivable</td><td>The client's own account</td></tr>
+</table>
+<ul>
+  <li>For a bank transfer, the user picks the company bank and account number from a drop-down.</li>
+  <li>A new bank account can be added from the same screen and is created automatically in the chart of accounts.</li>
+  <li>A check is recorded under notes receivable (section 3.1) and collected later with the "Collect notes receivable" entry.</li>
+</ul>
+
+<h2>3. Checks module</h2>
+
+<h3>3.1 Notes receivable (checks received from clients)</h3>
+<p><strong>"Receive" button</strong> has two sources:</p>
+<ul>
+  <li><strong>From the system (trips and invoices):</strong> the check is linked to the receipt created for the client, and its data is filled in automatically.</li>
+  <li><strong>Manually:</strong> Notes receivable (debit) / an account chosen from the chart of accounts (credit).</li>
+</ul>
+<p><strong>Manual receipt form:</strong></p>
+<ul class="fields">
+  <li>Date</li>
+  <li>Drawer name (sender)</li>
+  <li>Amount</li>
+  <li>Amount in words (automatic)</li>
+  <li>Serial number</li>
+  <li>Bank drawn on</li>
+  <li>Check number</li>
+  <li>Purpose</li>
+  <li>Check type: post-dated (future due date) or open (can be cashed any time)</li>
+  <li>Print the receipt</li>
+</ul>
+<div class="box"><strong>Receipt entry:</strong> Notes receivable <span class="dr">(debit)</span> / Client (credit)</div>
+<p><strong>"Collect notes receivable" button:</strong></p>
+<table>
+  <tr><th>Check status</th><th>Form</th><th>Entry</th></tr>
+  <tr><td>Post-dated</td><td>Choose the bank</td><td><span class="dr">Bank (debit)</span> / Notes receivable (credit)</td></tr>
+  <tr><td rowspan="2">Open</td><td>Cash</td><td><span class="dr">Cash (debit)</span> / Notes receivable (credit)</td></tr>
+  <tr><td>Bank</td><td><span class="dr">Bank (debit)</span> / Notes receivable (credit)</td></tr>
+</table>
+
+<h3>3.2 Notes payable (checks issued by the company)</h3>
+<p><strong>"Issue payable note" button:</strong></p>
+<ul class="fields">
+  <li>Date</li>
+  <li>Payee name</li>
+  <li>Amount</li>
+  <li>Amount in words (automatic)</li>
+  <li>Serial number</li>
+  <li>Bank the money is paid from</li>
+  <li>Check number</li>
+  <li>Purpose</li>
+  <li>Post-dated or open</li>
+  <li>Print the check</li>
+</ul>
+<div class="box"><strong>Issue entry:</strong> Account X <span class="dr">(debit)</span> / Notes payable (credit)</div>
+<p>In custom cases the user chooses the debit account X from the chart of accounts, whether a supplier, an expense, or another account.</p>
+<p><strong>"Pay payable note" button:</strong></p>
+<div class="box"><strong>Payment entry:</strong> Notes payable <span class="dr">(debit)</span> / Bank (credit)</div>
+
+<h2>4. Receipt and payment vouchers (treasury / bank)</h2>
+<h3>Receipt voucher</h3>
+<p>Made on the treasury or on a bank. Form fields in both cases:</p>
+<ul class="fields">
+  <li>Amount</li>
+  <li>Date</li>
+  <li>Serial number</li>
+  <li>Payer name</li>
+  <li>Amount in words (automatic)</li>
+  <li>Purpose</li>
+</ul>
+<p>For a bank voucher, add a field for which company bank is used.</p>
+<table>
+  <tr><th>Case</th><th>Entry</th></tr>
+  <tr><td>Treasury</td><td><span class="dr">Cash (debit)</span> / Account X (credit)</td></tr>
+  <tr><td>Bank</td><td><span class="dr">Bank (debit)</span> / Account X (credit)</td></tr>
+</table>
+<h3>Payment voucher</h3>
+<p>The exact reverse of the receipt voucher. The recipient is the beneficiary instead of the payer.</p>
+<table>
+  <tr><th>Case</th><th>Entry</th></tr>
+  <tr><td>Treasury</td><td><span class="dr">Account X (debit)</span> / Cash (credit)</td></tr>
+  <tr><td>Bank</td><td><span class="dr">Account X (debit)</span> / Bank (credit)</td></tr>
+</table>
+
+<h2>5. Numbering</h2>
+<table>
+  <tr><th>Document</th><th>Source of the number</th></tr>
+  <tr><td>Receipt / payment voucher</td><td>Generated automatically by the system, with its own voucher sequence.</td></tr>
+  <tr><td>Checks (notes receivable and payable)</td><td>The serial number is generated automatically by the system. The check number is entered manually by the user, as printed on the checks in their possession.</td></tr>
+</table>
+
+<h2>6. Automatic link between modules</h2>
+<p>When an invoice is collected from the invoices screen (section 2), the receipt voucher is created automatically in the vouchers module. Its data is filled in from the chosen method (cash, bank, or check), so the accountant does not re-enter it.</p>
+
+<h2>Open points</h2>
+<p>All points have been confirmed. No open points remain.</p>
+</body>
+</html>

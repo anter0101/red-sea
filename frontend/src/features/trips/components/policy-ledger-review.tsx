@@ -51,7 +51,10 @@ export function PolicyLedgerReview({ journeyId }: { journeyId: number }) {
 
       <div className="space-y-3">
         {(preview.data?.lines ?? []).map((line) => (
-          <div key={`${line.kind}-${line.category ?? ''}`} className="rounded-lg border p-3 text-sm">
+          <div
+            key={`${line.kind}-${line.category ?? ''}`}
+            className="rounded-lg border p-3 text-sm"
+          >
             <div className="font-medium">
               {KIND_LABEL[line.kind] ?? line.kind}
               {line.category

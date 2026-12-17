@@ -45,9 +45,7 @@ export default function TripClientPage({ journeyId }: { journeyId: number }) {
         <EntityToggleTabs tabs={tabs} defaultTab="trip-info" onChange={setActiveTab} />
       </div>
 
-      {activeTab === 'activities' && (
-        <TransactionsTable data={activity} />
-      )}
+      {activeTab === 'activities' && <TransactionsTable data={activity} />}
 
       {activeTab === 'trip-info' && (
         <div className="flex gap-2">
@@ -95,9 +93,7 @@ export default function TripClientPage({ journeyId }: { journeyId: number }) {
                       </td>
                       <td className="p-2">{event.changedBy ?? '-'}</td>
                       <td className="p-2">
-                        {event.createdAt
-                          ? new Date(event.createdAt).toLocaleString('ar-EG')
-                          : '-'}
+                        {event.createdAt ? new Date(event.createdAt).toLocaleString('ar-EG') : '-'}
                       </td>
                     </tr>
                   ))}
