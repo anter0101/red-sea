@@ -18,6 +18,8 @@ export const modules = {
   'office-requests': 'طلبات المكتب',
   invoices: 'الفواتير',
   settings: 'إعدادات الشركة',
+  vouchers: 'السندات',
+  checks: 'الشيكات',
 } as const;
 
 // Detail page labels for dynamic ID segments (e.g., /drivers/[id])

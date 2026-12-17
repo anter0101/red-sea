@@ -21,6 +21,8 @@ import { withTransaction } from 'src/core/utils/transaction';
 import { CreateInvoiceDTO } from './dtos/create-invoice.dto';
 import { QueryInvoiceDTO } from './dtos/query-invoice.dto';
 import { InvoiceService } from './invoice.service';
+import { CollectInvoicesDTO } from './dtos/collect-invoices.dto';
+import { InvoiceCollectionService } from './invoice-collection.service';
 
 @Controller('api/invoices')
 @ApiBearerAuth()
@@ -31,7 +33,15 @@ export class InvoiceController {
   constructor(
     private readonly invoiceService: InvoiceService,
     private readonly dataSource: DataSource,
+    private readonly collectionService: InvoiceCollectionService,
   ) {}
+
+  @Post('collect')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Collect invoices of one client into a receipt voucher' })
+  collect(@Body() body: CollectInvoicesDTO, @AuthUser() user: { email?: string }) {
+    return this.collectionService.collect(body, user?.email);
+  }
 
   @Post('preview')
   @Roles(UserRole.ADMIN)

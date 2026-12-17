@@ -1,0 +1,78 @@
+{
+  "loading": "جاري التحميل...",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "print": "طباعة",
+  "number": "رقم السند",
+  "serial": "المسلسل",
+  "date": "التاريخ",
+  "amount": "المبلغ",
+  "amountInWords": "المبلغ كتابة",
+  "total": "الإجمالي",
+  "party": "الاسم",
+  "payer": "اسم الدافع",
+  "beneficiary": "اسم المستفيد",
+  "drawer": "اسم الساحب (المرسل)",
+  "payee": "اسم المستفيد",
+  "purpose": "وذلك عن",
+  "counterAccount": "الحساب المقابل",
+  "method": "طريقة الدفع",
+  "methods": {
+    "CASH": "نقدي (الخزينة)",
+    "BANK": "تحويل بنكي",
+    "CHECK": "شيك"
+  },
+  "voucherType": "نوع السند",
+  "type": {
+    "RECEIPT": "قبض",
+    "PAYMENT": "صرف"
+  },
+  "voucherTitle": {
+    "RECEIPT": "سند قبض",
+    "PAYMENT": "سند صرف"
+  },
+  "checkTitle": {
+    "RECEIVABLE": "إيصال استلام شيك",
+    "PAYABLE": "إصدار شيك"
+  },
+  "newVoucher": "سند جديد",
+  "numberIsAutomatic": "رقم السند بيتحدد تلقائي.",
+  "serialIsAutomatic": "المسلسل بيتحدد تلقائي.",
+  "bankAccount": "الحساب البنكي",
+  "chooseBank": "اختار البنك",
+  "newBankAccount": "حساب جديد",
+  "bankName": "البنك",
+  "accountNumber": "رقم الحساب",
+  "drawnOnBank": "البنك المسحوب عليه",
+  "checksTitle": "الشيكات",
+  "receivable": "أوراق القبض",
+  "payable": "أوراق الدفع",
+  "receiveCheck": "استلام شيك",
+  "issueCheck": "إصدار ورقة دفع",
+  "checkNumber": "رقم الشيك",
+  "checkKind": "نوع الشيك",
+  "kinds": {
+    "POST_DATED": "آجل",
+    "OPEN": "مفتوح"
+  },
+  "dueDate": "تاريخ الاستحقاق",
+  "status": "الحالة",
+  "collect": "تحصيل",
+  "pay": "سداد",
+  "collectedOn": "اتحصل {date}",
+  "paidOn": "اتسدد {date}",
+  "collectCheck": "تحصيل ورقة قبض",
+  "payCheck": "سداد ورقة دفع",
+  "paidFrom": "هيتسدد من: {bank}",
+  "collectInvoices": "تحصيل الفواتير",
+  "collectedToast": "تم التحصيل بسند قبض رقم {number}",
+  "signAccountant": "المحاسب",
+  "signRecipient": "المستلم",
+  "errors": {
+    "required": "الحقل ده مطلوب",
+    "amount": "اكتب مبلغ صحيح أكبر من صفر",
+    "account": "اختار الحساب",
+    "bank": "اختار الحساب البنكي"
+  }
+}

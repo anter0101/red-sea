@@ -111,7 +111,8 @@ export function DataTable<TData, TValue>({
         .filter((id) => allowed.has(id));
 
       const missing = defaultColumnOrder.filter((id) => !validIncoming.includes(id));
-      return [...validIncoming, ...missing];
+      const order = [...validIncoming, ...missing];
+      return allowed.has('select') ? ['select', ...order.filter((id) => id !== 'select')] : order;
     },
     [defaultColumnOrder],
   );
