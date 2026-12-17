@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // Windows blocks unless Developer Mode is on. The Docker build is Linux.
   output: process.platform === 'win32' ? undefined : 'standalone',
   reactStrictMode: true,
+  // exceljs' Node build pulls in unzipper, which has an optional require of
+  // @aws-sdk/client-s3 (not installed). Load it at runtime instead of bundling it.
+  serverExternalPackages: ['exceljs'],
 
   images: {
     remotePatterns: [
