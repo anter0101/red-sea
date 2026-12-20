@@ -16,8 +16,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 
 import { AccountService } from '../account/account.service';
@@ -40,8 +39,7 @@ import { BranchQueryDTO } from './dtos/query-branch.dto';
 
 @Controller('api/branches')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('branches-module')
 export class BranchController {
   private readonly logger = new Logger('BranchController');
@@ -55,7 +53,7 @@ export class BranchController {
   // GET ALL (paginated)
   // ------------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('branches', 'view')
   @ApiOperation({ summary: 'Get list of branches paginated' })
   @ApiResponse({
     status: 200,
@@ -105,7 +103,7 @@ export class BranchController {
   // GET BY ID
   // ------------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('branches', 'view')
   @ApiOperation({ summary: 'Get branch by id' })
   @ApiResponse({ status: 200, description: 'Branch found', type: BranchDTO })
   async getBranchById(@Param('id', ParseIntPipe) id: number): Promise<BranchDTO> {
@@ -126,7 +124,7 @@ export class BranchController {
   // CREATE
   // ------------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'create')
   @ApiOperation({ summary: 'Create a new branch' })
   @ApiResponse({ status: 201, description: 'Branch created', type: BranchDTO })
   async create(@Body() dto: CreateBranchDTO, @AuthUser() user: UserDTO): Promise<BranchDTO> {
@@ -149,7 +147,7 @@ export class BranchController {
   // UPDATE
   // ------------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'edit')
   @ApiOperation({ summary: 'Update branch' })
   @ApiResponse({ status: 200, description: 'Branch updated', type: BranchDTO })
   async update(
@@ -180,7 +178,7 @@ export class BranchController {
   // DELETE
   // ------------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'delete')
   @ApiOperation({ summary: 'Delete branch' })
   @ApiResponse({ status: 204, description: 'Branch deleted' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {

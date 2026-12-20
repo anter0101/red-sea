@@ -14,8 +14,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { SalaryService } from './salary.service';
 import { SalaryDTO } from './dtos/salary.dto';
@@ -30,8 +29,7 @@ import { UserService } from '../user/user.service';
 
 @Controller('api/salaries')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('salaries-module')
 export class SalaryController {
   logger = new Logger('SalaryController');
@@ -42,7 +40,7 @@ export class SalaryController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'view')
   @ApiOperation({ summary: 'Get the list of salaries paginated' })
   @ApiResponse({
     status: 200,
@@ -97,7 +95,7 @@ export class SalaryController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'create')
   @ApiOperation({
     summary: 'Create or update salary by userId (upsert)',
     description:
@@ -136,7 +134,7 @@ export class SalaryController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'edit')
   @ApiOperation({ summary: 'Update existing salary record' })
   @ApiResponse({ status: 200, description: 'Record updated', type: SalaryDTO })
   async update(
@@ -155,7 +153,7 @@ export class SalaryController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'delete')
   @ApiOperation({ summary: 'Delete salary record' })
   async delete(@Param('id') id: number): Promise<void> {
     const existing = await this.salaryService.findById(id);

@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { CanActivate, ExecutionContext, INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { AuthGuard, RolesGuard } from 'src/core/security';
+import { AuthGuard, PermissionsGuard, RolesGuard } from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 import { BranchController } from './branch.controller';
 import { BranchService } from './branch.service';
@@ -46,6 +46,8 @@ describe('BranchController — POST /api/branches', () => {
       .overrideGuard(AuthGuard)
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
+      .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
       .useValue(rolesGuardMock)
       .compile();
 

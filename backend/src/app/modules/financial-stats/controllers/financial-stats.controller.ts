@@ -1,7 +1,6 @@
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -35,8 +34,7 @@ import { DateRangeDTO } from '../dtos/date-range.dto';
 
 @Controller('api/accounting/reports')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('accounting-reports')
 export class FinancialStatsController {
   constructor(
@@ -50,7 +48,7 @@ export class FinancialStatsController {
   // ─── General Ledger (paginated — can be 15k–180k rows) ────────────────────
 
   @Get('/ledger')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({
     summary: 'General Ledger',
     description:
@@ -83,7 +81,7 @@ export class FinancialStatsController {
   // ─── Trial Balance (~200 rows max — full dataset, no pagination) ───────────
 
   @Get('/trial-balance')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({
     summary: 'Trial Balance',
     description:
@@ -99,7 +97,7 @@ export class FinancialStatsController {
   // ─── Income Statement (~50 rows max — full dataset, no pagination) ─────────
 
   @Get('/income-statement')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({
     summary: 'Income Statement (Profit & Loss)',
     description:
@@ -117,7 +115,7 @@ export class FinancialStatsController {
   // ─── Balance Sheet (~100 rows max — full dataset, no pagination) ───────────
 
   @Get('/balance-sheet')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({
     summary: 'Balance Sheet',
     description:
@@ -131,7 +129,7 @@ export class FinancialStatsController {
   }
 
   @Get('/dashboard')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({
     summary: 'Accounting totals for the home screen',
     description:

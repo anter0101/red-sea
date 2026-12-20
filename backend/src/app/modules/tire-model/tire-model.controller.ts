@@ -1,9 +1,8 @@
-import { Controller, Get, Post, Delete, Param, Query, Body, Req } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Post, Delete, Param, Query, Body, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { TireModelService } from './tire-model.service';
 import { HeaderUtil } from 'src/core/utils/header-util';
-import { Roles } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { TireModelDTO } from './dtos/tire-model.dto';
 import { TireModelQueryDTO } from './dtos/query-tire-model.dto';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
@@ -13,6 +12,8 @@ import { mapTireModelToDtoSelective } from './tire-model.mapper';
 
 @ApiTags('Tire Models')
 @Controller('api/tire-models')
+@ApiBearerAuth()
+@UseGuards(AuthGuard, PermissionsGuard)
 export class TireModelController {
   constructor(private readonly tireModelService: TireModelService) {}
 
@@ -20,7 +21,7 @@ export class TireModelController {
   // GET ALL PAGINATED
   // ------------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('cars', 'view')
   @ApiOperation({ summary: 'Get list of tire models paginated' })
   @ApiResponse({
     status: 200,
@@ -74,7 +75,7 @@ export class TireModelController {
   // CREATE
   // ------------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'create')
   @ApiOperation({ summary: 'Create a tire model' })
   async create(@Body() dto: CreateTireModelDTO, @Req() req: Request) {
     return await this.tireModelService.create(
@@ -89,7 +90,7 @@ export class TireModelController {
   // DELETE
   // ------------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'delete')
   async delete(@Param('id') id: number) {
     await this.tireModelService.delete(id);
     return { message: 'Tire model deleted' };

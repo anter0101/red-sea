@@ -26,6 +26,14 @@ export type PermissionModule = (typeof PERMISSION_MODULES)[number]['key'];
 export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 export type PermissionKey = `${PermissionModule}:${PermissionAction}`;
 
+/**
+ * Reference data (areas, governments, price types, ...) any operational screen reads.
+ * Having `view` on any one of these modules is enough to read it.
+ */
+export const LOOKUP_MODULES: PermissionModule[] = PERMISSION_MODULES.map((m) => m.key).filter(
+  (key) => key !== 'accounting' && key !== 'billing',
+);
+
 export const permissionKey = (module: PermissionModule, action: PermissionAction): PermissionKey =>
   `${module}:${action}`;
 

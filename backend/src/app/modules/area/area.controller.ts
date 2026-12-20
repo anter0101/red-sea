@@ -15,8 +15,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import {
+  AuthGuard,
+  AuthUser,
+  PermissionsGuard,
+  RequirePermission,
+  LOOKUP_MODULES,
+} from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -38,8 +43,7 @@ import { FindOptionsWhere } from 'typeorm';
 
 @Controller('api/areas')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('areas-module')
 export class AreaController {
   private readonly logger = new Logger('AreaController');
@@ -50,7 +54,7 @@ export class AreaController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get list of areas paginated' })
   @ApiResponse({ status: 200, description: 'List of areas', type: AreaDTO, isArray: true })
   async getAllAreas(
@@ -100,7 +104,7 @@ export class AreaController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get area by id' })
   @ApiResponse({ status: 200, description: 'Area found', type: AreaDTO })
   async getAreaById(@Param('id', ParseIntPipe) id: number): Promise<AreaDTO> {
@@ -122,7 +126,7 @@ export class AreaController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'create')
   @ApiOperation({ summary: 'Create a new area' })
   @ApiResponse({ status: 201, description: 'Record created', type: AreaDTO })
   async create(@Body() dto: CreateAreaDTO, @AuthUser() user: UserDTO): Promise<AreaDTO> {
@@ -140,7 +144,7 @@ export class AreaController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'edit')
   @ApiOperation({ summary: 'Update area' })
   @ApiResponse({ status: 200, description: 'Record updated', type: AreaDTO })
   async update(
@@ -160,7 +164,7 @@ export class AreaController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'delete')
   @ApiOperation({ summary: 'Delete area' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.areaService.findById(id);

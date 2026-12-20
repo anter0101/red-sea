@@ -12,8 +12,7 @@ import {
   Body,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 
 import { GpsDeviceService } from './gps-device.service';
@@ -33,8 +32,7 @@ import { CarService } from '../car/car.service';
 
 @Controller('api/gps-devices')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('gps-devices-module')
 export class GpsDeviceController {
   private readonly logger = new Logger('GpsDeviceController');
@@ -45,7 +43,7 @@ export class GpsDeviceController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('gps', 'view')
   @ApiOperation({ summary: 'Get list of GPS devices paginated' })
   @ApiResponse({
     status: 200,
@@ -102,7 +100,7 @@ export class GpsDeviceController {
     return dtos;
   }
   @Get('/sync')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('gps', 'edit')
   @ApiOperation({ summary: 'Sync GPS devices from external GPS API' })
   @ApiResponse({ status: 200, description: 'Devices synced', type: GpsDeviceDTO, isArray: true })
   async sync(): Promise<GpsDeviceDTO[]> {
@@ -116,7 +114,7 @@ export class GpsDeviceController {
     return mapGpsDeviceToDtoSelective(syncedDevices) as GpsDeviceDTO[];
   }
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('gps', 'view')
   @ApiOperation({ summary: 'Get GPS device by id' })
   @ApiResponse({ status: 200, description: 'GPS Device found', type: GpsDeviceDTO })
   async getById(@Param('id', ParseIntPipe) id: number): Promise<GpsDeviceDTO> {
@@ -148,7 +146,7 @@ export class GpsDeviceController {
   }
 
   @Put(':id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('gps', 'edit')
   @ApiOperation({ summary: 'Update GPS device' }) // Adjusted summary for accuracy
   @ApiResponse({ status: 200, description: 'GPS Device updated', type: GpsDeviceDTO })
   async update(

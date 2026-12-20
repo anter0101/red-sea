@@ -17,7 +17,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { CustodyDTO } from './dtos/custody.dto';
 import { UserRole } from 'src/core/enums/user-role';
 import { UpdateCustodyDTO } from './dtos/update-custody.dto';
@@ -42,8 +42,7 @@ import { Custody } from './custody.entity';
 
 @Controller('api/custodies')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('custodies-module')
 export class CustodyController {
   logger = new Logger('CustodyController');
@@ -58,7 +57,7 @@ export class CustodyController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.DATA_ENTRY)
+  @RequirePermission('office', 'view')
   @ApiOperation({ summary: 'Get the list of custodies paginated' })
   @ApiResponse({
     status: 200,
@@ -161,7 +160,7 @@ export class CustodyController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.DATA_ENTRY)
+  @RequirePermission('office', 'view')
   @ApiOperation({ summary: 'Get custody by id' })
   @ApiResponse({ status: 200, description: 'Custody found', type: CustodyDTO })
   async getCustodyById(@Param('id', ParseIntPipe) id: number): Promise<UpdateCustodyDTO> {
@@ -213,7 +212,8 @@ export class CustodyController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  // Custody is money held by an employee, so writes sit with branches (employees), not office entry.
+  @RequirePermission('branches', 'create')
   @ApiOperation({ summary: 'Create a new custody record' })
   @ApiResponse({ status: 201, description: 'Record created', type: CustodyDTO })
   async create(
@@ -270,7 +270,8 @@ export class CustodyController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  // Custody is money held by an employee, so writes sit with branches (employees), not office entry.
+  @RequirePermission('branches', 'edit')
   @ApiOperation({ summary: 'Update existing custody record' })
   @ApiResponse({ status: 200, description: 'Record updated', type: CustodyDTO })
   async update(
@@ -346,7 +347,8 @@ export class CustodyController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  // Custody is money held by an employee, so writes sit with branches (employees), not office entry.
+  @RequirePermission('branches', 'delete')
   @ApiOperation({ summary: 'Delete custody record' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.custodyService.findById(id);

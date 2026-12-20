@@ -79,3 +79,17 @@ Example: role `محاسب` is linked to `trips:view, clients:view, accounting:vi
 ## Definition of Done
 - The five existing roles behave exactly as before after the migration.
 - An admin can create a role, tick permissions, assign it to a user, and that user sees only those menu items and gets 403 elsewhere.
+
+## Phase 3 notes (controller conversion)
+
+- Every domain controller now uses `@UseGuards(AuthGuard, PermissionsGuard)` and `@RequirePermission(module(s), action)`; GET = view, POST = create, PUT = edit, DELETE = delete, with a few mutating routes marked edit (`/sync`, `/settle`, `mark-printed`, ledger apply, request-action, assign custody).
+- Several modules means "any one of them": reference data (areas, governments, price types, delivery prices) uses `LOOKUP_MODULES` (every module except accounting and billing); office entry reads cars, drivers, clients and so on through an extra `office` module on routes the old DATA_ENTRY role could reach.
+- Left on `@Roles` on purpose: `grid` (table preferences), `upload`, `user` (list, `/me`, user admin), `auth`, `health`, `role`, `permission`, and three physical-attachment routes that USER and DATA_ENTRY could write.
+- Approving an office request stays `@Roles(ADMIN)` as well as `office:edit`; custody writes sit under `branches` and creating a policy with a journey under `trips`, so the seeded DATA_ENTRY role (office create/edit) does not gain them.
+- `permissions.coverage.spec.ts` fails if a route on a converted controller has neither `@RequirePermission` nor `@Roles`, or if a controller declares permissions without `PermissionsGuard`.
+
+Access that changed from the old enum roles (found by comparing every old `@Roles` with the new seeds):
+- Nobody lost access.
+- `car-model` and `tire-model` had no guards at all (unauthenticated); they now need a login and `cars` permissions.
+- Company settings, treasury (bank accounts, vouchers, checks) and owner create/update had only a class-level `@Roles`, which `RolesGuard` ignores, so any logged-in user could call them. They now need `accounting`, `billing` and `partners` permissions.
+- USER reads by id where it could only read lists (view applies to the whole module), and reads custody and office data (it now holds `office:view`).

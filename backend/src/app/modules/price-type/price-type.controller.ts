@@ -15,8 +15,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import {
+  AuthGuard,
+  AuthUser,
+  PermissionsGuard,
+  RequirePermission,
+  LOOKUP_MODULES,
+} from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -37,8 +42,7 @@ import { FindOptionsWhere } from 'typeorm';
 
 @Controller('api/price-types')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('price-types-module')
 export class PriceTypeController {
   private readonly logger = new Logger('PriceTypeController');
@@ -46,7 +50,7 @@ export class PriceTypeController {
   constructor(private readonly priceTypeService: PriceTypeService) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get list of price types paginated' })
   @ApiResponse({
     status: 200,
@@ -100,7 +104,7 @@ export class PriceTypeController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get price type by id' })
   @ApiResponse({ status: 200, description: 'Price type found', type: PriceTypeDTO })
   async getPriceTypeById(@Param('id', ParseIntPipe) id: number): Promise<PriceTypeDTO> {
@@ -121,7 +125,7 @@ export class PriceTypeController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'create')
   @ApiOperation({ summary: 'Create a new price type' })
   @ApiResponse({ status: 201, description: 'Record created', type: PriceTypeDTO })
   async create(@Body() dto: CreatePriceTypeDTO, @AuthUser() user: UserDTO): Promise<PriceTypeDTO> {
@@ -135,7 +139,7 @@ export class PriceTypeController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'edit')
   @ApiOperation({ summary: 'Update price type' })
   @ApiResponse({ status: 200, description: 'Record updated', type: PriceTypeDTO })
   async update(
@@ -154,7 +158,7 @@ export class PriceTypeController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'delete')
   @ApiOperation({ summary: 'Delete price type' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.priceTypeService.findById(id);

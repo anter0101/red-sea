@@ -16,8 +16,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 
@@ -46,8 +45,7 @@ import { OwnerShipType } from 'src/core/enums/ownerShip-types';
 
 @Controller('api/owners')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('owners-module')
 export class OwnerController {
   logger = new Logger('OwnerController');
@@ -63,7 +61,7 @@ export class OwnerController {
 
   // GET ALL (PAGINATED)
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission(['partners', 'cars', 'home'], 'view')
   @ApiOperation({ summary: 'Get list of owners (paginated)' })
   @ApiResponse({ status: 200, description: 'List all owners', type: OwnerDTO, isArray: true })
   async getAllOwners(@Req() req: Request, @Query() query: OwnerQueryDTO) {
@@ -117,7 +115,7 @@ export class OwnerController {
 
   // GET BY ID
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('partners', 'view')
   @ApiOperation({ summary: 'Get owner by ID' })
   @ApiResponse({ status: 200, description: 'Owner found', type: OwnerDTO })
   async getOwnerById(@Param('id', ParseIntPipe) id: number): Promise<Partial<OwnerDTO>> {
@@ -152,6 +150,7 @@ export class OwnerController {
   }
   // Only change in create & update:
   @Post('/')
+  @RequirePermission('partners', 'create')
   async create(@Body() dto: CreateOwnerDTO, @AuthUser() user: any): Promise<Partial<OwnerDTO>> {
     // Validate bank details: if one is provided, both must be provided
     if ((dto.bankAccountNumber && !dto.bankName) || (!dto.bankAccountNumber && dto.bankName)) {
@@ -235,6 +234,7 @@ export class OwnerController {
   }
 
   @Put('/:id')
+  @RequirePermission('partners', 'edit')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateOwnerDTO,
@@ -425,7 +425,7 @@ export class OwnerController {
 
   // DELETE
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('partners', 'delete')
   @ApiOperation({ summary: 'Soft delete owner' })
   async delete(@Param('id', ParseIntPipe) id: number, @AuthUser() user: any): Promise<void> {
     const existing = await this.ownerService.findById(id);
@@ -436,7 +436,7 @@ export class OwnerController {
   // bulk assign owners to vehicles
 
   @Post('/bulk-assign')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'create')
   @ApiOperation({ summary: 'Bulk assign owners to vehicles' })
   @ApiResponse({ status: 200, description: 'Owners assigned successfully' })
   async bulkAssignOwners(@Body() assignments: BulkAssignOwnerDTO, @AuthUser() user: any) {

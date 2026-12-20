@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { CanActivate, ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 
-import { AuthGuard, RolesGuard } from 'src/core/security';
+import { AuthGuard, PermissionsGuard, RolesGuard } from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 
 import { AccountController } from './account/account.controller';
@@ -71,6 +71,8 @@ describe('AccountController (HTTP)', () => {
       .overrideGuard(AuthGuard)
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
+      .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
       .useValue(rolesGuardMock)
       .compile();
 
@@ -278,6 +280,8 @@ describe('TransactionController (HTTP)', () => {
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
       .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
+      .useValue(rolesGuardMock)
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -452,6 +456,8 @@ describe('FinancialStatsController (HTTP)', () => {
       .overrideGuard(AuthGuard)
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
+      .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
       .useValue(rolesGuardMock)
       .compile();
 

@@ -15,8 +15,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 
 import { AccountService } from '../account/account.service';
@@ -39,8 +38,7 @@ import { ClientQueryDTO } from './dtos/query-client.dto';
 
 @Controller('api/clients')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('clients-module')
 export class ClientController {
   private readonly logger = new Logger('ClientController');
@@ -54,7 +52,7 @@ export class ClientController {
   // GET ALL (paginated)
   // ------------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['clients', 'office'], 'view')
   @ApiOperation({ summary: 'Get list of clients paginated' })
   @ApiResponse({
     status: 200,
@@ -109,7 +107,7 @@ export class ClientController {
   // GET BY ID
   // ------------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['clients', 'office'], 'view')
   @ApiOperation({ summary: 'Get client by id' })
   @ApiResponse({ status: 200, description: 'Client found', type: ClientDTO })
   async getClientById(@Param('id', ParseIntPipe) id: number): Promise<ClientDTO> {
@@ -135,7 +133,7 @@ export class ClientController {
   // CREATE
   // ------------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('clients', 'create')
   @ApiOperation({ summary: 'Create a new client' })
   @ApiResponse({ status: 201, description: 'Record created', type: ClientDTO })
   async create(@Body() dto: CreateClientDTO, @AuthUser() user: UserDTO): Promise<ClientDTO> {
@@ -158,7 +156,7 @@ export class ClientController {
   // UPDATE
   // ------------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('clients', 'edit')
   @ApiOperation({ summary: 'Update client' })
   @ApiResponse({ status: 200, description: 'Record updated', type: ClientDTO })
   async update(
@@ -192,7 +190,7 @@ export class ClientController {
   // DELETE
   // ------------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('clients', 'delete')
   @ApiOperation({ summary: 'Soft delete client' })
   async delete(@Param('id', ParseIntPipe) id: number, @AuthUser() user: UserDTO): Promise<void> {
     const existing = await this.clientService.findById(id);

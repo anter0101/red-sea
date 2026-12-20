@@ -17,8 +17,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { JourneyPolicyService } from './journey-policy.service';
 import { JourneyPolicyDTO } from './dtos/journey-policy.dto';
 import { CreateJourneyPolicyDTO } from './dtos/create-journey-policy.dto';
@@ -52,8 +51,7 @@ import { DataSource, EntityManager } from 'typeorm';
 
 @Controller('api/journey-policies')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('journey-policy-module')
 export class JourneyPolicyController {
   private readonly logger = new Logger('JourneyPolicyController');
@@ -75,7 +73,7 @@ export class JourneyPolicyController {
   // GET ALL (paginated)
   // ---------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get list of journey policies paginated' })
   @ApiResponse({
     status: 200,
@@ -128,7 +126,7 @@ export class JourneyPolicyController {
   // GET ONE
   // ---------------------------
   @Get('journey/:id/ledger')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Preview policy ledger lines before apply' })
   async previewLedger(
     @Param('id', ParseIntPipe) journeyId: number,
@@ -138,7 +136,7 @@ export class JourneyPolicyController {
   }
 
   @Post('journey/:id/ledger/apply')
-  @Roles(UserRole.ADMIN, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'edit')
   @ApiOperation({ summary: 'Post the policy ledger set once' })
   async applyLedger(
     @Param('id', ParseIntPipe) journeyId: number,
@@ -151,7 +149,7 @@ export class JourneyPolicyController {
   }
 
   @Get('journey/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get policy details for a journey' })
   @ApiResponse({ status: 200, description: 'Policy found', type: JourneyPolicyFormDTO })
   async getById(@Param('id', ParseIntPipe) id: number): Promise<JourneyPolicyFormDTO> {
@@ -181,7 +179,7 @@ export class JourneyPolicyController {
   // CREATE OFFICE JOURNEY + POLICY (admin, one transaction)
   // ---------------------------
   @Post('/with-journey')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['trips', 'office'], 'create')
   @ApiOperation({ summary: 'Create an office journey and its policy in one transaction' })
   async createWithJourney(@Body() dto: CreateJourneyWithPolicyDTO, @AuthUser() user: any) {
     const result = await withTransaction(this.dataSource, async (manager) => {
@@ -211,7 +209,7 @@ export class JourneyPolicyController {
   // CREATE (same structure as JourneyController)
   // ---------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'create')
   @ApiOperation({ summary: 'Create a new journey policy' })
   @ApiResponse({ status: 201, description: 'Policy created', type: JourneyPolicyDTO })
   async create(@Body() dto: CreateJourneyPolicyDTO, @AuthUser() user: any) {
@@ -286,7 +284,7 @@ export class JourneyPolicyController {
   // UPDATE (same style as JourneyController)
   // ---------------------------
   @Put('journey/:id')
-  @Roles(UserRole.ADMIN, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'edit')
   @ApiOperation({ summary: 'Update journey policy details' })
   @ApiResponse({ status: 200, description: 'Policy updated', type: JourneyPolicyDTO })
   async update(
@@ -372,7 +370,7 @@ export class JourneyPolicyController {
   // DELETE
   // ---------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['trips', 'office'], 'delete')
   @ApiOperation({ summary: 'Delete journey policy' })
   async delete(@Param('id', ParseIntPipe) id: number) {
     const existing = await this.policyService.findById(id);

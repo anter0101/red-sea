@@ -1,20 +1,26 @@
-import { UserRole } from 'src/core/enums/user-role';
+import { REQUIRED_PERMISSION_KEY, RequiredPermission } from 'src/core/security';
 import { SupplierController } from './supplier.controller';
 
-const rolesOf = (handler: keyof SupplierController): UserRole[] =>
-  Reflect.getMetadata('roles', SupplierController.prototype[handler]) as UserRole[];
+const requiredOf = (handler: keyof SupplierController): RequiredPermission =>
+  Reflect.getMetadata(
+    REQUIRED_PERMISSION_KEY,
+    SupplierController.prototype[handler],
+  ) as RequiredPermission;
 
-describe('SupplierController roles', () => {
-  it('lets DATA_ENTRY list suppliers (office policy form supplier picker)', () => {
-    expect(rolesOf('getAllSuppliers')).toEqual(
-      expect.arrayContaining([UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY]),
-    );
+describe('SupplierController permissions', () => {
+  it('lets the office read suppliers (policy form supplier picker)', () => {
+    expect(requiredOf('getAllSuppliers')).toEqual({
+      modules: ['suppliers', 'office'],
+      action: 'view',
+    });
   });
 
-  it.each(['getSupplierById', 'create', 'update', 'delete'] as const)(
-    'keeps %s admin only',
-    (handler) => {
-      expect(rolesOf(handler)).toEqual([UserRole.ADMIN]);
-    },
-  );
+  it.each([
+    ['getSupplierById', 'view'],
+    ['create', 'create'],
+    ['update', 'edit'],
+    ['delete', 'delete'],
+  ] as const)('%s needs suppliers:%s only', (handler, action) => {
+    expect(requiredOf(handler)).toEqual({ modules: ['suppliers'], action });
+  });
 });

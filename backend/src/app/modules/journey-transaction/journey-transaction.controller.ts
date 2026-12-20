@@ -14,8 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { JourneyTransactionService } from './journey-transaction.service';
 import { JourneyTransactionDTO } from './dtos/journey-transaction.dto';
 import { CreateJourneyTransactionDTO } from './dtos/create-journey-transaction.dto';
@@ -37,8 +36,7 @@ import { QueryJourneyTransactionDTO } from './dtos/query-journey-transaction.dto
 
 @Controller('api/journey-transactions')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('journey-transactions-module')
 export class JourneyTransactionController {
   logger = new Logger('JourneyTransactionController');
@@ -49,7 +47,7 @@ export class JourneyTransactionController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('trips', 'view')
   @ApiOperation({ summary: 'Get list of journey transactions paginated' })
   @ApiResponse({
     status: 200,
@@ -92,7 +90,7 @@ export class JourneyTransactionController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'create')
   @ApiOperation({ summary: 'Create a transaction for a journey' })
   @ApiResponse({ status: 201, description: 'Transaction created', type: JourneyTransactionDTO })
   async create(@Body() dto: CreateJourneyTransactionDTO, @AuthUser() user: any) {
@@ -115,7 +113,7 @@ export class JourneyTransactionController {
     return mapJourneyTransactionToDtoSelective(saved);
   }
   @Post('/bulk')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'create')
   @ApiOperation({ summary: 'Create or update multiple transactions for a journey' })
   @ApiResponse({
     status: 201,
@@ -188,7 +186,7 @@ export class JourneyTransactionController {
   }
 
   @Get('/bulk/:journeyId')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('trips', 'view')
   @ApiOperation({ summary: 'Get grouped transactions for a journey' })
   @ApiResponse({
     status: 200,
@@ -231,7 +229,7 @@ export class JourneyTransactionController {
   }
 
   @Put('/bulk')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'edit')
   @ApiOperation({ summary: 'Update multiple transactions for a journey' })
   @ApiResponse({ status: 200, description: 'Transactions updated', type: [JourneyTransactionDTO] })
   async updateBulk(
@@ -279,7 +277,7 @@ export class JourneyTransactionController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'edit')
   @ApiOperation({ summary: 'Update a transaction' })
   @ApiResponse({ status: 200, description: 'Transaction updated', type: JourneyTransactionDTO })
   async update(
@@ -296,7 +294,7 @@ export class JourneyTransactionController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'delete')
   @ApiOperation({ summary: 'Delete a transaction' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.journeyTransactionService.findById(id);

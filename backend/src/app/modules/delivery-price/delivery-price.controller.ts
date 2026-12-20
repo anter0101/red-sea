@@ -15,8 +15,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import {
+  AuthGuard,
+  AuthUser,
+  PermissionsGuard,
+  RequirePermission,
+  LOOKUP_MODULES,
+} from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -40,8 +45,7 @@ import { PriceTypeService } from '../price-type/price-type.service';
 
 @Controller('api/delivery-prices')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('delivery-prices-module')
 export class DeliveryPriceController {
   private readonly logger = new Logger('DeliveryPriceController');
@@ -54,7 +58,7 @@ export class DeliveryPriceController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get list of delivery prices grouped by government and area' })
   @ApiResponse({
     status: 200,
@@ -90,7 +94,7 @@ export class DeliveryPriceController {
 
   /** Only how many prices match, no amounts: office employees use it to check a client's sheet. */
   @Get('/count')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Count delivery prices for a client (and area)' })
   @ApiResponse({
     status: 200,
@@ -103,7 +107,7 @@ export class DeliveryPriceController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get delivery price by id' })
   @ApiResponse({ status: 200, description: 'Delivery price found', type: DeliveryPriceDTO })
   async getDeliveryPriceById(@Param('id', ParseIntPipe) id: number): Promise<DeliveryPriceDTO> {
@@ -135,7 +139,7 @@ export class DeliveryPriceController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('clients', 'create')
   @ApiOperation({ summary: 'Create a new delivery price' })
   @ApiResponse({ status: 201, description: 'Record created', type: DeliveryPriceDTO })
   async create(
@@ -166,7 +170,7 @@ export class DeliveryPriceController {
   }
 
   @Post('/bulk')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('clients', 'create')
   @ApiOperation({ summary: 'Create multiple delivery prices for the same client' })
   @ApiResponse({
     status: 201,
@@ -244,7 +248,7 @@ export class DeliveryPriceController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('clients', 'edit')
   @ApiOperation({ summary: 'Update delivery price' })
   @ApiResponse({ status: 200, description: 'Record updated', type: DeliveryPriceDTO })
   async update(
@@ -285,7 +289,7 @@ export class DeliveryPriceController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('clients', 'delete')
   @ApiOperation({ summary: 'Delete delivery price' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.deliveryPriceService.findById(id);

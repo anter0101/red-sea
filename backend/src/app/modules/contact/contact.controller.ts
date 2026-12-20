@@ -11,9 +11,8 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { ContactDTO } from './dtos/contact.dto';
-import { UserRole } from 'src/core/enums/user-role';
 import { UpdateContactDTO } from './dtos/update-contact.dto';
 import { CreateContactDTO } from './dtos/create-contact.dto';
 import { ContactService } from './contact.service';
@@ -24,8 +23,7 @@ import { Contact } from './contact.entity';
 
 @Controller('api/contacts')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('contacts-module')
 export class ContactController {
   logger = new Logger('ContactsController');
@@ -36,7 +34,7 @@ export class ContactController {
   ) {}
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'create')
   @ApiOperation({ summary: 'Create multiple contacts' })
   @ApiResponse({ status: 201, description: 'Records created', type: ContactDTO, isArray: true })
   async create(
@@ -82,7 +80,7 @@ export class ContactController {
   }
 
   @Put('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'edit')
   @ApiOperation({ summary: 'Update one or multiple contacts' })
   @ApiResponse({
     status: 200,
@@ -110,7 +108,7 @@ export class ContactController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'delete')
   @ApiOperation({ summary: 'Delete contact' })
   async delete(@Param('id') id: number): Promise<void> {
     const existing = await this.contactService.findById(id);

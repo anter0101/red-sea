@@ -14,8 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -33,8 +32,7 @@ import { PaginateDTO } from 'src/core/utils/paginate.dto';
 
 @Controller('api/accounting/transaction-lines')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('accounting-transaction-lines')
 export class TransactionLineController {
   logger = new Logger('TransactionLineController');
@@ -42,7 +40,7 @@ export class TransactionLineController {
   constructor(private readonly transactionLineService: TransactionLineService) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({ summary: 'Get list of transaction lines paginated' })
   @ApiResponse({
     status: 200,
@@ -78,7 +76,7 @@ export class TransactionLineController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({ summary: 'Get transaction line by id' })
   @ApiResponse({ status: 200, description: 'The found transaction line', type: TransactionLineDTO })
   async getOne(@Param('id', ParseIntPipe) id: number): Promise<Partial<TransactionLineDTO>> {
@@ -88,7 +86,7 @@ export class TransactionLineController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'create')
   @ApiOperation({ summary: 'Create a new transaction line' })
   @ApiResponse({ status: 201, description: 'Transaction line created', type: TransactionLineDTO })
   async create(
@@ -101,7 +99,7 @@ export class TransactionLineController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'edit')
   @ApiOperation({ summary: 'Update transaction line' })
   @ApiResponse({ status: 200, description: 'Transaction line updated', type: TransactionLineDTO })
   async update(
@@ -118,7 +116,7 @@ export class TransactionLineController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'delete')
   @ApiOperation({ summary: 'Delete transaction line' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.transactionLineService.findById(id);

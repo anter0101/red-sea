@@ -13,8 +13,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 
 import { TrailerManufacturerService } from './trailer-manufacturer.service';
 
@@ -33,8 +32,7 @@ import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.en
 
 @Controller('api/trailer-manufacturers')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('trailer-manufacturers-module')
 export class TrailerManufacturerController {
   logger = new Logger('TrailerManufacturerController');
@@ -45,7 +43,7 @@ export class TrailerManufacturerController {
   // GET ALL (paginated)
   // ------------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('trailers', 'view')
   @ApiOperation({ summary: 'Get list of trailer manufacturers paginated' })
   @ApiResponse({
     status: 200,
@@ -95,7 +93,7 @@ export class TrailerManufacturerController {
   // CREATE
   // ----------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'create')
   @ApiOperation({ summary: 'Create a new trailer manufacturer' })
   @ApiResponse({
     status: 201,
@@ -116,7 +114,7 @@ export class TrailerManufacturerController {
   // DELETE
   // ----------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'delete')
   @ApiOperation({ summary: 'Delete trailer manufacturer' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.manufacturerService.findById(id);

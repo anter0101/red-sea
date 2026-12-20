@@ -17,7 +17,14 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Repository } from 'typeorm';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
+import {
+  AuthGuard,
+  AuthUser,
+  Roles,
+  RolesGuard,
+  PermissionsGuard,
+  RequirePermission,
+} from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 import type { Request } from 'src/core/utils/request';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -54,7 +61,7 @@ function mapCheckToDto(
 
 @Controller('api/physical-attachments')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard, PermissionsGuard)
 @Roles(UserRole.ADMIN)
 @ApiTags('physical-attachments-module')
 export class PhysicalAttachmentController {
@@ -67,7 +74,7 @@ export class PhysicalAttachmentController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission(['cars', 'trailers', 'drivers', 'driverAssistants'], 'view')
   @ApiOperation({ summary: 'Get list of physical attachments (filtered by carId or trailerId)' })
   @ApiResponse({
     status: 200,
@@ -109,7 +116,7 @@ export class PhysicalAttachmentController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission(['cars', 'trailers', 'drivers', 'driverAssistants'], 'view')
   @ApiOperation({ summary: 'Get physical attachment by ID' })
   @ApiResponse({
     status: 200,
@@ -135,7 +142,7 @@ export class PhysicalAttachmentController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers', 'drivers', 'driverAssistants'], 'create')
   @ApiOperation({ summary: 'Create a physical attachment' })
   @ApiResponse({
     status: 201,
@@ -195,7 +202,7 @@ export class PhysicalAttachmentController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers', 'drivers', 'driverAssistants'], 'delete')
   @ApiOperation({ summary: 'Delete physical attachment' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.attachmentService.findById(id);

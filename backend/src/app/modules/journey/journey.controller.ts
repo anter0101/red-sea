@@ -20,7 +20,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
@@ -54,8 +54,7 @@ import { EmployeeCustodyBalanceDTO } from './dtos/employee-custody-balance.dto';
 
 @Controller('api/journeys')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('journeys-module')
 export class JourneyController {
   logger = new Logger('JourneyController');
@@ -86,7 +85,7 @@ export class JourneyController {
   }
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get list of journeys paginated' })
   @ApiResponse({ status: 200, description: 'List of journeys', type: JourneyDTO, isArray: true })
   async getAll(@Req() req: Request, @Query() query: JourneyQueryDTO): Promise<any> {
@@ -120,7 +119,7 @@ export class JourneyController {
   }
 
   @Get('/stats')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get journey KPI stats using the same filters as the list' })
   @ApiResponse({ status: 200, description: 'Journey stats', type: JourneyStatsDTO })
   async getStats(@Req() req: Request, @Query() query: JourneyQueryDTO): Promise<JourneyStatsDTO> {
@@ -128,7 +127,7 @@ export class JourneyController {
   }
 
   @Get('/office/custody-amount')
-  @Roles(UserRole.DATA_ENTRY, UserRole.ADMIN)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({
     summary: 'Get office employee custody balance for journey create',
     description:
@@ -164,7 +163,7 @@ export class JourneyController {
   }
 
   @Post('/office')
-  @Roles(UserRole.DATA_ENTRY, UserRole.ADMIN)
+  @RequirePermission(['trips', 'office'], 'create')
   @ApiOperation({ summary: 'Create a new journey' })
   @ApiResponse({ status: 201, description: 'Journey created', type: JourneyDTO })
   async officeCreate(
@@ -213,7 +212,7 @@ export class JourneyController {
 
   // UPDATE
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'edit')
   @ApiOperation({ summary: 'Update journey' })
   @ApiResponse({ status: 200, description: 'Journey updated', type: JourneyDTO })
   async update(
@@ -266,7 +265,7 @@ export class JourneyController {
 
   // DELETE
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'delete')
   @ApiOperation({ summary: 'Delete journey' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.journeyService.findById(id);
@@ -277,7 +276,7 @@ export class JourneyController {
   // VIEW (aggregated)
 
   @Get('/:id/employees')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get journey employees by id' })
   @ApiResponse({ status: 200, description: 'The found journey employees', type: JourneyDTO })
   async getJourneyEmployees(@Param('id', ParseIntPipe) id: number): Promise<Partial<JourneyDTO>> {
@@ -292,7 +291,7 @@ export class JourneyController {
   }
 
   @Get('/:id/vehicles')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get journey vehicles by id' })
   @ApiResponse({ status: 200, description: 'The found journey vehicles', type: JourneyDTO })
   async getJourneyVehicles(@Param('id', ParseIntPipe) id: number): Promise<Partial<JourneyDTO>> {
@@ -301,7 +300,7 @@ export class JourneyController {
   }
 
   @Get('/:id/history')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get journey status change history' })
   @ApiResponse({
     status: 200,
@@ -324,7 +323,7 @@ export class JourneyController {
   }
 
   @Get('/:id/financial-activity')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get accountant postings made for a journey' })
   @ApiResponse({ status: 200, description: 'Posted accounting lines for the journey' })
   async getJourneyFinancialActivity(@Param('id', ParseIntPipe) id: number) {
@@ -335,7 +334,7 @@ export class JourneyController {
   }
 
   @Get('/:id/info')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({ summary: 'Get journey info by id' })
   @ApiResponse({ status: 200, description: 'The found journey info', type: JourneyDTO })
   async getJourneyInfo(@Param('id', ParseIntPipe) id: number): Promise<Partial<JourneyDTO>> {
@@ -344,7 +343,7 @@ export class JourneyController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trips', 'office'], 'view')
   @ApiOperation({
     summary: 'Get comprehensive journey details by id',
     description:

@@ -15,8 +15,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -35,8 +34,7 @@ import { AccountService } from '../account/account.service';
 
 @Controller('api/accounting/transactions')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('accounting-transactions')
 export class TransactionController {
   logger = new Logger('TransactionController');
@@ -47,7 +45,7 @@ export class TransactionController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({ summary: 'Get list of transactions paginated' })
   @ApiResponse({
     status: 200,
@@ -78,7 +76,7 @@ export class TransactionController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({ summary: 'Get transaction by id' })
   @ApiResponse({ status: 200, description: 'The found transaction', type: TransactionDTO })
   async getOne(@Param('id', ParseIntPipe) id: number): Promise<Partial<TransactionDTO>> {
@@ -88,7 +86,7 @@ export class TransactionController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'create')
   @ApiOperation({ summary: 'Create a new transaction' })
   @ApiResponse({ status: 201, description: 'Transaction created', type: TransactionDTO })
   async create(
@@ -111,7 +109,7 @@ export class TransactionController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'edit')
   @ApiOperation({ summary: 'Update transaction' })
   @ApiResponse({ status: 200, description: 'Transaction updated', type: TransactionDTO })
   async update(
@@ -128,7 +126,7 @@ export class TransactionController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'delete')
   @ApiOperation({ summary: 'Delete transaction' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.transactionService.findById(id);

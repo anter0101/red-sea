@@ -9,8 +9,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { TireService } from './tire.service';
 import { TireDTO } from './dtos/tire.dto';
 import { UpdateTireDTO } from './dtos/update-tire.dto';
@@ -19,8 +18,7 @@ import { UserDTO } from '../user/dtos/user.dto';
 
 @Controller('api/tires')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('tires-module')
 export class TireController {
   private readonly logger = new Logger('TireController');
@@ -28,7 +26,7 @@ export class TireController {
   constructor(private readonly tireService: TireService) {}
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers'], 'edit')
   @ApiOperation({ summary: 'Update existing tire record' })
   @ApiResponse({ status: 200, description: 'Tire updated', type: TireDTO })
   async update(
@@ -50,7 +48,7 @@ export class TireController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers'], 'delete')
   @ApiOperation({ summary: 'Delete tire record' })
   @ApiResponse({ status: 200, description: 'Tire deleted' })
   async delete(@Param('id') id: number): Promise<void> {

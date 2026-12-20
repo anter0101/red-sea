@@ -12,8 +12,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 
 import { UserAttachmentService } from './user-attachment.service';
 import { UserService } from '../user/user.service';
@@ -30,8 +29,7 @@ import {
 
 @Controller('api/user-attachments')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('user-attachments-module')
 export class UserAttachmentController {
   logger = new Logger('UserAttachmentController');
@@ -45,7 +43,7 @@ export class UserAttachmentController {
   // GET BY ID
   // ----------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'view')
   @ApiOperation({ summary: 'Get user attachment by ID' })
   @ApiResponse({ status: 200, description: 'User attachment found', type: UserAttachmentDTO })
   async getById(@Param('id', ParseIntPipe) id: number): Promise<Partial<UserAttachmentDTO>> {
@@ -68,7 +66,7 @@ export class UserAttachmentController {
   // CREATE
   // ----------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'create')
   @ApiOperation({ summary: 'Create a new user attachment' })
   @ApiResponse({ status: 201, description: 'User attachment created', type: UserAttachmentDTO })
   async create(
@@ -88,7 +86,7 @@ export class UserAttachmentController {
   // UPDATE
   // ----------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'edit')
   @ApiOperation({ summary: 'Update user attachment' })
   @ApiResponse({ status: 200, description: 'User attachment updated', type: UserAttachmentDTO })
   async update(
@@ -110,7 +108,7 @@ export class UserAttachmentController {
   // DELETE
   // ----------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'delete')
   @ApiOperation({ summary: 'Delete user attachment' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.attachmentService.findById(id);

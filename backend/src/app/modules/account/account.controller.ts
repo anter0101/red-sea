@@ -15,8 +15,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -35,8 +34,7 @@ import { SetAccountOpeningBalanceDTO } from './dtos/set-account-opening-balance.
 
 @Controller('api/accounting/accounts')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('accounting-accounts')
 export class AccountController {
   logger = new Logger('AccountController');
@@ -44,7 +42,7 @@ export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({ summary: 'Get list of accounts paginated' })
   @ApiResponse({ status: 200, description: 'List of accounts', type: AccountDTO, isArray: true })
   async getAll(
@@ -85,7 +83,7 @@ export class AccountController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('accounting', 'view')
   @ApiOperation({ summary: 'Get account by id' })
   @ApiResponse({ status: 200, description: 'The found account', type: AccountDTO })
   async getOne(@Param('id', ParseIntPipe) id: number): Promise<Partial<AccountDTO>> {
@@ -111,7 +109,7 @@ export class AccountController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'create')
   @ApiOperation({
     summary: 'Create a new account',
     description:
@@ -140,7 +138,7 @@ export class AccountController {
   }
 
   @Put('/:id/opening-balance')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'edit')
   @ApiOperation({
     summary: 'Set or change opening balance',
     description:
@@ -173,7 +171,7 @@ export class AccountController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'edit')
   @ApiOperation({
     summary: 'Update account',
     description:
@@ -229,7 +227,7 @@ export class AccountController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('accounting', 'delete')
   @ApiOperation({ summary: 'Delete account' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     // All validation (children, transaction lines, 404) is handled in the service

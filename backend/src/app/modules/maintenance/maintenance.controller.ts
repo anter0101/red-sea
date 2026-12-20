@@ -17,8 +17,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Repository } from 'typeorm';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { HeaderUtil } from 'src/core/utils/header-util';
 import { MaintenanceService } from './maintenance.service';
@@ -54,8 +53,7 @@ function applyTireSelections(
 
 @Controller('api/maintenances')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('maintenances-module')
 export class MaintenanceController {
   logger = new Logger('MaintenanceController');
@@ -67,7 +65,7 @@ export class MaintenanceController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['cars', 'office'], 'view')
   @ApiOperation({ summary: 'List maintenances filtered by carId or trailerId' })
   @ApiResponse({ status: 200, type: MaintenanceDTO, isArray: true })
   async getAll(@Req() req: Request, @Query() query: QueryMaintenanceDTO) {
@@ -77,7 +75,7 @@ export class MaintenanceController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['cars', 'office'], 'view')
   @ApiOperation({ summary: 'Get maintenance by id' })
   @ApiResponse({ status: 200, type: MaintenanceDTO })
   async getById(@Param('id', ParseIntPipe) id: number) {
@@ -87,7 +85,7 @@ export class MaintenanceController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'create')
   @ApiOperation({ summary: 'Create maintenance' })
   @ApiResponse({ status: 201, type: MaintenanceDTO })
   async create(@Body() dto: CreateMaintenanceDTO, @AuthUser() user: any) {
@@ -112,7 +110,7 @@ export class MaintenanceController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'edit')
   @ApiOperation({ summary: 'Update maintenance' })
   @ApiResponse({ status: 200, type: MaintenanceDTO })
   async update(
@@ -132,7 +130,7 @@ export class MaintenanceController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'delete')
   @ApiOperation({ summary: 'Delete maintenance' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.maintenanceService.findById(id);

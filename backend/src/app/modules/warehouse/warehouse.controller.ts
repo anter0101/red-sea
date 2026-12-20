@@ -16,8 +16,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 
 import { WarehouseService } from './warehouse.service';
@@ -44,8 +43,7 @@ import { WarehouseQueryDTO } from './dtos/query-warehouse.dto';
 
 @Controller('api/warehouses')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('warehouses-module')
 export class WarehouseController {
   private readonly logger = new Logger('WarehouseController');
@@ -60,7 +58,7 @@ export class WarehouseController {
   // GET ALL (paginated)
   // ------------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('warehouse', 'view')
   @ApiOperation({ summary: 'Get list of warehouses paginated' })
   @ApiResponse({
     status: 200,
@@ -130,7 +128,7 @@ export class WarehouseController {
   // STOCK MOVEMENTS (before /:id)
   // ------------------------------------------------------------------------
   @Get('/:id/stock-movements')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('warehouse', 'view')
   @ApiOperation({ summary: 'List stock movements for a warehouse product' })
   @ApiResponse({ status: 200, type: StockMovementDTO, isArray: true })
   async getStockMovements(
@@ -151,7 +149,7 @@ export class WarehouseController {
   }
 
   @Post('/:id/stock-movements')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('warehouse', 'create')
   @ApiOperation({ summary: 'Apply stock IN / OUT / ADJUST movement' })
   @ApiResponse({ status: 201, type: StockMovementDTO })
   async createStockMovement(
@@ -167,7 +165,7 @@ export class WarehouseController {
   // GET BY ID
   // ------------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('warehouse', 'view')
   @ApiOperation({ summary: 'Get warehouse by id' })
   @ApiResponse({ status: 200, description: 'Warehouse found', type: WarehouseDTO })
   async getWarehouseById(@Param('id', ParseIntPipe) id: number): Promise<WarehouseDTO> {
@@ -206,7 +204,7 @@ export class WarehouseController {
   // CREATE
   // ------------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('warehouse', 'create')
   @ApiOperation({ summary: 'Create a new warehouse record' })
   @ApiResponse({ status: 201, description: 'Record created', type: WarehouseDTO })
   async create(@Body() dto: CreateWarehouseDTO, @AuthUser() user: UserDTO): Promise<WarehouseDTO> {
@@ -246,7 +244,7 @@ export class WarehouseController {
   // UPDATE
   // ------------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('warehouse', 'edit')
   @ApiOperation({ summary: 'Update warehouse record' })
   @ApiResponse({ status: 200, description: 'Record updated', type: WarehouseDTO })
   async update(
@@ -282,7 +280,7 @@ export class WarehouseController {
   // DELETE
   // ------------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('warehouse', 'delete')
   @ApiOperation({ summary: 'Delete warehouse record' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.warehouseService.findById(id);

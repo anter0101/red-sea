@@ -14,8 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { HeaderUtil } from 'src/core/utils/header-util';
 import { JourneyAttachmentService } from './journey-attachment.service';
@@ -32,8 +31,7 @@ import { JourneyService } from '../journey/journey.service';
 
 @Controller('api/journey-attachments')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('journey-attachments-module')
 export class JourneyAttachmentController {
   logger = new Logger('JourneyAttachmentController');
@@ -44,7 +42,7 @@ export class JourneyAttachmentController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('trips', 'view')
   @ApiOperation({ summary: 'Get list of journey attachments (paginated, searchable)' })
   @ApiResponse({
     status: 200,
@@ -59,7 +57,7 @@ export class JourneyAttachmentController {
   }
 
   @Get('/:journeyId')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('trips', 'view')
   @ApiOperation({ summary: 'Get attachment info for a journey' })
   @ApiResponse({ status: 200, description: 'Attachment found', type: JourneyAttachmentDTO })
   async getByJourneyId(@Param('journeyId', ParseIntPipe) journeyId: number) {
@@ -69,7 +67,7 @@ export class JourneyAttachmentController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'create')
   @ApiOperation({ summary: 'Create attachment info for a journey' })
   @ApiResponse({ status: 201, description: 'Attachment created', type: JourneyAttachmentDTO })
   async create(@Body() dto: CreateJourneyAttachmentDTO, @AuthUser() user: any) {
@@ -82,7 +80,7 @@ export class JourneyAttachmentController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'edit')
   @ApiOperation({ summary: 'Update attachment info for a journey' })
   @ApiResponse({ status: 200, description: 'Attachment updated', type: JourneyAttachmentDTO })
   async update(
@@ -99,7 +97,7 @@ export class JourneyAttachmentController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'delete')
   @ApiOperation({ summary: 'Delete attachment info for a journey' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.attService.findByFields({ where: { id: id } });

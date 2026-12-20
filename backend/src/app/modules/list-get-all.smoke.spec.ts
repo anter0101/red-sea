@@ -8,7 +8,7 @@ import request from 'supertest';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
-import { AuthGuard, RolesGuard } from 'src/core/security';
+import { AuthGuard, PermissionsGuard, RolesGuard } from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 
 import { GridsController } from './grid/grid.controller';
@@ -300,6 +300,8 @@ describe('List get-all smoke', () => {
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
       .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
+      .useValue(rolesGuardMock)
       .compile();
 
     const app = moduleRef.createNestApplication();
@@ -331,6 +333,8 @@ describe('List get-all smoke', () => {
       .overrideGuard(AuthGuard)
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
+      .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
       .useValue(rolesGuardMock)
       .compile();
 

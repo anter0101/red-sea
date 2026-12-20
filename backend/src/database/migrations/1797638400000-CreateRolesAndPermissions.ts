@@ -24,13 +24,14 @@ const ACTIONS = ['view', 'create', 'edit', 'delete'];
 const allKeys = MODULES.flatMap((m) => ACTIONS.map((a) => `${m}:${a}`));
 
 // Starting permissions for the roles that existed as an enum.
-// ADMIN: everything. USER: read-only on operational modules. DATA_ENTRY: office work.
+// ADMIN: everything. USER: read-only everywhere except billing (the old USER role could read
+// accounting and office requests, never invoices or treasury). DATA_ENTRY: office work.
 const SYSTEM_ROLES: { name: string; description: string; keys: string[] }[] = [
   { name: 'ADMIN', description: 'Full access', keys: allKeys },
   {
     name: 'USER',
-    description: 'Read-only access to operational modules',
-    keys: MODULES.filter((m) => m !== 'billing' && m !== 'office').map((m) => `${m}:view`),
+    description: 'Read-only access to everything except invoices and treasury',
+    keys: MODULES.filter((m) => m !== 'billing').map((m) => `${m}:view`),
   },
   {
     name: 'DATA_ENTRY',

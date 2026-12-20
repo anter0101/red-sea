@@ -11,8 +11,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { AxleService } from './axle.service';
 import { AxleDTO } from './dtos/axle.dto';
 import { CreateAxleDTO } from './dtos/create-axle.dto';
@@ -25,8 +24,7 @@ import { Axle } from './axle.entity';
 
 @Controller('api/axles')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('axles-module')
 export class AxleController {
   logger = new Logger('AxleController');
@@ -78,7 +76,7 @@ export class AxleController {
   // }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers'], 'create')
   @ApiOperation({ summary: 'Bulk create axle records' })
   @ApiResponse({ status: 201, description: 'Records created', type: [AxleDTO] })
   async bulkCreate(@Body() dtos: CreateAxleDTO[], @AuthUser() user: UserDTO): Promise<AxleDTO[]> {
@@ -127,7 +125,7 @@ export class AxleController {
   }
 
   @Put('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers'], 'edit')
   @ApiOperation({ summary: 'Bulk update axle records' })
   @ApiResponse({ status: 200, description: 'Records updated', type: [AxleDTO] })
   async bulkUpdate(@Body() dtos: UpdateAxleDTO[], @AuthUser() user: any): Promise<AxleDTO[]> {
@@ -155,7 +153,7 @@ export class AxleController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers'], 'edit')
   @ApiOperation({ summary: 'Update existing axle record' })
   @ApiResponse({ status: 200, description: 'Record updated', type: AxleDTO })
   async update(
@@ -174,7 +172,7 @@ export class AxleController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(['cars', 'trailers'], 'delete')
   @ApiOperation({ summary: 'Delete axle record' })
   async delete(@Param('id') id: number): Promise<void> {
     const existing = await this.axleService.findById(id);

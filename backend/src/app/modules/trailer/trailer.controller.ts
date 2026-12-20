@@ -16,8 +16,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 
@@ -38,8 +37,7 @@ import {
 
 @Controller('api/trailers')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('trailers-module')
 export class TrailerController {
   logger = new Logger('TrailerController');
@@ -53,7 +51,7 @@ export class TrailerController {
   // GET ALL (PAGINATED)
   // ----------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trailers', 'office'], 'view')
   @ApiOperation({ summary: 'Get list of trailers (paginated)' })
   @ApiResponse({ status: 200, description: 'List all trailers', type: TrailerDTO, isArray: true })
   async getAllTrailers(
@@ -113,7 +111,7 @@ export class TrailerController {
   // STATS
   // ----------------------------------------------------------------------
   @Get('/stats')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trailers', 'office'], 'view')
   @ApiOperation({ summary: 'Trailer list KPI counts by status and ownership' })
   @ApiResponse({ status: 200, description: 'Trailer stats', type: TrailerStatsDTO })
   async getTrailerStats(): Promise<TrailerStatsDTO> {
@@ -124,7 +122,7 @@ export class TrailerController {
   // GET BY ID
   // ----------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['trailers', 'office'], 'view')
   @ApiOperation({ summary: 'Get trailer by id' })
   @ApiResponse({ status: 200, description: 'Trailer found', type: TrailerDTO })
   async getTrailerById(@Param('id', ParseIntPipe) id: number): Promise<Partial<TrailerDTO>> {
@@ -165,7 +163,7 @@ export class TrailerController {
   // CREATE
   // ----------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'create')
   @ApiOperation({ summary: 'Create a new trailer' })
   @ApiResponse({ status: 201, description: 'Trailer created', type: TrailerDTO })
   async create(@Body() dto: CreateTrailerDTO, @AuthUser() user: any): Promise<Partial<TrailerDTO>> {
@@ -230,7 +228,7 @@ export class TrailerController {
   // UPDATE
   // ----------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'edit')
   @ApiOperation({ summary: 'Update trailer' })
   @ApiResponse({ status: 200, description: 'Trailer updated', type: TrailerDTO })
   async update(
@@ -297,7 +295,7 @@ export class TrailerController {
   // DELETE
   // ----------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'delete')
   @ApiOperation({ summary: 'Soft delete trailer' })
   async delete(@Param('id', ParseIntPipe) id: number, @AuthUser() user: any): Promise<void> {
     const existing = await this.trailerService.findById(id);

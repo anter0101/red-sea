@@ -12,8 +12,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 
 import { CarAttachmentService } from './car-attachment.service';
 import { CarService } from '../car/car.service';
@@ -30,8 +29,7 @@ import {
 
 @Controller('api/car-attachments')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('car-attachments-module')
 export class CarAttachmentController {
   logger = new Logger('CarAttachmentController');
@@ -45,7 +43,7 @@ export class CarAttachmentController {
   // GET BY ID
   // ----------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'view')
   @ApiOperation({ summary: 'Get car attachment by ID' })
   @ApiResponse({ status: 200, description: 'Car attachment found', type: CarAttachmentDTO })
   async getById(@Param('id', ParseIntPipe) id: number): Promise<Partial<CarAttachmentDTO>> {
@@ -68,7 +66,7 @@ export class CarAttachmentController {
   // CREATE
   // ----------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'create')
   @ApiOperation({ summary: 'Create a new car attachment' })
   @ApiResponse({
     status: 201,
@@ -92,7 +90,7 @@ export class CarAttachmentController {
   // UPDATE
   // ----------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'edit')
   @ApiOperation({ summary: 'Update car attachment' })
   @ApiResponse({
     status: 200,
@@ -118,7 +116,7 @@ export class CarAttachmentController {
   // DELETE
   // ----------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'delete')
   @ApiOperation({ summary: 'Delete car attachment' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.attachmentService.findById(id);

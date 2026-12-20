@@ -13,8 +13,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 
 import { TrailerAttachmentService } from './trailer-attachment.service';
 import { TrailerService } from '../trailer/trailer.service';
@@ -31,8 +30,7 @@ import {
 
 @Controller('api/trailer-attachments')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('trailer-attachments-module')
 export class TrailerAttachmentController {
   logger = new Logger('TrailerAttachmentController');
@@ -46,7 +44,7 @@ export class TrailerAttachmentController {
   // GET BY ID
   // ----------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'view')
   @ApiOperation({ summary: 'Get trailer attachment by ID' })
   @ApiResponse({ status: 200, description: 'Trailer attachment found', type: TrailerAttachmentDTO })
   async getById(@Param('id', ParseIntPipe) id: number): Promise<Partial<TrailerAttachmentDTO>> {
@@ -69,7 +67,7 @@ export class TrailerAttachmentController {
   // CREATE
   // ----------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'create')
   @ApiOperation({ summary: 'Create a new trailer attachment' })
   @ApiResponse({
     status: 201,
@@ -93,7 +91,7 @@ export class TrailerAttachmentController {
   // UPDATE
   // ----------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'edit')
   @ApiOperation({ summary: 'Update trailer attachment' })
   @ApiResponse({
     status: 200,
@@ -119,7 +117,7 @@ export class TrailerAttachmentController {
   // DELETE
   // ----------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trailers', 'delete')
   @ApiOperation({ summary: 'Delete trailer attachment' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.attachmentService.findById(id);

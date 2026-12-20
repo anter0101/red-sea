@@ -12,8 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { HeaderUtil } from 'src/core/utils/header-util';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import type { Request } from 'src/core/utils/request';
@@ -26,8 +25,7 @@ import { InvoiceCollectionService } from './invoice-collection.service';
 
 @Controller('api/invoices')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('invoice-module')
 export class InvoiceController {
   constructor(
@@ -37,21 +35,21 @@ export class InvoiceController {
   ) {}
 
   @Post('collect')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('billing', 'create')
   @ApiOperation({ summary: 'Collect invoices of one client into a receipt voucher' })
   collect(@Body() body: CollectInvoicesDTO, @AuthUser() user: { email?: string }) {
     return this.collectionService.collect(body, user?.email);
   }
 
   @Post('preview')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('billing', 'create')
   @ApiOperation({ summary: 'Preview the invoice journal before issuing' })
   preview(@Body() body: CreateInvoiceDTO) {
     return this.invoiceService.preview(body);
   }
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('billing', 'create')
   @ApiOperation({ summary: 'Issue one invoice for the selected journeys' })
   issue(@Body() body: CreateInvoiceDTO, @AuthUser() user: { email?: string }) {
     return withTransaction(this.dataSource, (manager) =>
@@ -60,7 +58,7 @@ export class InvoiceController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('billing', 'view')
   @ApiOperation({ summary: 'List invoices' })
   async findAll(@Req() req: Request, @Query() query: QueryInvoiceDTO) {
     const pageRequest = new PageRequest(
@@ -79,7 +77,7 @@ export class InvoiceController {
   }
 
   @Get(':id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('billing', 'view')
   @ApiOperation({ summary: 'Get one invoice' })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const invoice = await this.invoiceService.findById(id);

@@ -1,7 +1,6 @@
 import { Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { UpdateUserDTO } from '../user/dtos/update-user.dto';
 import { JourneyDelegationPrintService } from './journey-delegation-print.service';
 import { JourneyDelegationPrintDTO } from './dtos/journey-delegation-print.dto';
@@ -9,14 +8,13 @@ import { mapJourneyDelegationPrintToDto } from './journey-delegation-print.mappe
 
 @Controller('api/journey-delegation-prints')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('journey-delegation-prints-module')
 export class JourneyDelegationPrintController {
   constructor(private readonly journeyDelegationPrintService: JourneyDelegationPrintService) {}
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.DATA_ENTRY)
+  @RequirePermission(['office', 'trips'], 'view')
   @ApiOperation({ summary: 'List journeys whose delegation has not been printed' })
   @ApiResponse({ status: 200, type: [JourneyDelegationPrintDTO] })
   async listUnprinted(): Promise<JourneyDelegationPrintDTO[]> {
@@ -30,7 +28,7 @@ export class JourneyDelegationPrintController {
   }
 
   @Get('/:journeyId')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['office', 'trips'], 'view')
   @ApiOperation({ summary: 'Get delegation print state for a journey' })
   @ApiResponse({ status: 200, description: 'Print state found', type: JourneyDelegationPrintDTO })
   async getByJourneyId(
@@ -46,7 +44,7 @@ export class JourneyDelegationPrintController {
   }
 
   @Post('/:journeyId/mark-printed')
-  @Roles(UserRole.DATA_ENTRY)
+  @RequirePermission(['office', 'trips'], 'edit')
   @ApiOperation({ summary: 'Mark journey delegation as physically printed' })
   @ApiResponse({ status: 200, description: 'Marked as printed', type: JourneyDelegationPrintDTO })
   async markPrinted(

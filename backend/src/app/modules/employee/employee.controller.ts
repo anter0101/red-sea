@@ -15,7 +15,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { EmployeeDTO } from './dtos/employee.dto';
 import { UserRole } from 'src/core/enums/user-role';
 import { UpdateEmployeeDTO } from './dtos/update-employee.dto';
@@ -66,8 +66,7 @@ type EmployeeContactPayload = Pick<NestedCreateContactDTO, 'phone' | 'isPrimary'
 
 @Controller('api/employees')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('employees-module')
 export class EmployeeController {
   logger = new Logger('EmployeeController');
@@ -84,7 +83,7 @@ export class EmployeeController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('branches', 'view')
   @ApiOperation({ summary: 'Get the list of employees paginated' })
   @ApiResponse({
     status: 200,
@@ -133,7 +132,7 @@ export class EmployeeController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'view')
   @ApiOperation({ summary: 'Get employee by id' })
   @ApiResponse({ status: 200, description: 'Employee found', type: EmployeeDTO })
   async getEmployeeById(@Param('id') id: number): Promise<UpdateEmployeeDTO> {
@@ -147,7 +146,7 @@ export class EmployeeController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'create')
   @ApiOperation({ summary: 'Create a new employee' })
   @ApiResponse({ status: 201, description: 'Record created', type: EmployeeDTO })
   async create(
@@ -228,7 +227,7 @@ export class EmployeeController {
   }
 
   @Post('/:id/custody')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'edit')
   @ApiOperation({ summary: 'Assign initial custody to an employee' })
   @ApiResponse({ status: 201, description: 'Custody assigned', type: CustodyDTO })
   async assignCustody(
@@ -263,7 +262,7 @@ export class EmployeeController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'edit')
   @ApiOperation({ summary: 'Update existing employee' })
   @ApiResponse({ status: 200, description: 'Record updated', type: EmployeeDTO })
   async update(
@@ -359,7 +358,7 @@ export class EmployeeController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('branches', 'delete')
   @ApiOperation({ summary: 'Delete employee' })
   async delete(@Param('id') id: number): Promise<void> {
     const existing = await this.employeeService.findById(id);

@@ -15,8 +15,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 
@@ -36,8 +35,7 @@ import {
 
 @Controller('api/cars')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('cars-module')
 export class CarController {
   logger = new Logger('CarController');
@@ -48,7 +46,7 @@ export class CarController {
   // GET ALL (PAGINATED)
   // ----------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['cars', 'office'], 'view')
   @ApiOperation({ summary: 'Get list of cars (paginated)' })
   @ApiResponse({ status: 200, description: 'List all cars', type: CarDTO, isArray: true })
   async getAllCars(@Req() req: Request, @Query() query: CarQueryDTO): Promise<Partial<CarDTO>[]> {
@@ -106,7 +104,7 @@ export class CarController {
   // STATS
   // ----------------------------------------------------------------------
   @Get('/stats')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['cars', 'office'], 'view')
   @ApiOperation({ summary: 'Car list KPI counts by status and ownership' })
   @ApiResponse({ status: 200, description: 'Car stats', type: CarStatsDTO })
   async getCarStats(): Promise<CarStatsDTO> {
@@ -117,7 +115,7 @@ export class CarController {
   // GET BY ID
   // ----------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['cars', 'office'], 'view')
   @ApiOperation({ summary: 'Get car by ID' })
   @ApiResponse({ status: 200, description: 'Car found', type: CarDTO })
   async getCarById(@Param('id', ParseIntPipe) id: number): Promise<Partial<CarDTO>> {
@@ -159,7 +157,7 @@ export class CarController {
   // CREATE
   // ----------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'create')
   @ApiOperation({ summary: 'Create a new car' })
   @ApiResponse({ status: 201, description: 'Car created', type: CarDTO })
   async create(@Body() dto: CreateCarDTO, @AuthUser() user: any): Promise<CarDTO> {
@@ -191,7 +189,7 @@ export class CarController {
   // UPDATE
   // ----------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'edit')
   @ApiOperation({ summary: 'Update car' })
   @ApiResponse({ status: 200, description: 'Car updated', type: CarDTO })
   async update(
@@ -245,7 +243,7 @@ export class CarController {
   // DELETE
   // ----------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('cars', 'delete')
   @ApiOperation({ summary: 'Soft delete car' })
   async delete(@Param('id', ParseIntPipe) id: number, @AuthUser() user: any): Promise<void> {
     const existing = await this.carService.findById(id);

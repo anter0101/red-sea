@@ -3,7 +3,7 @@ import { CanActivate, ExecutionContext, INestApplication, ValidationPipe } from 
 import request from 'supertest';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { AuthGuard, RolesGuard } from 'src/core/security';
+import { AuthGuard, PermissionsGuard, RolesGuard } from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 import { UserStatus } from 'src/core/enums/user-status';
 import { CustodyStatus } from 'src/core/enums/custody-status';
@@ -157,6 +157,8 @@ describe('EmployeeController — create and custody assign', () => {
       .overrideGuard(AuthGuard)
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
+      .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
       .useValue(rolesGuardMock)
       .compile();
 

@@ -3,7 +3,7 @@ import { CanActivate, ExecutionContext, INestApplication, ValidationPipe } from 
 import request from 'supertest';
 import { DataSource, EntityManager, EntityTarget } from 'typeorm';
 
-import { AuthGuard, RolesGuard } from 'src/core/security';
+import { AuthGuard, PermissionsGuard, RolesGuard } from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 import { JourneyVehicleMode } from 'src/core/enums/journey-vehicle-mode';
 import { JourneyStatus } from 'src/core/enums/journey';
@@ -290,6 +290,8 @@ describe('JourneyController — POST /api/journeys/office', () => {
       .overrideGuard(AuthGuard)
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
+      .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
       .useValue(rolesGuardMock)
       .compile();
 
@@ -776,6 +778,8 @@ describe('JourneyController — GET /api/journeys/stats', () => {
       .overrideGuard(AuthGuard)
       .useValue(authGuardMock)
       .overrideGuard(RolesGuard)
+      .useValue(rolesGuardMock)
+      .overrideGuard(PermissionsGuard)
       .useValue(rolesGuardMock)
       .compile();
 

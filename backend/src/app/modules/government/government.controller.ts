@@ -15,8 +15,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import {
+  AuthGuard,
+  AuthUser,
+  PermissionsGuard,
+  RequirePermission,
+  LOOKUP_MODULES,
+} from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
 import { HeaderUtil } from 'src/core/utils/header-util';
@@ -35,8 +40,7 @@ import {
 
 @Controller('api/governments')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('governments-module')
 export class GovernmentController {
   private readonly logger = new Logger('GovernmentController');
@@ -44,7 +48,7 @@ export class GovernmentController {
   constructor(private readonly governmentService: GovernmentService) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get list of governments paginated' })
   @ApiResponse({
     status: 200,
@@ -91,7 +95,7 @@ export class GovernmentController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(LOOKUP_MODULES, 'view')
   @ApiOperation({ summary: 'Get government by id' })
   @ApiResponse({ status: 200, description: 'Government found', type: GovernmentDTO })
   async getGovernmentById(@Param('id', ParseIntPipe) id: number): Promise<GovernmentDTO> {
@@ -109,7 +113,7 @@ export class GovernmentController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'create')
   @ApiOperation({ summary: 'Create a new government' })
   @ApiResponse({ status: 201, description: 'Record created', type: GovernmentDTO })
   async create(
@@ -124,7 +128,7 @@ export class GovernmentController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'edit')
   @ApiOperation({ summary: 'Update government' })
   @ApiResponse({ status: 200, description: 'Record updated', type: GovernmentDTO })
   async update(
@@ -151,7 +155,7 @@ export class GovernmentController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('trips', 'delete')
   @ApiOperation({ summary: 'Delete government' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.governmentService.findById(id);

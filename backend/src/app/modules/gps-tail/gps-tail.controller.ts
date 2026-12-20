@@ -10,8 +10,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 
 import { GpsTailService } from './gps-tail.service';
@@ -27,8 +26,7 @@ import { GpsTail } from './gps-tail.entity';
 
 @Controller('api/gps-tails')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('gps-tails-module')
 export class GpsTailController {
   private readonly logger = new Logger('GpsTailController');
@@ -36,7 +34,7 @@ export class GpsTailController {
   constructor(private readonly gpsTailService: GpsTailService) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('gps', 'view')
   @ApiOperation({ summary: 'Get list of GPS tails paginated' })
   @ApiResponse({ status: 200, description: 'List of GPS tails', type: GpsTailDTO, isArray: true })
   async getAll(
@@ -87,7 +85,7 @@ export class GpsTailController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('gps', 'view')
   @ApiOperation({ summary: 'Get GPS tail by id' })
   @ApiResponse({ status: 200, description: 'GPS Tail found', type: GpsTailDTO })
   async getById(@Param('id', ParseIntPipe) id: number): Promise<GpsTailDTO> {

@@ -15,7 +15,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { DriverDTO } from './dtos/driver.dto';
 import { UserRole } from 'src/core/enums/user-role';
 import { UpdateDriverDTO } from './dtos/update-driver.dto';
@@ -49,8 +49,7 @@ type DriverContactPayload = Pick<NestedCreateContactDTO, 'phone' | 'isPrimary'>;
 
 @Controller('api/drivers')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('drivers-module')
 export class DriverController {
   logger = new Logger('DriversController');
@@ -64,7 +63,7 @@ export class DriverController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['drivers', 'office'], 'view')
   @ApiOperation({ summary: 'Get the list of drivers paginated' })
   @ApiResponse({
     status: 200,
@@ -113,7 +112,7 @@ export class DriverController {
   }
 
   @Get('/stats')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['drivers', 'office'], 'view')
   @ApiOperation({ summary: 'Driver list KPI counts by status' })
   @ApiResponse({ status: 200, description: 'Driver stats', type: DriverStatsDTO })
   async getDriverStats(): Promise<DriverStatsDTO> {
@@ -121,7 +120,7 @@ export class DriverController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['drivers', 'office'], 'view')
   @ApiOperation({ summary: 'Get driver by id' })
   @ApiResponse({ status: 200, description: 'Driver found', type: DriverDTO })
   async getDriverById(@Param('id') id: number): Promise<UpdateDriverDTO> {
@@ -145,7 +144,7 @@ export class DriverController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('drivers', 'create')
   @ApiOperation({ summary: 'Create a new driver' })
   @ApiResponse({ status: 201, description: 'Record created', type: DriverDTO })
   async create(@Body() dto: CreateDriverDTO, @AuthUser() user: UserDTO): Promise<DriverDTO> {
@@ -209,7 +208,7 @@ export class DriverController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('drivers', 'edit')
   @ApiOperation({ summary: 'Update existing driver' })
   @ApiResponse({ status: 200, description: 'Record updated', type: DriverDTO })
   async update(
@@ -289,7 +288,7 @@ export class DriverController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('drivers', 'delete')
   @ApiOperation({ summary: 'Soft delete driver' })
   async delete(@Param('id') id: number, @AuthUser() user: UserDTO): Promise<void> {
     const existing = await this.driverService.findById(id);

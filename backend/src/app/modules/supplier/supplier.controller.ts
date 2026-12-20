@@ -15,8 +15,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
-import { UserRole } from 'src/core/enums/user-role';
+import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import type { Request } from 'src/core/utils/request';
 
 import { AccountService } from '../account/account.service';
@@ -41,8 +40,7 @@ import { SupplierType } from './enums/supplier-type.enum';
 
 @Controller('api/suppliers')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, PermissionsGuard)
 @ApiTags('suppliers-module')
 export class SupplierController {
   private readonly logger = new Logger('SupplierController');
@@ -57,7 +55,7 @@ export class SupplierController {
   // GET ALL (paginated)
   // ------------------------------------------------------------------------
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission(['suppliers', 'office'], 'view')
   @ApiOperation({ summary: 'Get list of suppliers paginated' })
   @ApiResponse({
     status: 200,
@@ -114,7 +112,7 @@ export class SupplierController {
   // SUPPLIER TYPES
   // ------------------------------------------------------------------------
   @Get('/types')
-  @Roles(UserRole.ADMIN, UserRole.USER)
+  @RequirePermission('suppliers', 'view')
   @ApiOperation({ summary: 'List available supplier types' })
   @ApiResponse({ status: 200, description: 'Supplier type values', isArray: true })
   getSupplierTypes(): SupplierType[] {
@@ -125,7 +123,7 @@ export class SupplierController {
   // GET BY ID
   // ------------------------------------------------------------------------
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('suppliers', 'view')
   @ApiOperation({ summary: 'Get supplier by id' })
   @ApiResponse({ status: 200, description: 'Supplier found', type: SupplierDTO })
   async getSupplierById(@Param('id', ParseIntPipe) id: number): Promise<SupplierDTO> {
@@ -153,7 +151,7 @@ export class SupplierController {
   // CREATE
   // ------------------------------------------------------------------------
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('suppliers', 'create')
   @ApiOperation({ summary: 'Create a new supplier' })
   @ApiResponse({ status: 201, description: 'Record created', type: SupplierDTO })
   async create(@Body() dto: CreateSupplierDTO, @AuthUser() user: UserDTO): Promise<SupplierDTO> {
@@ -200,7 +198,7 @@ export class SupplierController {
   // UPDATE
   // ------------------------------------------------------------------------
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('suppliers', 'edit')
   @ApiOperation({ summary: 'Update supplier' })
   @ApiResponse({ status: 200, description: 'Record updated', type: SupplierDTO })
   async update(
@@ -256,7 +254,7 @@ export class SupplierController {
   // DELETE
   // ------------------------------------------------------------------------
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('suppliers', 'delete')
   @ApiOperation({ summary: 'Delete supplier' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.supplierService.findById(id);

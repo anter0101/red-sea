@@ -22,7 +22,14 @@ import {
   ApiTags,
   getSchemaPath,
 } from '@nestjs/swagger';
-import { AuthGuard, AuthUser, Roles, RolesGuard } from 'src/core/security';
+import {
+  AuthGuard,
+  AuthUser,
+  PermissionsGuard,
+  RequirePermission,
+  Roles,
+  RolesGuard,
+} from 'src/core/security';
 import { UserRole } from 'src/core/enums/user-role';
 import type { Request } from 'src/core/utils/request';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
@@ -65,8 +72,7 @@ import { JourneyDelegationPrintService } from '../journey-delegation-print/journ
 
 @Controller('api/office-requests')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AuthGuard, RolesGuard, PermissionsGuard)
 @ApiTags('office-requests-module')
 export class OfficeRequestController {
   private readonly logger = new Logger('OfficeRequestController');
@@ -82,7 +88,7 @@ export class OfficeRequestController {
   ) {}
 
   @Get('/')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission('office', 'view')
   @ApiOperation({ summary: 'Get list of office requests (paginated)' })
   @ApiResponse({
     status: 200,
@@ -137,7 +143,9 @@ export class OfficeRequestController {
   }
 
   @Post('/:id/request-action')
+  // Approving a request stays with the ADMIN account: office entry staff hold office:edit too.
   @Roles(UserRole.ADMIN)
+  @RequirePermission('office', 'edit')
   @ApiOperation({ summary: 'Admin: approve or reject a pending office request' })
   @ApiResponse({
     status: 200,
@@ -187,7 +195,7 @@ export class OfficeRequestController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
+  @RequirePermission('office', 'view')
   @ApiOperation({ summary: 'Get office request by id' })
   @ApiResponse({ status: 200, description: 'Office request found', type: OfficeRequestDTO })
   async getById(
@@ -217,7 +225,7 @@ export class OfficeRequestController {
   }
 
   @Post('/')
-  @Roles(UserRole.DATA_ENTRY)
+  @RequirePermission('office', 'create')
   @ApiExtraModels(
     CreatePrintDelegationOfficeRequestDTO,
     CreateAskForCustodyOfficeRequestDTO,
@@ -260,7 +268,7 @@ export class OfficeRequestController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission('office', 'delete')
   @ApiOperation({ summary: 'Delete office request' })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     const existing = await this.officeRequestService.findById(id);
