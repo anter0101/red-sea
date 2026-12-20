@@ -1,4 +1,5 @@
-import { Entity, Column, OneToMany, OneToOne } from 'typeorm';
+import { Entity, Column, JoinColumn, ManyToOne, OneToMany, OneToOne } from 'typeorm';
+import { Role } from '../role/role.entity';
 import { Exclude } from 'class-transformer';
 import { BaseEntity } from 'src/core/utils/base.entity';
 import { UserRole } from 'src/core/enums/user-role';
@@ -37,6 +38,14 @@ export class User extends BaseEntity {
 
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
   role: UserRole;
+
+  /** Custom role with its permissions. Replaces the `role` enum once controllers are converted. */
+  @Column({ name: 'role_id', type: 'int', nullable: true })
+  roleId?: number | null;
+
+  @ManyToOne(() => Role, (role) => role.users, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'role_id' })
+  roleRef?: Role;
 
   @Column({ name: 'first_name', type: 'varchar', length: 100, nullable: true })
   firstName?: string;
