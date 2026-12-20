@@ -1,5 +1,4 @@
 ﻿'use client';
-import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -13,7 +12,6 @@ import { useMenuPreferences } from '@/hooks/menu/use-menu-preferences';
 import { cn } from '@/lib/utils';
 import { icons, sideMenuIcons } from '@/utils/icons';
 
-import CustomizeMenuDialog from './customize-menu-dialog';
 import { filterMenuByRole } from './filter-menu-by-role';
 import { filterMenuByPermissions } from './filter-menu-by-permissions';
 import { applyHiddenMenu, applyMenuOrder } from './menu-preferences';
@@ -24,8 +22,7 @@ export default function SideMenu() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const cleanPath = pathname.replace(/^\/(ar|en)/, '');
-  const [customizeOpen, setCustomizeOpen] = useState(false);
-  const { hidden, order, save } = useMenuPreferences();
+  const { hidden, order } = useMenuPreferences();
   const { permissions } = usePermissions();
   const allowed = filterMenuByPermissions(sideMenuIcons, permissions, session?.user?.role);
   const items = applyHiddenMenu(applyMenuOrder(allowed, order), hidden);
@@ -111,24 +108,14 @@ export default function SideMenu() {
         );
       })}
 
-      <button
-        type="button"
-        onClick={() => setCustomizeOpen(true)}
+      <Link
+        href="/settings/menu"
         className="text-side-icon mt-auto flex flex-col items-center gap-1 text-[10px] font-medium hover:text-foreground"
         aria-label="تخصيص القائمة"
       >
         <Settings className="size-5" />
         تخصيص
-      </button>
-
-      <CustomizeMenuDialog
-        open={customizeOpen}
-        onOpenChange={setCustomizeOpen}
-        items={allowed}
-        prefs={{ hidden, order }}
-        isSaving={save.isPending}
-        onSave={(next) => save.mutateAsync(next)}
-      />
+      </Link>
     </aside>
   );
 }

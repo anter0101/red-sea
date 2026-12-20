@@ -24,6 +24,7 @@ export const modules = {
   users: 'المستخدمون',
   expiry: 'تنبيهات المستندات',
   payroll: 'الرواتب',
+  menu: 'تخصيص القائمة',
 } as const;
 
 // Detail page labels for dynamic ID segments (e.g., /drivers/[id])

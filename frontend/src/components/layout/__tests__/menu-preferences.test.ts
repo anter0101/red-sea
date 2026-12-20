@@ -53,10 +53,26 @@ describe('applyMenuOrder', () => {
   });
 
   it('sorts items by the saved order', () => {
-    expect(applyMenuOrder(ordered, ['cars', 'home', 'drivers']).map((i) => i.key)).toEqual(['cars', 'home', 'drivers']);
+    expect(applyMenuOrder(ordered, ['cars', 'home', 'drivers']).map((i) => i.key)).toEqual([
+      'cars',
+      'home',
+      'drivers',
+    ]);
   });
 
   it('puts items missing from the saved order after the ordered ones', () => {
-    expect(applyMenuOrder(ordered, ['cars']).map((i) => i.key)).toEqual(['cars', 'home', 'drivers']);
+    expect(applyMenuOrder(ordered, ['cars']).map((i) => i.key)).toEqual([
+      'cars',
+      'home',
+      'drivers',
+    ]);
+  });
+});
+
+describe('applyMenuOrder sub-items', () => {
+  it('orders the sub-items of a group by the saved hrefs', () => {
+    const result = applyMenuOrder(items, ['/office/policy', '/office/issue']);
+    expect(result[1].subItems?.map((s) => s.href)).toEqual(['/office/policy', '/office/issue']);
+    expect(result.map((i) => i.key)).toEqual(['trips', 'office']);
   });
 });
