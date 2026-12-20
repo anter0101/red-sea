@@ -79,15 +79,12 @@ export class CheckService {
   /** Numbers and saves the check. The caller owns the journal entry. */
   async create(manager: EntityManager, input: CheckInput, creator?: string): Promise<Check> {
     if (input.kind === CheckKind.POST_DATED && !input.dueDate) {
-      throw new BadRequestException('اكتب تاريخ استحقاق الشيك الآجل.');
+      throw new BadRequestException('اكتب تاريخ استحقاق الشيك المؤجل.');
     }
     if (input.direction === CheckDirection.RECEIVABLE && !input.bankName?.trim()) {
       throw new BadRequestException('اكتب البنك المسحوب عليه الشيك.');
     }
-    const number = await this.ledger.nextNumber(
-      manager,
-      input.direction === CheckDirection.PAYABLE ? 'PAYABLE_CHECK' : 'RECEIVABLE_CHECK',
-    );
+    const number = await this.ledger.nextNumber(manager, 'CHECK');
     const repository = manager.getRepository(Check);
     return repository.save(
       repository.create({
@@ -138,7 +135,7 @@ export class CheckService {
         credit = check.bankAccount!.account;
       } else {
         if (check.kind === CheckKind.POST_DATED && dto.method !== MoneyMethod.BANK) {
-          throw new BadRequestException('الشيك الآجل بيتحصل في البنك.');
+          throw new BadRequestException('الشيك المؤجل بيتحصل في البنك.');
         }
         debit = (await this.vouchers.moneyAccount(manager, dto.method, dto.bankAccountId)).account;
         credit = await this.ledger.systemAccount(manager, AccountSystemKey.NOTES_RECEIVABLE);

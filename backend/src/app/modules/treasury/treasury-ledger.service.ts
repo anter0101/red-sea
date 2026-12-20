@@ -7,8 +7,8 @@ import { Transaction, TransactionStatus } from '../transaction/transaction.entit
 import { TransactionService } from '../transaction/transaction.service';
 import { EntryType, TransactionLine } from '../transaction-line/transaction-line.entity';
 
-export type DocumentKey =
-  'RECEIPT_VOUCHER' | 'PAYMENT_VOUCHER' | 'RECEIVABLE_CHECK' | 'PAYABLE_CHECK';
+/** One sequence for every voucher and one for every check, whatever the type. */
+export type DocumentKey = 'VOUCHER' | 'CHECK';
 
 const SEEDED = {
   [AccountSystemKey.TREASURY]: 'الخزينه',

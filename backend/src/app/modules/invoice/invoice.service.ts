@@ -17,6 +17,7 @@ import { EntryType, TransactionLine } from '../transaction-line/transaction-line
 import { TransactionService } from '../transaction/transaction.service';
 import { CreateInvoiceDTO } from './dtos/create-invoice.dto';
 import { QueryInvoiceDTO } from './dtos/query-invoice.dto';
+import { Check } from '../treasury/check.entity';
 import { Invoice } from './invoice.entity';
 import { InvoiceJourney } from './invoice-journey.entity';
 import { invoiceTotals, roundMoney, InvoiceTotals } from './invoice-calculator';
@@ -46,6 +47,18 @@ export interface InvoiceJourneyView {
   claimUnitPrice: number | null;
 }
 
+export interface InvoiceCheckView {
+  id: number;
+  direction: string;
+  checkNumber: string;
+  kind: string;
+  status: string;
+  amount: number;
+  partyName: string;
+  bankName: string | null;
+  accountNumber: string | null;
+}
+
 export interface InvoiceView {
   id: number;
   code: string;
@@ -65,6 +78,7 @@ export interface InvoiceView {
   netAmount: number;
   transactionId: number | null;
   voucherNumber: number | null;
+  check: InvoiceCheckView | null;
   journeyCount: number;
   journeys: InvoiceJourneyView[];
 }
@@ -215,6 +229,7 @@ export class InvoiceService {
       .createQueryBuilder('invoice')
       .leftJoinAndSelect('invoice.client', 'client')
       .leftJoinAndSelect('invoice.voucher', 'voucher')
+      .leftJoinAndMapOne('invoice.check', Check, 'chk', 'chk.voucher_id = voucher.id')
       .loadRelationCountAndMap('invoice.journeyCount', 'invoice.journeys')
       .orderBy(
         sortFields[query.sortField ?? ''] ?? 'invoice.id',
@@ -523,6 +538,19 @@ function toView(invoice: Invoice, claimRates = new Map<number, number>()): Invoi
     netAmount: Number(invoice.netAmount ?? 0),
     transactionId: invoice.transaction?.id ?? null,
     voucherNumber: invoice.voucher?.number ?? null,
+    check: invoice.check
+      ? {
+          id: invoice.check.id,
+          direction: invoice.check.direction,
+          checkNumber: invoice.check.checkNumber,
+          kind: invoice.check.kind,
+          status: invoice.check.status,
+          amount: Number(invoice.check.amount),
+          partyName: invoice.check.partyName,
+          bankName: invoice.check.bankName ?? null,
+          accountNumber: null,
+        }
+      : null,
     journeyCount: invoice.journeyCount ?? journeys.length,
     journeys,
   };

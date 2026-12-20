@@ -21,6 +21,7 @@ import {
 import { useGetAllClients } from '@/features/clients/api/get-all';
 import { createQueryString } from '@/lib/utils';
 import { CollectInvoicesDialog } from '@/features/treasury/components/collect-invoices-dialog';
+import { SettleCheckDialog } from '@/features/treasury/components/settle-check-dialog';
 import { usePaginationParams } from '@/hooks/use-pagination-params';
 import { usePageKey } from '@/utils/use-page-key';
 import { useGetAllInvoices } from '../api/get-all';
@@ -78,14 +79,25 @@ export default function InvoicesPageClient() {
 
   // Kept by id so a selection survives changing pages.
   const [selected, setSelected] = useState<Record<number, InvoiceView>>({});
-  const [collecting, setCollecting] = useState(false);
+  // Which way the chosen invoices are being collected; null while the dialog is closed.
+  const [collecting, setCollecting] = useState<'ANY' | 'SETTLE' | null>(null);
   const chosen = Object.values(selected);
   const clientId = chosen[0]?.clientId ?? null;
   const total = chosen.reduce((sum, row) => sum + Math.round(row.netAmount * 100), 0) / 100;
 
-  /** The first pick fixes the client; only that client's unpaid invoices can join it. */
-  const selectable = (invoice: InvoiceView) =>
-    !invoice.voucherNumber && !!invoice.clientId && (!clientId || invoice.clientId === clientId);
+  // A selection is either unpaid invoices of one client, or invoices paid by one pending check.
+  const pendingCheck = (invoice: InvoiceView) =>
+    invoice.check?.status === 'PENDING' ? invoice.check : null;
+  const chosenCheck = chosen[0] ? pendingCheck(chosen[0]) : null;
+
+  const selectable = (invoice: InvoiceView) => {
+    const check = pendingCheck(invoice);
+    if (chosenCheck) return check?.id === chosenCheck.id;
+    if (check) return !chosen.length;
+    return (
+      !invoice.voucherNumber && !!invoice.clientId && (!clientId || invoice.clientId === clientId)
+    );
+  };
 
   const rowSelection = Object.fromEntries(Object.keys(selected).map((id) => [id, true]));
 
@@ -163,9 +175,17 @@ export default function InvoicesPageClient() {
         id: 'collection',
         header: t('collection'),
         cell: ({ row }) =>
-          row.original.voucherNumber
-            ? t('collectedBy', { number: row.original.voucherNumber })
-            : t('unpaid'),
+          row.original.check
+            ? t('collectedByCheck', {
+                number: row.original.voucherNumber ?? '',
+                check: row.original.check.checkNumber,
+                status: t(
+                  row.original.check.status === 'PENDING' ? 'checkPending' : 'checkSettled',
+                ),
+              })
+            : row.original.voucherNumber
+              ? t('collectedBy', { number: row.original.voucherNumber })
+              : t('unpaid'),
       },
       {
         id: 'printServicesClaim',
@@ -196,17 +216,26 @@ export default function InvoicesPageClient() {
       {chosen.length ? (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/50 px-3 py-2">
           <span>
-            {t('selectedSummary', {
-              count: chosen.length,
-              client: chosen[0].clientName ?? '',
-              total: formatMoney(total),
-            })}
+            {chosenCheck
+              ? t('selectedCheck', {
+                  check: chosenCheck.checkNumber,
+                  amount: formatMoney(chosenCheck.amount),
+                })
+              : t('selectedSummary', {
+                  count: chosen.length,
+                  client: chosen[0].clientName ?? '',
+                  total: formatMoney(total),
+                })}
           </span>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setSelected({})}>
               {t('clearSelection')}
             </Button>
-            <Button onClick={() => setCollecting(true)}>{t('collectAction')}</Button>
+            {chosenCheck ? (
+              <Button onClick={() => setCollecting('SETTLE')}>{t('collectCheck')}</Button>
+            ) : (
+              <Button onClick={() => setCollecting('ANY')}>{t('collectAction')}</Button>
+            )}
           </div>
         </div>
       ) : null}
@@ -227,12 +256,21 @@ export default function InvoicesPageClient() {
           <TablePagination totalCount={totalCount} />
         </>
       )}
-      {collecting && chosen.length ? (
+      {collecting === 'SETTLE' && chosenCheck ? (
+        <SettleCheckDialog
+          check={chosenCheck}
+          onClose={() => {
+            setCollecting(null);
+            setSelected({});
+          }}
+        />
+      ) : null}
+      {collecting && collecting !== 'SETTLE' && chosen.length ? (
         <CollectInvoicesDialog
           invoices={chosen}
-          onClose={() => setCollecting(false)}
+          onClose={() => setCollecting(null)}
           onCollected={() => {
-            setCollecting(false);
+            setCollecting(null);
             setSelected({});
           }}
         />

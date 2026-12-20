@@ -59,5 +59,10 @@
   "collectAction": "Collect",
   "clearSelection": "Clear selection",
   "selectInvoice": "Select invoice {code}",
-  "allClients": "All clients"
+  "allClients": "All clients",
+  "collectedByCheck": "Receipt {number} · check {check} ({status})",
+  "checkPending": "pending",
+  "checkSettled": "collected",
+  "selectedCheck": "Check {check}, {amount}",
+  "collectCheck": "Collect check"
 }

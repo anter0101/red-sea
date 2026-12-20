@@ -12,9 +12,10 @@ import trips from '../../public/assets/icons/trips.png';
 import suppliers from '../../public/assets/icons/supplies-white.svg';
 import warehouse from '../../public/assets/icons/warehouse.svg';
 import gps from '../../public/assets/icons/gps.svg';
-import accounting from '../../public/assets/icons/accounting.svg';
-// office reuses accounting icon as placeholder until a dedicated asset is added
-const office = accounting;
+import accounting from '../../public/assets/icons/accounting-calculator.svg';
+import billing from '../../public/assets/icons/invoices-receipt.svg';
+// office keeps the old accounting pie icon as a placeholder until a dedicated asset is added
+import office from '../../public/assets/icons/accounting.svg';
 
 export const icons = {
   home,
@@ -31,6 +32,7 @@ export const icons = {
   suppliers,
   gps,
   accounting,
+  billing,
   office,
 };
 
@@ -64,10 +66,17 @@ export const sideMenuIcons: SideMenuItem[] = [
       { alt: 'الحسابات', href: '/accounting/accounts' },
       { alt: 'المعاملات', href: '/accounting/transactions' },
       { alt: 'التقارير', href: '/accounting/transaction-lines' },
-      { alt: 'الفواتير', href: '/invoices' },
-      { alt: 'السندات', href: '/vouchers' },
-      { alt: 'الشيكات', href: '/checks' },
       { alt: 'إعدادات الشركة', href: '/settings/company' },
+    ],
+  },
+  {
+    key: 'billing',
+    alt: 'الفواتير والخزنة',
+    href: '/invoices',
+    subItems: [
+      { alt: 'الفواتير', href: '/invoices' },
+      { alt: 'الأذونات', href: '/vouchers' },
+      { alt: 'الشيكات', href: '/checks' },
     ],
   },
   {

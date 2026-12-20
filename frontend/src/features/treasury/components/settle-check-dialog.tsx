@@ -20,7 +20,20 @@ import type { Check } from '../types';
 import { BankAccountField } from './bank-account-field';
 import { Choice, Field, today } from './fields';
 
-type Props = { check: Check; onClose: () => void };
+type Props = {
+  check: Pick<
+    Check,
+    | 'id'
+    | 'direction'
+    | 'kind'
+    | 'amount'
+    | 'checkNumber'
+    | 'partyName'
+    | 'bankName'
+    | 'accountNumber'
+  >;
+  onClose: () => void;
+};
 
 /** Collects a received check, or pays an issued one. */
 export function SettleCheckDialog({ check, onClose }: Props) {

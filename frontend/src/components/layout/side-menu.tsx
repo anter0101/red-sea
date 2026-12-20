@@ -35,7 +35,9 @@ export default function SideMenu() {
       aria-label="التنقل الرئيسي"
     >
       {items.map(({ key, alt, href, subItems }) => {
-        const isActive = cleanPath.startsWith(href);
+        const isActive =
+          cleanPath.startsWith(href) ||
+          (subItems ?? []).some((sub) => cleanPath.startsWith(sub.href));
 
         const LinkContent = (
           <div

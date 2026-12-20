@@ -52,10 +52,7 @@ export class VoucherService {
       input.method,
       input.bankAccountId,
     );
-    const number = await this.ledger.nextNumber(
-      manager,
-      receipt ? 'RECEIPT_VOUCHER' : 'PAYMENT_VOUCHER',
-    );
+    const number = await this.ledger.nextNumber(manager, 'VOUCHER');
     const repository = manager.getRepository(Voucher);
     const voucher = await repository.save(
       repository.create({
@@ -80,7 +77,7 @@ export class VoucherService {
         credit: receipt ? input.counterAccount : moneyAccount,
         amount: input.amount,
         date: voucher.date,
-        description: `${receipt ? 'سند قبض' : 'سند صرف'} ${number} - ${voucher.purpose}`,
+        description: `${receipt ? 'إذن استلام' : 'إذن صرف'} ${number} - ${voucher.purpose}`,
         key: `voucher:${voucher.id}`,
       },
       creator,
