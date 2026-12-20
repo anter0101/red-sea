@@ -54,10 +54,11 @@
   "invoicedNo": "غير مفوترة",
   "collection": "التحصيل",
   "unpaid": "غير محصلة",
-  "collectedBy": "سند قبض {number}",
+  "collectedBy": "إذن استلام {number}",
   "selectedSummary": "{count} فاتورة لـ {client} بإجمالي {total}",
   "collectAction": "تحصيل",
   "clearSelection": "إلغاء الاختيار",
   "selectInvoice": "اختيار الفاتورة {code}",
-  "allClients": "كل العملاء"
+  "allClients": "كل العملاء",
+  "createCheck": "إنشاء شيك"
 }

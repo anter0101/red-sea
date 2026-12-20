@@ -80,7 +80,7 @@ export class VoucherService {
         credit: receipt ? input.counterAccount : moneyAccount,
         amount: input.amount,
         date: voucher.date,
-        description: `${receipt ? 'سند قبض' : 'سند صرف'} ${number} - ${voucher.purpose}`,
+        description: `${receipt ? 'إذن استلام' : 'إذن صرف'} ${number} - ${voucher.purpose}`,
         key: `voucher:${voucher.id}`,
       },
       creator,

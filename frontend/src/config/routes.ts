@@ -18,7 +18,7 @@ export const modules = {
   'office-requests': 'طلبات المكتب',
   invoices: 'الفواتير',
   settings: 'إعدادات الشركة',
-  vouchers: 'السندات',
+  vouchers: 'الأذونات',
   checks: 'الشيكات',
 } as const;
 

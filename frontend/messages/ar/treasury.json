@@ -4,14 +4,14 @@
   "cancel": "إلغاء",
   "confirm": "تأكيد",
   "print": "طباعة",
-  "number": "رقم السند",
+  "number": "رقم الإذن",
   "serial": "المسلسل",
   "date": "التاريخ",
   "amount": "المبلغ",
   "amountInWords": "المبلغ كتابة",
   "total": "الإجمالي",
   "party": "الاسم",
-  "payer": "اسم الدافع",
+  "payer": "اسم المسلِّم",
   "beneficiary": "اسم المستفيد",
   "drawer": "اسم الساحب (المرسل)",
   "payee": "اسم المستفيد",
@@ -19,25 +19,25 @@
   "counterAccount": "الحساب المقابل",
   "method": "طريقة الدفع",
   "methods": {
-    "CASH": "نقدي (الخزينة)",
+    "CASH": "نقدي (الخزنة)",
     "BANK": "تحويل بنكي",
     "CHECK": "شيك"
   },
-  "voucherType": "نوع السند",
+  "voucherType": "نوع الإذن",
   "type": {
     "RECEIPT": "قبض",
     "PAYMENT": "صرف"
   },
   "voucherTitle": {
-    "RECEIPT": "سند قبض",
-    "PAYMENT": "سند صرف"
+    "RECEIPT": "إذن استلام",
+    "PAYMENT": "إذن صرف"
   },
   "checkTitle": {
-    "RECEIVABLE": "إيصال استلام شيك",
+    "RECEIVABLE": "إيصال الاستلام",
     "PAYABLE": "إصدار شيك"
   },
-  "newVoucher": "سند جديد",
-  "numberIsAutomatic": "رقم السند بيتحدد تلقائي.",
+  "newVoucher": "إذن جديد",
+  "numberIsAutomatic": "رقم الإذن بيتحدد تلقائي.",
   "serialIsAutomatic": "المسلسل بيتحدد تلقائي.",
   "bankAccount": "الحساب البنكي",
   "chooseBank": "اختار البنك",
@@ -53,7 +53,7 @@
   "checkNumber": "رقم الشيك",
   "checkKind": "نوع الشيك",
   "kinds": {
-    "POST_DATED": "آجل",
+    "POST_DATED": "مؤجل",
     "OPEN": "مفتوح"
   },
   "dueDate": "تاريخ الاستحقاق",
@@ -66,7 +66,7 @@
   "payCheck": "سداد ورقة دفع",
   "paidFrom": "هيتسدد من: {bank}",
   "collectInvoices": "تحصيل الفواتير",
-  "collectedToast": "تم التحصيل بسند قبض رقم {number}",
+  "collectedToast": "تم التحصيل بإذن استلام رقم {number}",
   "signAccountant": "المحاسب",
   "signRecipient": "المستلم",
   "errors": {
@@ -77,7 +77,7 @@
   },
   "receiveFromInvoices": "استلام من الفواتير",
   "receiveManually": "استلام يدوي",
-  "receiveFromInvoicesHint": "اختار العميل وفواتيره غير المحصلة، وبيانات السند هتتملى تلقائي.",
+  "receiveFromInvoicesHint": "اختار العميل وفواتيره غير المحصلة، وبيانات إذن الاستلام هتتملى تلقائي.",
   "client": "العميل",
   "chooseClient": "اختار العميل",
   "next": "التالي",

@@ -59,5 +59,6 @@
   "collectAction": "Collect",
   "clearSelection": "Clear selection",
   "selectInvoice": "Select invoice {code}",
-  "allClients": "All clients"
+  "allClients": "All clients",
+  "createCheck": "Create check"
 }

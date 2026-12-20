@@ -78,7 +78,8 @@ export default function InvoicesPageClient() {
 
   // Kept by id so a selection survives changing pages.
   const [selected, setSelected] = useState<Record<number, InvoiceView>>({});
-  const [collecting, setCollecting] = useState(false);
+  // Which way the chosen invoices are being collected; null while the dialog is closed.
+  const [collecting, setCollecting] = useState<'ANY' | 'CHECK' | null>(null);
   const chosen = Object.values(selected);
   const clientId = chosen[0]?.clientId ?? null;
   const total = chosen.reduce((sum, row) => sum + Math.round(row.netAmount * 100), 0) / 100;
@@ -206,7 +207,10 @@ export default function InvoicesPageClient() {
             <Button variant="outline" onClick={() => setSelected({})}>
               {t('clearSelection')}
             </Button>
-            <Button onClick={() => setCollecting(true)}>{t('collectAction')}</Button>
+            <Button variant="outline" onClick={() => setCollecting('CHECK')}>
+              {t('createCheck')}
+            </Button>
+            <Button onClick={() => setCollecting('ANY')}>{t('collectAction')}</Button>
           </div>
         </div>
       ) : null}
@@ -230,9 +234,10 @@ export default function InvoicesPageClient() {
       {collecting && chosen.length ? (
         <CollectInvoicesDialog
           invoices={chosen}
-          onClose={() => setCollecting(false)}
+          fixedMethod={collecting === 'CHECK' ? 'CHECK' : undefined}
+          onClose={() => setCollecting(null)}
           onCollected={() => {
-            setCollecting(false);
+            setCollecting(null);
             setSelected({});
           }}
         />
