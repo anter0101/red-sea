@@ -25,13 +25,15 @@ import { AmountWords, Choice, Field, today } from './fields';
 type Props = {
   /** Unpaid invoices of one client. */
   invoices: InvoiceView[];
+  /** Skips the method choice, e.g. when receiving a check. */
+  fixedMethod?: MoneyMethod;
   onClose: () => void;
   onCollected: () => void;
 };
 
-export function CollectInvoicesDialog({ invoices, onClose, onCollected }: Props) {
+export function CollectInvoicesDialog({ invoices, fixedMethod, onClose, onCollected }: Props) {
   const t = useTranslations('treasury');
-  const [method, setMethod] = useState<MoneyMethod>('CASH');
+  const [method, setMethod] = useState<MoneyMethod>(fixedMethod ?? 'CASH');
   const [date, setDate] = useState(today);
   const [bankAccountId, setBankAccountId] = useState(0);
   const [checkNumber, setCheckNumber] = useState('');
@@ -66,7 +68,9 @@ export function CollectInvoicesDialog({ invoices, onClose, onCollected }: Props)
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t('collectInvoices')}</DialogTitle>
+          <DialogTitle>
+            {fixedMethod === 'CHECK' ? t('receiveCheck') : t('collectInvoices')}
+          </DialogTitle>
           <DialogDescription>{invoices[0]?.clientName}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
@@ -84,18 +88,20 @@ export function CollectInvoicesDialog({ invoices, onClose, onCollected }: Props)
           </ul>
           <AmountWords amount={total} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('method')} htmlFor="collectMethod">
-              <Choice
-                id="collectMethod"
-                value={method}
-                onChange={setMethod}
-                options={[
-                  { value: 'CASH', label: t('methods.CASH') },
-                  { value: 'BANK', label: t('methods.BANK') },
-                  { value: 'CHECK', label: t('methods.CHECK') },
-                ]}
-              />
-            </Field>
+            {fixedMethod ? null : (
+              <Field label={t('method')} htmlFor="collectMethod">
+                <Choice
+                  id="collectMethod"
+                  value={method}
+                  onChange={setMethod}
+                  options={[
+                    { value: 'CASH', label: t('methods.CASH') },
+                    { value: 'BANK', label: t('methods.BANK') },
+                    { value: 'CHECK', label: t('methods.CHECK') },
+                  ]}
+                />
+              </Field>
+            )}
             <Field label={t('date')} htmlFor="collectDate">
               <Input
                 id="collectDate"

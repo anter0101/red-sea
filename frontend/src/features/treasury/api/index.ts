@@ -2,6 +2,7 @@ import { useCreate } from '@/hooks/base/create';
 import { useGetOne } from '@/hooks/base/get-one';
 import { useGetPaginated } from '@/hooks/base/get-paginated';
 import queryClient from '@/lib/query-client';
+import type { InvoiceView } from '@/features/invoices/types';
 import type { IQueryParams } from '@/types/query-params';
 
 import type {
@@ -31,6 +32,19 @@ export const useChecks = (direction: CheckDirection, params: IQueryParams) => {
     params: { ...params, direction },
   });
   return { checks: data?.data ?? [], totalCount: data?.totalCount ?? 0, isPending };
+};
+
+export const useUnpaidInvoices = (clientId: number | null) => {
+  const { data, isPending } = useGetPaginated<
+    InvoiceView,
+    IQueryParams & { clientId?: number; unpaid: boolean }
+  >({
+    endPoint: '/api/invoices',
+    queryKey: ['invoices', 'unpaid'],
+    params: { page: 1, pageSize: 100, clientId: clientId ?? undefined, unpaid: true },
+    enabled: clientId !== null,
+  });
+  return { invoices: data?.data ?? [], isPending };
 };
 
 export const useBankAccounts = () => {

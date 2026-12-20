@@ -58,5 +58,6 @@
   "selectedSummary": "{count} فاتورة لـ {client} بإجمالي {total}",
   "collectAction": "تحصيل",
   "clearSelection": "إلغاء الاختيار",
-  "selectInvoice": "اختيار الفاتورة {code}"
+  "selectInvoice": "اختيار الفاتورة {code}",
+  "allClients": "كل العملاء"
 }

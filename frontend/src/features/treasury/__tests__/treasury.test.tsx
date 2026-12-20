@@ -4,6 +4,7 @@ import InvoicesPageClient from '@/features/invoices/components/invoices-page-cli
 import type { InvoiceView } from '@/features/invoices/types';
 
 import { CollectInvoicesDialog } from '../components/collect-invoices-dialog';
+import { ReceiveFromInvoicesDialog } from '../components/receive-from-invoices-dialog';
 import { SettleCheckDialog } from '../components/settle-check-dialog';
 import { checkSchema, voucherSchema } from '../schema';
 import type { Check } from '../types';
@@ -17,12 +18,20 @@ jest.mock('next-intl', () => ({
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
   usePathname: () => '/ar/invoices',
+  useSearchParams: () => new URLSearchParams(),
 }));
 jest.mock('../api', () => ({
   useBankAccounts: () => ({ bankAccounts: [] }),
   useCreateBankAccount: () => ({ mutate: jest.fn(), isPending: false }),
   useCollectInvoices: () => ({ mutate: collect, isPending: false }),
   useSettleCheck: () => ({ mutate: settle, isPending: false }),
+  useUnpaidInvoices: (clientId: number | null) => ({
+    invoices: clientId === 1 ? rows.filter((row) => !row.voucherNumber) : [],
+    isPending: false,
+  }),
+}));
+jest.mock('@/features/clients/api/get-all', () => ({
+  useGetAllClients: () => ({ clients: [{ id: 1, name: 'client 1' }], isGetClientsPending: false }),
 }));
 jest.mock('@/hooks/use-pagination-params', () => ({
   usePaginationParams: () => ({ page: 1, pageSize: 10 }),
@@ -102,6 +111,14 @@ describe('CollectInvoicesDialog', () => {
     );
     fireEvent.change(screen.getByLabelText('date'), { target: { value: '' } });
     expect(screen.getByText('confirm').closest('button')).toBeDisabled();
+  });
+});
+
+describe('ReceiveFromInvoicesDialog', () => {
+  it('goes on only after the client and an invoice are chosen', () => {
+    render(<ReceiveFromInvoicesDialog onClose={jest.fn()} />);
+    expect(screen.getByText('next').closest('button')).toBeDisabled();
+    expect(screen.queryByLabelText('1001')).not.toBeInTheDocument();
   });
 });
 

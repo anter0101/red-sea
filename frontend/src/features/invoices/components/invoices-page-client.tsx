@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { ColumnDef, OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import EntitiesToolbar from '@/components/common/entities-toolbar';
 import TablePagination from '@/components/common/table-pagination';
@@ -11,6 +11,15 @@ import { CodeLink } from '@/components/main-table/code-link';
 import { DataTable } from '@/components/main-table/data-table';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useGetAllClients } from '@/features/clients/api/get-all';
+import { createQueryString } from '@/lib/utils';
 import { CollectInvoicesDialog } from '@/features/treasury/components/collect-invoices-dialog';
 import { usePaginationParams } from '@/hooks/use-pagination-params';
 import { usePageKey } from '@/utils/use-page-key';
@@ -20,12 +29,52 @@ import { InvoicePrintButton } from './invoice-print-button';
 import { formatMoney } from './money';
 import { ServicesClaimPrintButton } from './services-claim-print-button';
 
+function InvoiceClientFilter() {
+  const t = useTranslations('invoices');
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { clients, isGetClientsPending } = useGetAllClients({ page: 1, pageSize: 100 });
+
+  const onChange = (value: string) =>
+    router.push(
+      `${pathname}?${createQueryString(searchParams, {
+        clientId: value === 'all' ? null : value,
+        page: 1,
+      })}`,
+    );
+
+  return (
+    <Select
+      value={searchParams.get('clientId') ?? 'all'}
+      onValueChange={onChange}
+      disabled={isGetClientsPending}
+    >
+      <SelectTrigger className="mb-2 w-full bg-white sm:w-[260px]" aria-label={t('client')}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">{t('allClients')}</SelectItem>
+        {clients.map((client) => (
+          <SelectItem key={client.id} value={String(client.id)}>
+            {client.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 export default function InvoicesPageClient() {
   const t = useTranslations('invoices');
   const router = useRouter();
   const pageKey = usePageKey();
   const params = usePaginationParams();
-  const { invoices, totalCount, isPending } = useGetAllInvoices(params);
+  const clientFilter = Number(useSearchParams().get('clientId')) || undefined;
+  const { invoices, totalCount, isPending } = useGetAllInvoices({
+    ...params,
+    clientId: clientFilter,
+  });
 
   // Kept by id so a selection survives changing pages.
   const [selected, setSelected] = useState<Record<number, InvoiceView>>({});
@@ -143,6 +192,7 @@ export default function InvoicesPageClient() {
   return (
     <div className="pageContainer">
       <EntitiesToolbar />
+      <InvoiceClientFilter />
       {chosen.length ? (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/50 px-3 py-2">
           <span>

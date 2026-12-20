@@ -17,6 +17,7 @@ import { useChecks } from '../api';
 import type { Check, CheckDirection } from '../types';
 import { CheckFormDialog } from './check-form-dialog';
 import { PrintDocumentButton } from './print-document-button';
+import { ReceiveFromInvoicesDialog } from './receive-from-invoices-dialog';
 import { SettleCheckDialog } from './settle-check-dialog';
 
 export default function ChecksPageClient() {
@@ -29,6 +30,7 @@ export default function ChecksPageClient() {
   const { page, pageSize } = usePaginationParams();
   const { checks, totalCount, isPending } = useChecks(direction, { page, pageSize });
   const [creating, setCreating] = useState(false);
+  const [fromInvoices, setFromInvoices] = useState(false);
   const [settling, setSettling] = useState<Check | null>(null);
 
   const columns: ColumnDef<Check>[] = [
@@ -81,10 +83,18 @@ export default function ChecksPageClient() {
     <div className="pageContainer">
       <div className="mb-2 flex w-full flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('checksTitle')}</h1>
-        <Button onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" />
-          {receivable ? t('receiveCheck') : t('issueCheck')}
-        </Button>
+        <div className="flex gap-2">
+          {receivable ? (
+            <Button onClick={() => setFromInvoices(true)}>
+              <Plus className="h-4 w-4" />
+              {t('receiveFromInvoices')}
+            </Button>
+          ) : null}
+          <Button variant={receivable ? 'outline' : 'default'} onClick={() => setCreating(true)}>
+            <Plus className="h-4 w-4" />
+            {receivable ? t('receiveManually') : t('issueCheck')}
+          </Button>
+        </div>
       </div>
       <Tabs
         value={direction}
@@ -105,6 +115,7 @@ export default function ChecksPageClient() {
           <TablePagination totalCount={totalCount} />
         </>
       )}
+      {fromInvoices ? <ReceiveFromInvoicesDialog onClose={() => setFromInvoices(false)} /> : null}
       {creating ? (
         <CheckFormDialog direction={direction} onClose={() => setCreating(false)} />
       ) : null}
