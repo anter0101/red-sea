@@ -84,10 +84,7 @@ export class CheckService {
     if (input.direction === CheckDirection.RECEIVABLE && !input.bankName?.trim()) {
       throw new BadRequestException('اكتب البنك المسحوب عليه الشيك.');
     }
-    const number = await this.ledger.nextNumber(
-      manager,
-      input.direction === CheckDirection.PAYABLE ? 'PAYABLE_CHECK' : 'RECEIVABLE_CHECK',
-    );
+    const number = await this.ledger.nextNumber(manager, 'CHECK');
     const repository = manager.getRepository(Check);
     return repository.save(
       repository.create({

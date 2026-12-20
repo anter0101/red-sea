@@ -60,7 +60,6 @@
   "clearSelection": "إلغاء الاختيار",
   "selectInvoice": "اختيار الفاتورة {code}",
   "allClients": "كل العملاء",
-  "createCheck": "إنشاء شيك",
   "collectedByCheck": "إذن استلام {number} · شيك {check} ({status})",
   "checkPending": "قيد التحصيل",
   "checkSettled": "تم تحصيله",

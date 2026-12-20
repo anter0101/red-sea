@@ -89,7 +89,7 @@ describe('vouchers', () => {
     });
     expect(posted()).toEqual([debit, credit, 500]);
     expect(view.number).toBe(12);
-    expect(ledger.nextNumber).toHaveBeenCalledWith(expect.anything(), `${type}_VOUCHER`);
+    expect(ledger.nextNumber).toHaveBeenCalledWith(expect.anything(), 'VOUCHER');
   });
 
   it('needs a bank account for a bank voucher', async () => {
