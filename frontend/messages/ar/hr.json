@@ -16,7 +16,10 @@
     "role": "الدور",
     "rolePlaceholder": "اختار الدور",
     "status": "الحالة",
-    "statuses": { "AVAILABLE": "نشط", "UNAVAILABLE": "موقوف" },
+    "statuses": {
+      "AVAILABLE": "نشط",
+      "UNAVAILABLE": "موقوف"
+    },
     "search": "ابحث بالاسم أو البريد",
     "searchButton": "بحث",
     "empty": "مفيش مستخدمين.",
@@ -28,5 +31,33 @@
     "deleted": "تم حذف المستخدم",
     "deleteTitle": "حذف {name}؟",
     "deleteDescription": "المستخدم هيتشال ومش هيقدر يدخل تاني."
+  },
+  "expiry": {
+    "title": "تنبيهات انتهاء المستندات",
+    "subtitle": "مستندات الموظفين والسائقين اللي منتهية أو قربت تنتهي.",
+    "window": "الفترة",
+    "windowDays": "{days} يوم",
+    "all": "الكل",
+    "expired": "منتهية",
+    "soon": "تنتهي خلال {days} يوم",
+    "person": "الشخص",
+    "role": "الوظيفة",
+    "document": "المستند",
+    "expiryDate": "تاريخ الانتهاء",
+    "status": "الحالة",
+    "today": "ينتهي النهاردة",
+    "daysLeft": "باقي {days} يوم",
+    "expiredAgo": "منتهي من {days} يوم",
+    "empty": "مفيش مستندات منتهية أو قربت تنتهي.",
+    "types": {
+      "PERSONALID": "البطاقة الشخصية",
+      "DRIVERLICENSE": "رخصة القيادة (مرفق)",
+      "DRIVER_LICENSE": "رخصة القيادة",
+      "INSURANCE": "التأمين",
+      "MEDICALINSURANCE": "التأمين الطبي",
+      "CREMINALRECORD": "الفيش الجنائي",
+      "SECURITYCLEARANCE": "التصريح الأمني",
+      "MILITITARYSTATUS": "الموقف من التجنيد"
+    }
   }
 }

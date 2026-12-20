@@ -16,7 +16,10 @@
     "role": "Role",
     "rolePlaceholder": "Select a role",
     "status": "Status",
-    "statuses": { "AVAILABLE": "Active", "UNAVAILABLE": "Suspended" },
+    "statuses": {
+      "AVAILABLE": "Active",
+      "UNAVAILABLE": "Suspended"
+    },
     "search": "Search by name or email",
     "searchButton": "Search",
     "empty": "No users.",
@@ -28,5 +31,33 @@
     "deleted": "User deleted",
     "deleteTitle": "Delete {name}?",
     "deleteDescription": "The user is removed and can no longer sign in."
+  },
+  "expiry": {
+    "title": "Document expiry alerts",
+    "subtitle": "Employee and driver documents that expired or expire soon.",
+    "window": "Window",
+    "windowDays": "{days} days",
+    "all": "All",
+    "expired": "Expired",
+    "soon": "Expiring within {days} days",
+    "person": "Person",
+    "role": "Role",
+    "document": "Document",
+    "expiryDate": "Expiry date",
+    "status": "Status",
+    "today": "Expires today",
+    "daysLeft": "{days} days left",
+    "expiredAgo": "Expired {days} days ago",
+    "empty": "No expired or expiring documents.",
+    "types": {
+      "PERSONALID": "Personal ID",
+      "DRIVERLICENSE": "Driver license (attachment)",
+      "DRIVER_LICENSE": "Driver license",
+      "INSURANCE": "Insurance",
+      "MEDICALINSURANCE": "Medical insurance",
+      "CREMINALRECORD": "Criminal record",
+      "SECURITYCLEARANCE": "Security clearance",
+      "MILITITARYSTATUS": "Military status"
+    }
   }
 }

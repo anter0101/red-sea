@@ -57,6 +57,7 @@ import { CompanySettingsModule } from './modules/company-settings/company-settin
 import { HealthModule } from './modules/health/health.module';
 import { IdempotencyModule } from './modules/idempotency/idempotency.module';
 import { RoleModule } from './modules/role/role.module';
+import { HrModule } from './modules/hr/hr.module';
 
 @Module({
   imports: [
@@ -130,6 +131,7 @@ import { RoleModule } from './modules/role/role.module';
     HealthModule,
     IdempotencyModule,
     RoleModule,
+    HrModule,
   ],
   controllers: [],
   providers: [],

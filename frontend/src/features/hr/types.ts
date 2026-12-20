@@ -25,3 +25,24 @@ export type HrUserPayload = Partial<Omit<HrUserForm, 'password'>> & {
   username?: string;
   activated?: boolean;
 };
+
+export interface ExpiringDocument {
+  userId: number;
+  name: string;
+  email?: string;
+  role: string;
+  /** PERSONALID, DRIVERLICENSE, INSURANCE, ... or DRIVER_LICENSE. */
+  documentType: string;
+  /** `YYYY-MM-DD`. */
+  expiryDate: string;
+  /** Negative when already expired. */
+  daysLeft: number;
+  state: 'EXPIRED' | 'SOON';
+}
+
+export interface ExpiringDocuments {
+  items: ExpiringDocument[];
+  expired: number;
+  soon: number;
+  windowDays: number;
+}

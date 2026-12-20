@@ -22,6 +22,7 @@ export const modules = {
   checks: 'الشيكات',
   hr: 'الموارد البشرية',
   users: 'المستخدمون',
+  expiry: 'تنبيهات المستندات',
 } as const;
 
 // Detail page labels for dynamic ID segments (e.g., /drivers/[id])
