@@ -30,10 +30,10 @@ describe('permissions catalog', () => {
   });
 
   it('matches the module list seeded by the migration', () => {
-    const file = fs.readFileSync(
-      path.join(__dirname, '../../database/migrations/1797638400000-CreateRolesAndPermissions.ts'),
-      'utf8',
-    );
+    const dir = path.join(__dirname, '../../database/migrations');
+    const file = ['1797638400000-CreateRolesAndPermissions.ts', '1797724800000-AddHrPermissions.ts']
+      .map((name) => fs.readFileSync(path.join(dir, name), 'utf8'))
+      .join('\n');
     for (const m of PERMISSION_MODULES) {
       expect(file).toContain(`'${m.key}'`);
     }

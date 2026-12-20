@@ -232,6 +232,7 @@ const cases: SmokeCase[] = [
     providers: [
       { provide: EmployeeService, useValue: { findAndCount: emptyFindAndCount() } },
       { provide: UserService, useValue: stub() },
+      { provide: RoleService, useValue: stub() },
       { provide: BranchService, useValue: stub() },
       { provide: AccountService, useValue: stub() },
       { provide: ContactService, useValue: stub() },

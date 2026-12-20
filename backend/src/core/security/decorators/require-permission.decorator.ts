@@ -13,10 +13,10 @@ export interface RequiredPermission {
  * having the action on any one of them is enough.
  */
 export const RequirePermission = (
-  module: PermissionModule | PermissionModule[],
+  module: PermissionModule | readonly PermissionModule[],
   action: PermissionAction,
 ): MethodDecorator & ClassDecorator =>
   SetMetadata<string, RequiredPermission>(REQUIRED_PERMISSION_KEY, {
-    modules: Array.isArray(module) ? module : [module],
+    modules: typeof module === 'string' ? [module] : [...module],
     action,
   });

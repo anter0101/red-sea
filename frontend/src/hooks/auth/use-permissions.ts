@@ -39,7 +39,7 @@ export function usePermissions() {
       fresh.data.every((key) => sessionPermissions.includes(key));
     if (!same) {
       synced.current = true;
-      void update();
+      void update({});
     }
   }, [fresh.data, sessionPermissions, update]);
 

@@ -23,9 +23,11 @@ describe('permissions', () => {
     expect(canOpenPath('/ar/cars', undefined)).toBe(true);
   });
 
-  it('settings/roles is admin only', () => {
-    expect(canOpenPath('/ar/settings/roles', ['accounting:view'], 'USER')).toBe(false);
-    expect(canOpenPath('/ar/settings/roles', [], 'ADMIN')).toBe(true);
+  it('hr pages need the hr module', () => {
+    expect(modulesForPath('/ar/hr/roles')).toEqual(['hr']);
+    expect(canOpenPath('/ar/hr/users', ['cars:view'])).toBe(false);
+    expect(canOpenPath('/ar/hr/users', ['hr:view'])).toBe(true);
+    expect(canOpenPath('/ar/hr/users/create', ['hr:view'])).toBe(false);
   });
 
   it('any-of modules and home', () => {

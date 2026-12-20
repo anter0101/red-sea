@@ -1,0 +1,32 @@
+{
+  "users": {
+    "title": "المستخدمون",
+    "add": "مستخدم جديد",
+    "createTitle": "إضافة مستخدم",
+    "editTitle": "تعديل المستخدم",
+    "hint": "اختار الدور عشان تحدد المستخدم يقدر يدخل على إيه.",
+    "name": "الاسم",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "newPassword": "كلمة مرور جديدة (اختياري)",
+    "passwordRule": "{min} حروف على الأقل.",
+    "passwordKeep": "سيبها فاضية لو مش عايز تغيرها.",
+    "role": "الدور",
+    "rolePlaceholder": "اختار الدور",
+    "status": "الحالة",
+    "statuses": { "AVAILABLE": "نشط", "UNAVAILABLE": "موقوف" },
+    "search": "ابحث بالاسم أو البريد",
+    "searchButton": "بحث",
+    "empty": "مفيش مستخدمين.",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "saved": "تم حفظ المستخدم",
+    "deleted": "تم حذف المستخدم",
+    "deleteTitle": "حذف {name}؟",
+    "deleteDescription": "المستخدم هيتشال ومش هيقدر يدخل تاني."
+  }
+}

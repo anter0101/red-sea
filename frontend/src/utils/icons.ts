@@ -15,6 +15,7 @@ import gps from '../../public/assets/icons/gps.svg';
 import accounting from '../../public/assets/icons/accounting-calculator.svg';
 import billing from '../../public/assets/icons/invoices-receipt.svg';
 // office keeps the old accounting pie icon as a placeholder until a dedicated asset is added
+import hr from '../../public/assets/icons/hr.svg';
 import office from '../../public/assets/icons/accounting.svg';
 
 export const icons = {
@@ -34,6 +35,7 @@ export const icons = {
   accounting,
   billing,
   office,
+  hr,
 };
 
 export type IconKey = keyof typeof icons;
@@ -67,7 +69,6 @@ export const sideMenuIcons: SideMenuItem[] = [
       { alt: 'المعاملات', href: '/accounting/transactions' },
       { alt: 'التقارير', href: '/accounting/transaction-lines' },
       { alt: 'إعدادات الشركة', href: '/settings/company' },
-      { alt: 'الأدوار والصلاحيات', href: '/settings/roles' },
     ],
   },
   {
@@ -89,6 +90,15 @@ export const sideMenuIcons: SideMenuItem[] = [
       { alt: 'تسجيل بوليصة', href: '/office/policy' },
       { alt: 'العُهد', href: '/custody' },
       { alt: 'طلبات المكتب', href: '/office-requests' },
+    ],
+  },
+  {
+    key: 'hr',
+    alt: 'الموارد البشرية',
+    href: '/hr/users',
+    subItems: [
+      { alt: 'المستخدمون', href: '/hr/users' },
+      { alt: 'الأدوار والصلاحيات', href: '/hr/roles' },
     ],
   },
 ];

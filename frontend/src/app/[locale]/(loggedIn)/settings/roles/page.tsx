@@ -1,5 +1,7 @@
-import { RolesPageClient } from '@/features/roles/components/roles-page-client';
+import { redirect } from 'next/navigation';
 
-export default function RolesPage() {
-  return <RolesPageClient />;
+// The roles screen now lives in the HR module.
+export default async function OldRolesPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  redirect(`/${locale}/hr/roles`);
 }

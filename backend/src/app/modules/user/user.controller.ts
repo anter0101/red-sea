@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Controller,
   Get,
   Logger,
@@ -16,7 +17,14 @@ import {
 } from '@nestjs/common';
 import { MenuPreferences, UserService } from './user.service';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthGuard, Roles, RolesGuard, AuthUser } from 'src/core/security';
+import {
+  AuthGuard,
+  Roles,
+  RolesGuard,
+  AuthUser,
+  PermissionsGuard,
+  RequirePermission,
+} from 'src/core/security';
 import { UserDTO } from './dtos/user.dto';
 import { UserRole } from 'src/core/enums/user-role';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
@@ -41,9 +49,12 @@ import {
 import { UserStatsDTO } from './dtos/user-stats.dto';
 import { RoleService } from '../role/role.service';
 
+/** HR manages every user; drivers and assistants are created from their own screens. */
+const USER_MODULES = ['hr', 'drivers', 'driverAssistants'] as const;
+
 @Controller('api/users')
 @ApiBearerAuth()
-@UseGuards(AuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard, PermissionsGuard)
 @Roles(UserRole.ADMIN)
 @ApiTags('users-module')
 export class UserController {
@@ -56,6 +67,33 @@ export class UserController {
     private readonly dataSource: DataSource,
     private readonly roleService: RoleService,
   ) {}
+
+  /**
+   * Picking a role grants permissions. Only an admin or someone with the HR
+   * permission for this action may do it, they can only hand out permissions
+   * they hold, and only an admin may make another admin.
+   */
+  private async assertCanAssignRole(
+    actor: User,
+    input: { roleId?: number | null; role?: UserRole },
+    needed: 'hr:create' | 'hr:edit',
+  ): Promise<void> {
+    if (actor?.role === UserRole.ADMIN) return;
+    if (input.role === UserRole.ADMIN) {
+      throw new ForbiddenException('Only an admin can create another admin');
+    }
+    if (input.roleId) {
+      const keys = await this.roleService.permissionKeysForUser(actor);
+      if (!keys.includes(needed)) {
+        throw new ForbiddenException(`You need ${needed} permission to assign a role`);
+      }
+      const target = await this.roleService.getDto(input.roleId);
+      const missing = target.permissions.filter((key) => !keys.includes(key));
+      if (missing.length > 0) {
+        throw new ForbiddenException('You cannot assign a role with permissions you do not hold');
+      }
+    }
+  }
 
   @Get('/')
   @Roles(UserRole.ADMIN, UserRole.USER, UserRole.DATA_ENTRY)
@@ -134,7 +172,7 @@ export class UserController {
   }
 
   @Get('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(USER_MODULES, 'view')
   @ApiOperation({ summary: 'Get user by id' })
   @ApiResponse({ status: 200, description: 'User found', type: UserDTO })
   async getUserById(@Param('id', ParseIntPipe) id: number): Promise<UpdateUserDTO> {
@@ -170,7 +208,7 @@ export class UserController {
   }
 
   @Post('/')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(USER_MODULES, 'create')
   @ApiOperation({ summary: 'Create a new user' })
   @ApiResponse({
     status: 201,
@@ -189,6 +227,7 @@ export class UserController {
       }
     }
 
+    await this.assertCanAssignRole(user, createUserDTO, 'hr:create');
     Object.assign(createUserDTO, await this.roleService.resolveUserRole(createUserDTO));
 
     // Validate contacts for duplicate phone numbers in payload before any DB writes
@@ -245,7 +284,7 @@ export class UserController {
   }
 
   @Put('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(USER_MODULES, 'edit')
   @ApiOperation({ summary: 'Update an existing user' })
   @ApiResponse({
     status: 200,
@@ -264,6 +303,7 @@ export class UserController {
     }
 
     if (userDTO.roleId !== undefined || userDTO.role !== undefined) {
+      await this.assertCanAssignRole(user, userDTO, 'hr:edit');
       Object.assign(userDTO, await this.roleService.resolveUserRole(userDTO));
     }
 
@@ -339,7 +379,7 @@ export class UserController {
   }
 
   @Delete('/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(USER_MODULES, 'delete')
   @ApiOperation({ summary: 'Soft delete a user' })
   @ApiResponse({
     status: 200,

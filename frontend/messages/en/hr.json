@@ -1,0 +1,32 @@
+{
+  "users": {
+    "title": "Users",
+    "add": "New user",
+    "createTitle": "Add user",
+    "editTitle": "Edit user",
+    "hint": "Pick a role to decide what the user can open.",
+    "name": "Name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password (optional)",
+    "passwordRule": "At least {min} characters.",
+    "passwordKeep": "Leave empty to keep the current one.",
+    "role": "Role",
+    "rolePlaceholder": "Select a role",
+    "status": "Status",
+    "statuses": { "AVAILABLE": "Active", "UNAVAILABLE": "Suspended" },
+    "search": "Search by name or email",
+    "searchButton": "Search",
+    "empty": "No users.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "saved": "User saved",
+    "deleted": "User deleted",
+    "deleteTitle": "Delete {name}?",
+    "deleteDescription": "The user is removed and can no longer sign in."
+  }
+}

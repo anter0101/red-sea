@@ -52,10 +52,10 @@ Auth entry points: `src/app/[locale]/authentication/auth.ts` exports `auth`, `si
 
 **Roles and permissions.** Login returns `permissions` (keys like `cars:view`; modules × view/create/edit/delete, see `src/lib/permissions.ts`). They live in the JWT and `session.user.permissions`.
 
-- `src/middleware.ts` blocks a page when the role lacks `<module>:view` (route → module map in `lib/permissions.ts`); `/settings/roles` is ADMIN only. Sessions without a list (older logins) are not blocked and use the old role menu.
+- `src/middleware.ts` blocks a page when the role lacks `<module>:view` (route → module map in `lib/permissions.ts`); HR pages (`/hr/*`) need the `hr` module. Sessions without a list (older logins) are not blocked and use the old role menu.
 - `filterMenuByPermissions` builds the side menu from `<key>:view`.
 - `usePermissions()` / `usePermission(module, action)` (`hooks/auth/use-permissions.ts`) and `<Can module action>` (`components/common/can.tsx`) hide buttons. The hook refreshes from `/api/auth/me` and calls `update()` so the JWT follows a role change.
-- Roles are edited at `/settings/roles` (`features/roles`). The API is the real check; the frontend only hides things.
+- The HR module (`/hr/users`, `/hr/roles`; `features/hr`, `features/roles`) holds user creation and the roles grid. A role can only hand out permissions its editor holds; only an admin can make another admin. The API is the real check; the frontend only hides things.
 
 ### HTTP Client
 

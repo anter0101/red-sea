@@ -20,6 +20,8 @@ export const modules = {
   settings: 'الإعدادات',
   vouchers: 'الأذونات',
   checks: 'الشيكات',
+  hr: 'الموارد البشرية',
+  users: 'المستخدمون',
 } as const;
 
 // Detail page labels for dynamic ID segments (e.g., /drivers/[id])

@@ -21,6 +21,7 @@ export const PERMISSION_MODULES = [
   'accounting',
   'billing',
   'office',
+  'hr',
 ] as const;
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
 
@@ -63,6 +64,7 @@ const SEGMENT_MODULES: Record<string, readonly PermissionModule[]> = {
   office: ['office'],
   'office-requests': ['office'],
   custody: ['office', 'branches'],
+  hr: ['hr'],
 };
 
 /** Pages that need a different module than the first segment says. */
@@ -71,7 +73,7 @@ const PATH_MODULES: Array<[prefix: string, modules: readonly PermissionModule[]]
 ];
 
 /** Pages only the ADMIN role may open. */
-const ADMIN_ONLY_PATHS = ['/settings/roles'];
+const ADMIN_ONLY_PATHS: string[] = [];
 
 /** Path without the locale prefix, e.g. `/ar/trips/3` -> `/trips/3`. */
 export function stripLocale(pathname: string): string {
@@ -155,6 +157,7 @@ const HOME_ORDER: Array<[PermissionModule, string]> = [
   ['gps', 'gps'],
   ['accounting', 'accounting'],
   ['billing', 'invoices'],
+  ['hr', 'hr/users'],
 ];
 
 export function homeForPermissions(permissions: readonly string[] | undefined): string | null {

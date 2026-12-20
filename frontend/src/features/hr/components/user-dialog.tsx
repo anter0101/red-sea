@@ -1,0 +1,202 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { toast } from 'react-toastify';
+
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { usePermissions } from '@/hooks/auth/use-permissions';
+import { useRoles } from '@/features/roles/hooks/use-roles';
+
+import { useCreateHrUser, useUpdateHrUser } from '../hooks/use-hr-users';
+import type { HrUser, HrUserForm } from '../types';
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** User to edit; leave out to create one. */
+  user?: HrUser;
+};
+
+const EMPTY: HrUserForm = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  password: '',
+  roleId: undefined,
+  status: 'AVAILABLE',
+};
+
+const PASSWORD_MIN = 8;
+
+export function UserDialog({ open, onOpenChange, user }: Props) {
+  const t = useTranslations('hr.users');
+  const { can } = usePermissions();
+  const roles = useRoles(open);
+  const [form, setForm] = useState<HrUserForm>(EMPTY);
+
+  useEffect(() => {
+    if (!open) return;
+    setForm(
+      user
+        ? {
+            firstName: user.firstName ?? '',
+            lastName: user.lastName ?? '',
+            email: user.email ?? '',
+            password: '',
+            roleId: user.roleId ?? undefined,
+            status: user.status === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE',
+          }
+        : EMPTY,
+    );
+  }, [open, user]);
+
+  const done = () => {
+    toast.success(t('saved'));
+    onOpenChange(false);
+  };
+  const create = useCreateHrUser({ onSuccess: done });
+  const update = useUpdateHrUser({ onSuccess: done });
+  const isPending = create.isPending || update.isPending;
+
+  const set = <K extends keyof HrUserForm>(key: K, value: HrUserForm[K]) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  // Picking a role needs the matching HR permission; the API checks it too.
+  const canPickRole = can('hr', user ? 'edit' : 'create');
+  const passwordOk = user
+    ? form.password === '' || form.password.length >= PASSWORD_MIN
+    : form.password.length >= PASSWORD_MIN;
+  const valid =
+    form.firstName.trim() !== '' &&
+    form.email.trim() !== '' &&
+    passwordOk &&
+    (user !== undefined || form.roleId !== undefined);
+
+  const save = () => {
+    const payload = {
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      email: form.email.trim(),
+      status: form.status,
+      activated: form.status === 'AVAILABLE',
+      ...(form.password ? { password: form.password } : {}),
+      ...(form.roleId !== undefined ? { roleId: form.roleId } : {}),
+    };
+    if (user) update.mutate({ id: user.id, data: payload });
+    else create.mutate(payload);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{user ? t('editTitle') : t('createTitle')}</DialogTitle>
+          <DialogDescription>{t('hint')}</DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <Label htmlFor="hr-first-name">{t('firstName')}</Label>
+            <Input
+              id="hr-first-name"
+              value={form.firstName}
+              onChange={(e) => set('firstName', e.target.value)}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="hr-last-name">{t('lastName')}</Label>
+            <Input
+              id="hr-last-name"
+              value={form.lastName}
+              onChange={(e) => set('lastName', e.target.value)}
+            />
+          </div>
+          <div className="grid gap-2 sm:col-span-2">
+            <Label htmlFor="hr-email">{t('email')}</Label>
+            <Input
+              id="hr-email"
+              type="email"
+              value={form.email}
+              onChange={(e) => set('email', e.target.value)}
+            />
+          </div>
+          <div className="grid gap-2 sm:col-span-2">
+            <Label htmlFor="hr-password">{user ? t('newPassword') : t('password')}</Label>
+            <Input
+              id="hr-password"
+              type="password"
+              autoComplete="new-password"
+              value={form.password}
+              onChange={(e) => set('password', e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {user ? t('passwordKeep') : t('passwordRule', { min: PASSWORD_MIN })}
+            </p>
+          </div>
+
+          <div className="grid gap-2">
+            <Label>{t('role')}</Label>
+            <Select
+              disabled={!canPickRole}
+              value={form.roleId ? String(form.roleId) : ''}
+              onValueChange={(v) => set('roleId', Number(v))}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={t('rolePlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {(roles.data ?? []).map((r) => (
+                  <SelectItem key={r.id} value={String(r.id)}>
+                    {r.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2">
+            <Label>{t('status')}</Label>
+            <Select
+              value={form.status}
+              onValueChange={(v) => set('status', v as HrUserForm['status'])}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="AVAILABLE">{t('statuses.AVAILABLE')}</SelectItem>
+                <SelectItem value="UNAVAILABLE">{t('statuses.UNAVAILABLE')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t('cancel')}
+          </Button>
+          <Button onClick={save} disabled={!valid || isPending} loading={isPending}>
+            {t('save')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

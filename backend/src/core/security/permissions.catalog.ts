@@ -18,6 +18,7 @@ export const PERMISSION_MODULES = [
   { key: 'accounting', labelAr: 'الحسابات', labelEn: 'Accounting' },
   { key: 'billing', labelAr: 'الفواتير والخزنة', labelEn: 'Invoices and treasury' },
   { key: 'office', labelAr: 'المكتب', labelEn: 'Office' },
+  { key: 'hr', labelAr: 'الموارد البشرية', labelEn: 'HR' },
 ] as const;
 
 export const PERMISSION_ACTIONS = ['view', 'create', 'edit', 'delete'] as const;

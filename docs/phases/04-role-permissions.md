@@ -102,3 +102,11 @@ Access that changed from the old enum roles (found by comparing every old `@Role
 - Create and update pages (wizards, forms) are blocked by middleware: a `/create` page needs `create`, an `/update` page needs `edit` on the page's module (custody writes need `branches`).
 - `InfoSection` (edit/create), `EntityHeader` (delete) and the maintenance, physical-attachment, driver-attachment and checks panels follow the page's module through `<CanHere action>`.
 - Not covered: `/office/issue` and `/office/policy` only need `office:view` in the UI; the API enforces create/edit.
+
+## HR module notes
+
+- New permission module `hr` (view/create/edit/delete), added by migration `AddHrPermissions` and given to ADMIN.
+- Menu item الموارد البشرية with Users (`/hr/users`) and Roles & permissions (`/hr/roles`). `/settings/roles` redirects to `/hr/roles`.
+- `/api/roles` and `/api/permissions` need `hr:*`. `/api/users` get-by-id/create/update/delete need `hr` (or `drivers`/`driverAssistants` for those screens).
+- Anti-escalation: a role can only grant permissions its editor holds; assigning a role needs `hr:create` / `hr:edit` and only permissions the actor holds; only an admin can create another admin.
+- nginx routes `GET /api/auth/me` to the backend (it was swallowed by the `/api/auth/` Next.js rule).
