@@ -25,11 +25,7 @@ import { CreateEmployeeDTO } from './dtos/create-employee.dto';
 import { EmployeeService } from './employee.service';
 import { UserDTO } from '../user/dtos/user.dto';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
-import {
-  mapCreateEmployeeDtoToEntity,
-  mapEmployeeToEmployeeDtoSelective,
-  mapUpdateEmployeeDtoToEntity,
-} from './employee.mapper';
+import { mapEmployeeToEmployeeDtoSelective, mapUpdateEmployeeDtoToEntity } from './employee.mapper';
 import { HeaderUtil } from 'src/core/utils/header-util';
 import { UserService } from '../user/user.service';
 import { RoleService } from '../role/role.service';
@@ -54,7 +50,6 @@ import { CustodyStatus } from 'src/core/enums/custody-status';
 import { EntityManager } from 'typeorm';
 import {
   buildPersonAccountName,
-  PERSON_ACCOUNT_PARENTS,
   ACCOUNT_PARENT_CUSTODY,
 } from '../account/person-account.constants';
 
@@ -155,90 +150,6 @@ export class EmployeeController {
     if (!existing) throw new NotFoundException(`Employee with id ${id} not found`);
 
     return this.mapEmployeeWithCustody(existing, ['id', 'user']);
-  }
-
-  @Post('/')
-  @RequirePermission('branches', 'create')
-  @ApiOperation({ summary: 'Create a new employee' })
-  @ApiResponse({ status: 201, description: 'Record created', type: EmployeeDTO })
-  async create(
-    @Body() dto: CreateEmployeeDTO,
-    @AuthUser() user: UserDTO,
-  ): Promise<Partial<EmployeeDTO>> {
-    if (!dto.user?.email) {
-      throw new BadRequestException('User email is required');
-    }
-
-    if (!dto.user?.password) {
-      throw new BadRequestException('User password is required');
-    }
-
-    const emailCheck = await this.userService.findByFields({
-      where: { email: dto.user.email },
-    });
-
-    if (emailCheck) {
-      throw new BadRequestException(`User with email ${dto.user.email} already exists`);
-    }
-
-    // Employees keep the DATA_ENTRY enum; roleId only picks their permissions.
-    await this.assertCanAssignRole(dto.user.roleId, user);
-
-    const existing = await this.branchService.findByFields({
-      where: { id: dto.branchId },
-    });
-
-    if (!existing) {
-      throw new BadRequestException(`Branch with id ${dto.branchId} does not exist`);
-    }
-
-    const contacts = this.resolveContacts(dto);
-    if (contacts && contacts.length > 0) {
-      const hasDuplicates = contacts.some(
-        (contact, index) => contacts.findIndex((c) => c.phone === contact.phone) !== index,
-      );
-
-      if (hasDuplicates) {
-        throw new BadRequestException('Duplicate contact phone numbers found');
-      }
-    }
-
-    const saved = await withTransaction(this.dataSource, async (manager) => {
-      const mappedEmployee = await mapCreateEmployeeDtoToEntity(dto);
-      mappedEmployee.user.role = UserRole.DATA_ENTRY;
-      mappedEmployee.user.activated = true;
-      const employee = await this.employeeService.save(mappedEmployee, user?.email, manager);
-
-      if (contacts && contacts.length > 0) {
-        const mappedContacts = mapCreateContactDtoToEntity(
-          contacts.map((c) => ({ ...c, userId: employee.user.id })),
-        ) as Contact[];
-        await this.contactService.save(mappedContacts, user?.email, manager);
-      }
-
-      await this.upsertUserSalary(employee.user.id, dto.user?.salary, user?.email, manager);
-
-      const personName = buildPersonAccountName(
-        employee.user?.firstName,
-        employee.user?.lastName,
-        `Employee ${employee.id}`,
-      );
-      await this.accountService.createPersonSubAccounts(
-        personName,
-        PERSON_ACCOUNT_PARENTS[UserRole.DATA_ENTRY]!,
-        user?.email,
-        manager,
-      );
-
-      return employee;
-    });
-
-    const reloaded = await this.employeeService.find({
-      where: { id: saved.id },
-      relations: ['user', 'user.contacts', 'user.salary'],
-    });
-
-    return this.mapEmployeeWithCustody(reloaded ?? saved, ['id', 'user']);
   }
 
   @Post('/:id/custody')

@@ -12,7 +12,12 @@ export interface HrUser {
   createdAt?: string;
 }
 
+export type HrProfile = 'NONE' | 'EMPLOYEE' | 'DRIVER' | 'DRIVER_ASSISTANT';
+
 export interface HrUserForm {
+  profile: HrProfile;
+  licenseNumber: string;
+  licenseExpiryDate: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -23,7 +28,12 @@ export interface HrUserForm {
   status: 'AVAILABLE' | 'UNAVAILABLE';
 }
 
-export type HrUserPayload = Partial<Omit<HrUserForm, 'password' | 'branchId'>> & {
+export type HrUserPayload = Partial<
+  Omit<HrUserForm, 'password' | 'branchId' | 'profile' | 'licenseNumber' | 'licenseExpiryDate'>
+> & {
+  profile?: Exclude<HrProfile, 'NONE'>;
+  licenseNumber?: string;
+  licenseExpiryDate?: string;
   branchId?: number | null;
   password?: string;
   username?: string;

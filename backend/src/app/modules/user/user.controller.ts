@@ -34,9 +34,12 @@ import { mapUserToUserDtoSelective, mapUserUpdateDtoToEntity } from './user.mapp
 import { UpdateUserDTO } from './dtos/update-user.dto';
 import { User } from './user.entity';
 import { UserQueryDTO } from './dtos/user-query.dto';
-import { CreateUserDTO } from './dtos/create-user.dto';
+import { CreateUserDTO, UserProfile } from './dtos/create-user.dto';
 import { mapUserCreateDtoToEntity } from './user.mapper';
-import { FindOptionsWhere, DataSource, In, Not } from 'typeorm';
+import { FindOptionsWhere, DataSource, EntityManager, In, Not } from 'typeorm';
+import { Employee } from '../employee/employee.entity';
+import { Driver } from '../driver/driver.entity';
+import { Branch } from '../branch/branch.entity';
 import { ContactService } from '../contact/contact.service';
 import { mapCreateContactDtoToEntity } from '../contact/contact.mapper';
 import { Contact } from '../contact/contact.entity';
@@ -50,6 +53,12 @@ import { UserStatsDTO } from './dtos/user-stats.dto';
 import { RoleService } from '../role/role.service';
 
 /** HR manages every user; drivers and assistants are created from their own screens. */
+const PROFILE_ROLES: Record<UserProfile, UserRole> = {
+  EMPLOYEE: UserRole.DATA_ENTRY,
+  DRIVER: UserRole.DRIVER,
+  DRIVER_ASSISTANT: UserRole.DRIVER_ASSISTANT,
+};
+
 const USER_MODULES = ['hr', 'drivers', 'driverAssistants'] as const;
 
 @Controller('api/users')
@@ -67,6 +76,65 @@ export class UserController {
     private readonly dataSource: DataSource,
     private readonly roleService: RoleService,
   ) {}
+
+  /** Employees sign in, drivers need a licence; assistants need nothing extra. */
+  private async validateProfile(dto: CreateUserDTO): Promise<void> {
+    if (!dto.profile) return;
+    if (dto.profile === 'EMPLOYEE' && (!dto.email || !dto.password)) {
+      throw new BadRequestException('An employee needs an email and a password');
+    }
+    if (dto.profile === 'DRIVER') {
+      if (!dto.licenseNumber || !dto.licenseExpiryDate) {
+        throw new BadRequestException('A driver needs a licence number and expiry date');
+      }
+      const taken = await this.dataSource.getRepository(Driver).findOne({
+        where: { licenseNumber: dto.licenseNumber },
+      });
+      if (taken) {
+        throw new BadRequestException(
+          `Driver with license number ${dto.licenseNumber} already exists`,
+        );
+      }
+    }
+  }
+
+  /** Creates the profile row (employee / driver) and the person's sub-accounts. */
+  private async createProfile(
+    manager: EntityManager,
+    saved: User,
+    dto: CreateUserDTO,
+    by?: string,
+  ): Promise<void> {
+    if (!dto.profile) return;
+    const now = new Date();
+    if (dto.profile === 'EMPLOYEE') {
+      await manager.getRepository(Employee).save({
+        user: saved,
+        branch: saved.branchId ? ({ id: saved.branchId } as Branch) : undefined,
+        createdBy: by,
+        createdAt: now,
+      });
+    } else if (dto.profile === 'DRIVER') {
+      await manager.getRepository(Driver).save({
+        user: saved,
+        licenseNumber: dto.licenseNumber!,
+        licenseExpiryDate: dto.licenseExpiryDate as unknown as Date,
+        createdBy: by,
+        createdAt: now,
+      });
+    }
+    const personName = buildPersonAccountName(
+      saved.firstName,
+      saved.lastName,
+      `${dto.profile} ${saved.id}`,
+    );
+    await this.accountService.createPersonSubAccounts(
+      personName,
+      PERSON_ACCOUNT_PARENTS[PROFILE_ROLES[dto.profile]]!,
+      by,
+      manager,
+    );
+  }
 
   /** A branch id must point to a live branch (null clears it). */
   private async assertBranchExists(branchId?: number | null): Promise<void> {
@@ -250,6 +318,11 @@ export class UserController {
     await this.assertCanAssignRole(user, createUserDTO, 'hr:create');
     await this.assertBranchExists(createUserDTO.branchId);
     Object.assign(createUserDTO, await this.roleService.resolveUserRole(createUserDTO));
+    if (!createUserDTO.profile && createUserDTO.role === UserRole.DRIVER_ASSISTANT) {
+      createUserDTO.profile = 'DRIVER_ASSISTANT';
+    }
+    await this.validateProfile(createUserDTO);
+    if (createUserDTO.profile) createUserDTO.role = PROFILE_ROLES[createUserDTO.profile];
 
     // Validate contacts for duplicate phone numbers in payload before any DB writes
     const contacts = (createUserDTO as any).contacts as { phone: string }[] | undefined;
@@ -284,19 +357,7 @@ export class UserController {
         await this.contactService.save(mappedContacts, user?.email);
       }
 
-      if (savedUser.role === UserRole.DRIVER_ASSISTANT) {
-        const personName = buildPersonAccountName(
-          savedUser.firstName,
-          savedUser.lastName,
-          `Assistant ${savedUser.id}`,
-        );
-        await this.accountService.createPersonSubAccounts(
-          personName,
-          PERSON_ACCOUNT_PARENTS[UserRole.DRIVER_ASSISTANT]!,
-          user?.email,
-          manager,
-        );
-      }
+      await this.createProfile(manager, savedUser, createUserDTO, user?.email);
 
       return savedUser;
     });

@@ -1,5 +1,12 @@
+import { Suspense } from 'react';
+
 import { UsersPageClient } from '@/features/hr/components/users-page-client';
 
 export default function HrUsersPage() {
-  return <UsersPageClient />;
+  // The client page reads ?create= from the URL, which needs a Suspense boundary.
+  return (
+    <Suspense>
+      <UsersPageClient />
+    </Suspense>
+  );
 }

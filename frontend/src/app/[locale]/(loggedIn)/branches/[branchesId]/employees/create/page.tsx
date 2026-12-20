@@ -1,15 +1,11 @@
-import EmployeeForm from '@/features/employees/components/employee-form';
+import { redirect } from 'next/navigation';
 
-interface PageProps {
-  params: Promise<{ branchesId: string }>;
-}
-
-export default async function CreateEmployeePage({ params }: PageProps) {
-  const { branchesId } = await params;
-
-  return (
-    <div className="pageContainer max-w-4xl mx-auto w-full">
-      <EmployeeForm branchId={Number(branchesId)} />
-    </div>
-  );
+// People are created in HR → Users; the employee form now only edits existing employees.
+export default async function CreateEmployeeRedirect({
+  params,
+}: {
+  params: Promise<{ locale: string; branchesId: string }>;
+}) {
+  const { locale, branchesId } = await params;
+  redirect(`/${locale}/hr/users?create=employee&branch=${encodeURIComponent(branchesId)}`);
 }

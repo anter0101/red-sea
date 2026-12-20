@@ -34,7 +34,16 @@
     "inBranch": "تابع لفرع",
     "branchPlaceholder": "اختار الفرع",
     "branchHint": "الفرع بيتستخدم في العهدة وطلبات المكتب للموظف.",
-    "branch": "الفرع"
+    "branch": "الفرع",
+    "profile": "نوع الشخص",
+    "profiles": {
+      "NONE": "مستخدم عادي",
+      "EMPLOYEE": "موظف فرع",
+      "DRIVER": "سائق",
+      "DRIVER_ASSISTANT": "تباع"
+    },
+    "licenseNumber": "رقم الرخصة",
+    "licenseExpiry": "انتهاء الرخصة"
   },
   "expiry": {
     "title": "تنبيهات انتهاء المستندات",

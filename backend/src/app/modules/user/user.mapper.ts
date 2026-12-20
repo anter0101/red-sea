@@ -121,7 +121,7 @@ export const mapUserUpdateDtoToEntity = async (dto: UpdateUserDTO): Promise<User
   if (dto.imageUrl !== undefined) user.imageUrl = dto.imageUrl;
   if (dto.role !== undefined) user.role = dto.role;
   if (dto.roleId !== undefined) user.roleId = dto.roleId;
-  if (dto.branchId !== undefined) user.branchId = dto.branchId as number; // null clears the branch
+  if (dto.branchId !== undefined) user.branchId = dto.branchId; // null clears the branch
   if (dto.status !== undefined) user.status = dto.status;
   if (dto.firstName !== undefined) user.firstName = dto.firstName;
   if (dto.lastName !== undefined) user.lastName = dto.lastName;

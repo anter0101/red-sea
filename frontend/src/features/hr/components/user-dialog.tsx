@@ -28,16 +28,21 @@ import { usePermissions } from '@/hooks/auth/use-permissions';
 import { useRoles } from '@/features/roles/hooks/use-roles';
 
 import { useCreateHrUser, useUpdateHrUser } from '../hooks/use-hr-users';
-import type { HrUser, HrUserForm } from '../types';
+import type { HrProfile, HrUser, HrUserForm } from '../types';
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** User to edit; leave out to create one. */
   user?: HrUser;
+  /** Starting values for a new user (from the Add buttons of drivers, assistants, employees). */
+  preset?: { profile?: HrProfile; branchId?: number };
 };
 
 const EMPTY: HrUserForm = {
+  profile: 'NONE',
+  licenseNumber: '',
+  licenseExpiryDate: '',
   firstName: '',
   lastName: '',
   email: '',
@@ -49,7 +54,7 @@ const EMPTY: HrUserForm = {
 
 const PASSWORD_MIN = 8;
 
-export function UserDialog({ open, onOpenChange, user }: Props) {
+export function UserDialog({ open, onOpenChange, user, preset }: Props) {
   const t = useTranslations('hr.users');
   const { can } = usePermissions();
   const roles = useRoles(open);
@@ -68,10 +73,13 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
             roleId: user.roleId ?? undefined,
             branchId: user.branchId ?? undefined,
             status: user.status === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE',
+            profile: 'NONE',
+            licenseNumber: '',
+            licenseExpiryDate: '',
           }
-        : EMPTY,
+        : { ...EMPTY, profile: preset?.profile ?? 'NONE', branchId: preset?.branchId },
     );
-  }, [open, user]);
+  }, [open, user, preset]);
 
   const done = () => {
     toast.success(t('saved'));
@@ -86,23 +94,39 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
 
   // Picking a role needs the matching HR permission; the API checks it too.
   const canPickRole = can('hr', user ? 'edit' : 'create');
+  const needsLogin = form.profile === 'NONE' || form.profile === 'EMPLOYEE';
   const passwordOk = user
     ? form.password === '' || form.password.length >= PASSWORD_MIN
-    : form.password.length >= PASSWORD_MIN;
+    : needsLogin
+      ? form.password.length >= PASSWORD_MIN
+      : form.password === '' || form.password.length >= PASSWORD_MIN;
   const valid =
     form.firstName.trim() !== '' &&
-    form.email.trim() !== '' &&
+    (needsLogin ? form.email.trim() !== '' : true) &&
     passwordOk &&
-    (user !== undefined || form.roleId !== undefined);
+    (user !== undefined || form.profile !== 'NONE' || form.roleId !== undefined) &&
+    (form.profile !== 'DRIVER' ||
+      (form.licenseNumber.trim() !== '' && form.licenseExpiryDate !== ''));
 
   const save = () => {
     const payload = {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
-      email: form.email.trim(),
+      ...(form.email.trim() ? { email: form.email.trim() } : {}),
       status: form.status,
       activated: form.status === 'AVAILABLE',
       ...(form.password ? { password: form.password } : {}),
+      ...(!user && form.profile !== 'NONE'
+        ? {
+            profile: form.profile,
+            ...(form.profile === 'DRIVER'
+              ? {
+                  licenseNumber: form.licenseNumber.trim(),
+                  licenseExpiryDate: form.licenseExpiryDate,
+                }
+              : {}),
+          }
+        : {}),
       ...(form.roleId !== undefined ? { roleId: form.roleId } : {}),
       // Toggle off clears the branch on edit; on create it is simply left out.
       ...(form.branchId !== undefined
@@ -122,6 +146,24 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
           <DialogTitle>{user ? t('editTitle') : t('createTitle')}</DialogTitle>
           <DialogDescription>{t('hint')}</DialogDescription>
         </DialogHeader>
+
+        {!user && (
+          <div className="grid gap-2">
+            <Label>{t('profile')}</Label>
+            <Select value={form.profile} onValueChange={(v) => set('profile', v as HrProfile)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(['NONE', 'EMPLOYEE', 'DRIVER', 'DRIVER_ASSISTANT'] as const).map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {t(`profiles.${p}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
@@ -198,6 +240,28 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
             </Select>
           </div>
         </div>
+
+        {!user && form.profile === 'DRIVER' && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="hr-license">{t('licenseNumber')}</Label>
+              <Input
+                id="hr-license"
+                value={form.licenseNumber}
+                onChange={(e) => set('licenseNumber', e.target.value)}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="hr-license-exp">{t('licenseExpiry')}</Label>
+              <Input
+                id="hr-license-exp"
+                type="date"
+                value={form.licenseExpiryDate}
+                onChange={(e) => set('licenseExpiryDate', e.target.value)}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-3 rounded-lg border p-3">
           <div className="flex items-center justify-between">

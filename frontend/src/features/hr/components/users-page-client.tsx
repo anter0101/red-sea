@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
@@ -50,8 +51,25 @@ export function UsersPageClient() {
   const roles = useRoles(can('hr', 'view'));
   const { branches } = useGetAllBranches({ page: 1, pageSize: 200 } as never);
 
+  const searchParams = useSearchParams();
+  const preset = useMemo(() => {
+    const kind = searchParams.get('create');
+    const profile = (
+      { employee: 'EMPLOYEE', driver: 'DRIVER', assistant: 'DRIVER_ASSISTANT' } as const
+    )[kind as 'employee' | 'driver' | 'assistant'];
+    const branch = Number(searchParams.get('branch'));
+    return profile ? { profile, branchId: branch > 0 ? branch : undefined } : undefined;
+  }, [searchParams]);
+
   const [editing, setEditing] = useState<HrUser | undefined>();
   const [dialogOpen, setDialogOpen] = useState(false);
+  // Arriving from an Add button of drivers / assistants / employees opens the form ready.
+  useEffect(() => {
+    if (preset && can('hr', 'create')) {
+      setEditing(undefined);
+      setDialogOpen(true);
+    }
+  }, [preset, can]);
   const [deleting, setDeleting] = useState<HrUser | undefined>();
 
   const remove = useDeleteHrUser({
@@ -172,7 +190,7 @@ export function UsersPageClient() {
 
       <TablePagination totalCount={totalCount} />
 
-      <UserDialog open={dialogOpen} onOpenChange={setDialogOpen} user={editing} />
+      <UserDialog open={dialogOpen} onOpenChange={setDialogOpen} user={editing} preset={preset} />
 
       <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(undefined)}>
         <AlertDialogContent>

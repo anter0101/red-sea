@@ -2,7 +2,6 @@ import {
   Controller,
   Logger,
   UseGuards,
-  Post,
   Put,
   Delete,
   Body,
@@ -17,18 +16,13 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { DriverDTO } from './dtos/driver.dto';
-import { UserRole } from 'src/core/enums/user-role';
 import { UpdateDriverDTO } from './dtos/update-driver.dto';
 import type { Request } from 'src/core/utils/request';
 import { CreateDriverDTO } from './dtos/create-driver.dto';
 import { DriverService } from './driver.service';
 import { UserDTO } from '../user/dtos/user.dto';
 import { PageRequest, pageRequestSortString } from 'src/core/utils/pagination.entity';
-import {
-  mapCreateDriverDtoToEntity,
-  mapDriverToDriverDtoSelective,
-  mapUpdateDriverDtoToEntity,
-} from './driver.mapper';
+import { mapDriverToDriverDtoSelective, mapUpdateDriverDtoToEntity } from './driver.mapper';
 import { HeaderUtil } from 'src/core/utils/header-util';
 import { DriverQueryDTO } from './dtos/query-driver.dto';
 import { UserService } from '../user/user.service';
@@ -39,10 +33,7 @@ import { DataSource } from 'typeorm';
 import { withTransaction } from 'src/core/utils/transaction';
 import { AccountService } from '../account/account.service';
 import { NestedCreateContactDTO } from '../contact/dtos/nested-create-contact.dto';
-import {
-  buildPersonAccountName,
-  PERSON_ACCOUNT_PARENTS,
-} from '../account/person-account.constants';
+import {} from '../account/person-account.constants';
 import { DriverStatsDTO } from './dtos/driver-stats.dto';
 
 type DriverContactPayload = Pick<NestedCreateContactDTO, 'phone' | 'isPrimary'>;
@@ -141,70 +132,6 @@ export class DriverController {
       'currentCarId',
       'currentCarCode',
     ]);
-  }
-
-  @Post('/')
-  @RequirePermission('drivers', 'create')
-  @ApiOperation({ summary: 'Create a new driver' })
-  @ApiResponse({ status: 201, description: 'Record created', type: DriverDTO })
-  async create(@Body() dto: CreateDriverDTO, @AuthUser() user: UserDTO): Promise<DriverDTO> {
-    const existing = await this.driverService.findByFields({
-      where: { licenseNumber: dto.licenseNumber },
-    });
-    if (existing)
-      throw new BadRequestException(
-        `Driver with license number ${dto.licenseNumber} already exists`,
-      );
-
-    if (dto.user.email) {
-      const emailCheck = await this.userService.findByFields({
-        where: { email: dto.user.email },
-      });
-
-      if (emailCheck) {
-        throw new BadRequestException(`User with email ${dto.user.email} already exists`);
-      }
-    }
-
-    const contacts = this.resolveContacts(dto);
-    if (contacts && contacts.length > 0) {
-      const hasDuplicates = contacts.some(
-        (contact, index) => contacts.findIndex((c) => c.phone === contact.phone) !== index,
-      );
-
-      if (hasDuplicates) {
-        throw new BadRequestException('Duplicate contact phone numbers found');
-      }
-    }
-
-    const savedDriver = await withTransaction(this.dataSource, async (manager) => {
-      const entity = await mapCreateDriverDtoToEntity(dto);
-      entity.user.role = UserRole.DRIVER;
-      const driver = await this.driverService.save(entity, user?.email);
-
-      if (contacts && contacts.length > 0) {
-        const mappedContacts = mapCreateContactDtoToEntity(
-          contacts.map((c) => ({ ...c, userId: driver.user.id })),
-        ) as Contact[];
-        await this.contactService.save(mappedContacts, user?.email);
-      }
-
-      const personName = buildPersonAccountName(
-        driver.user?.firstName,
-        driver.user?.lastName,
-        `Driver ${driver.id}`,
-      );
-      await this.accountService.createPersonSubAccounts(
-        personName,
-        PERSON_ACCOUNT_PARENTS[UserRole.DRIVER]!,
-        user?.email,
-        manager,
-      );
-
-      return driver;
-    });
-
-    return savedDriver;
   }
 
   @Put('/:id')

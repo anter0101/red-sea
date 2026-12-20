@@ -110,3 +110,10 @@ Access that changed from the old enum roles (found by comparing every old `@Role
 - `/api/roles` and `/api/permissions` need `hr:*`. `/api/users` get-by-id/create/update/delete need `hr` (or `drivers`/`driverAssistants` for those screens).
 - Anti-escalation: a role can only grant permissions its editor holds; assigning a role needs `hr:create` / `hr:edit` and only permissions the actor holds; only an admin can create another admin.
 - nginx routes `GET /api/auth/me` to the backend (it was swallowed by the `/api/auth/` Next.js rule).
+
+## HR module: people, branch, payroll, expiry
+
+- **People are created only in HR → Users.** `POST /api/users` takes `profile` (`EMPLOYEE`, `DRIVER`, `DRIVER_ASSISTANT`) and creates the matching employee / driver record and the person's sub-accounts. A driver needs `licenseNumber` + `licenseExpiryDate`; an employee needs email + password. `POST /api/employees` and `POST /api/drivers` are gone. The Add buttons of drivers, assistants and branch employees (and their old `/create` pages) go to `/hr/users?create=…`; the wizards only edit.
+- **Branch on users:** `users.branch_id` (migration `AddUserBranch`). Changing it also moves the person's employee record, so custody and office requests follow the branch.
+- **Payroll** (`/hr/payroll`, `GET /api/hr/payroll?month=YYYY-MM`): FIXED = amount; MONTHLY = amount + work days × daily price + commissions; DAILY = days × daily price; COMMISSION = days × daily price + commissions; NOLON_PERCENT = commissions; HOURLY is flagged (no hours recorded). Work days and commissions are recorded with `POST /api/hr/work-days` and `/api/hr/commissions` (`hr:edit`). `/api/salaries` also accepts `hr`.
+- **Expiry alerts** (`/hr/expiry`, `GET /api/hr/expiring-documents?days=`): personal ID, uploaded documents and driver licences that expired or expire within 30/60/90 days.

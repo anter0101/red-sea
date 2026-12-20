@@ -18,7 +18,7 @@ export const useEmployeesPage = (branchId: number) => {
   });
 
   const handleAddEmployee = () => {
-    router.push(`/branches/${branchId}/employees/create`);
+    router.push(`/hr/users?create=employee&branch=${branchId}`);
   };
 
   const handleEditEmployee = (id: number) => {

@@ -34,7 +34,16 @@
     "inBranch": "Assigned to a branch",
     "branchPlaceholder": "Select a branch",
     "branchHint": "The branch is used for the employee's custody and office requests.",
-    "branch": "Branch"
+    "branch": "Branch",
+    "profile": "Person type",
+    "profiles": {
+      "NONE": "Regular user",
+      "EMPLOYEE": "Branch employee",
+      "DRIVER": "Driver",
+      "DRIVER_ASSISTANT": "Driver assistant"
+    },
+    "licenseNumber": "License number",
+    "licenseExpiry": "License expiry"
   },
   "expiry": {
     "title": "Document expiry alerts",

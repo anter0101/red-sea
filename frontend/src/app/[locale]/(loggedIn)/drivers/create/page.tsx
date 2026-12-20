@@ -1,11 +1,11 @@
-import { ExampleMultiStepForm } from '@/features/drivers/components/form-stepper';
+import { redirect } from 'next/navigation';
 
-const page = () => {
-  return (
-    <div className="p-4 container mx-auto max-w-4xl">
-      <ExampleMultiStepForm />
-    </div>
-  );
-};
-
-export default page;
+// People are created in HR → Users; the driver wizard now only edits existing drivers.
+export default async function CreateDriverRedirect({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect(`/${locale}/hr/users?create=driver`);
+}

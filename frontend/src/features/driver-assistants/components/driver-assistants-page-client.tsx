@@ -62,7 +62,7 @@ export default function DriverAssistantsPageClient() {
         </div>
 
         <EntitiesToolbar
-          onAdd={() => router.push('/driver-assistants/create')}
+          onAdd={() => router.push('/hr/users?create=assistant')}
           onExport={exportData}
           isExporting={isExporting}
         />

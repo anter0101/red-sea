@@ -22,7 +22,7 @@ import { Employee } from './employee.entity';
 import { User } from '../user/user.entity';
 import { Account } from '../account/account.entity';
 
-let actorRole: UserRole = UserRole.ADMIN;
+const actorRole: UserRole = UserRole.ADMIN;
 
 const authGuardMock: CanActivate = {
   canActivate(context: ExecutionContext): boolean {
@@ -175,79 +175,11 @@ describe('EmployeeController — create and custody assign', () => {
     await app?.close();
   });
 
-  it('POST /api/employees saves the role an admin picks and keeps DATA_ENTRY', async () => {
-    const body = createEmployeeBody();
-    (body.user as Record<string, unknown>).roleId = 7;
-    await request(app.getHttpServer()).post('/api/employees').send(body).expect(201);
-
-    const savedEntity = employeeService.save.mock.calls[0][0] as Employee;
-    expect(savedEntity.user.roleId).toBe(7);
-    expect(savedEntity.user.role).toBe(UserRole.DATA_ENTRY);
-  });
-
-  it('POST /api/employees refuses a role from a non-admin', async () => {
-    actorRole = UserRole.USER;
-    try {
-      const body = createEmployeeBody();
-      (body.user as Record<string, unknown>).roleId = 7;
-      await request(app.getHttpServer()).post('/api/employees').send(body).expect(403);
-      expect(employeeService.save).not.toHaveBeenCalled();
-    } finally {
-      actorRole = UserRole.ADMIN;
-    }
-  });
-
-  it('POST /api/employees creates employee without custody', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/employees')
-      .send(createEmployeeBody())
-      .expect(201);
-
-    expect(employeeService.save).toHaveBeenCalledTimes(1);
-    const savedEntity = employeeService.save.mock.calls[0][0] as Employee;
-    expect(savedEntity.user.role).toBe(UserRole.DATA_ENTRY);
-    expect(employeeService.save.mock.calls[0][2]).toBe(mockManager);
-
-    expect(salaryService.findByUserId).toHaveBeenCalledWith(70, mockManager);
-    expect(salaryService.save).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 70, salaryAmount: 5000 }),
-      'admin@admin.com',
-      mockManager,
-    );
-
-    expect(accountService.createPersonSubAccounts).toHaveBeenCalledTimes(1);
-    expect(accountService.validateCustodyFundingAvailable).not.toHaveBeenCalled();
-    expect(accountService.createEmployeeCustodyAccount).not.toHaveBeenCalled();
-    expect(custodyService.save).not.toHaveBeenCalled();
-
-    expect(res.body).toMatchObject({ id: 7 });
-  });
-
-  it('POST /api/employees saves contacts and salary inside the transaction', async () => {
+  it('has no create route: people are created from HR → Users', async () => {
     await request(app.getHttpServer())
       .post('/api/employees')
-      .send(
-        createEmployeeBody({
-          user: {
-            firstName: 'Branch',
-            lastName: 'Employee',
-            email: 'branch.with.contact@test.com',
-            password: 'Test123!',
-            status: UserStatus.AVAILABLE,
-            salary: { salaryAmount: 8000, salaryType: SalaryType.MONTHLY },
-            contacts: [{ phone: '+201553550847', isPrimary: true }],
-          },
-        }),
-      )
-      .expect(201);
-
-    expect(contactService.save).toHaveBeenCalledTimes(1);
-    expect(contactService.save.mock.calls[0][2]).toBe(mockManager);
-    expect(salaryService.save).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 70, salaryAmount: 8000 }),
-      'admin@admin.com',
-      mockManager,
-    );
+      .send(createEmployeeBody())
+      .expect(404);
   });
 
   it('POST /api/employees/:id/custody funds account and saves custody row', async () => {
