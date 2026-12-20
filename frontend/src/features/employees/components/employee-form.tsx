@@ -39,7 +39,9 @@ import {
   type CreateEmployeeFormValues,
   createEmployeeSchema,
 } from '@/features/employees/types/employee-schema';
+import { useRoles } from '@/features/roles/hooks/use-roles';
 import { useFormDraft } from '@/hooks/use-form-draft';
+import { useSession } from 'next-auth/react';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -56,6 +58,12 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Only an admin may pick a role (the API refuses anyone else).
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role?.toUpperCase() === 'ADMIN';
+  const tRoles = useTranslations('roles');
+  const roles = useRoles(isAdmin);
 
   const { employee, isGetEmployeePending } = useGetOneEmployee(employeeId ?? null, isEdit);
   const { createEmployeeMutation, isCreateEmployeePending } = useCreateEmployee();
@@ -103,6 +111,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
           ? new Date(employee.user.personalIdExpiryDate)
           : undefined,
         branchId: employee.branchId ?? branchId,
+        roleId: employee.user?.roleId ?? undefined,
         joinDate: employee.createdAt ? new Date(employee.createdAt) : new Date(),
         salaryAmount: employee.user?.salary?.salaryAmount?.toString() ?? '',
         salaryType: employee.user?.salary?.salaryType ?? 'MONTHLY',
@@ -119,6 +128,7 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
       lastName: data.lastName,
       email: data.email,
       role: UserRoles.DATA_ENTRY,
+      ...(isAdmin && data.roleId ? { roleId: data.roleId } : {}),
       personalId: data.personalId,
       personalIdExpiryDate: data.personalIdExpiryDate,
       status: data.status === 'AVAILABLE' ? UserStatus.AVAILABLE : UserStatus.UNAVAILABLE,
@@ -459,6 +469,37 @@ export default function EmployeeForm({ branchId, employeeId }: EmployeeFormProps
                     <SelectContent>
                       <SelectItem value="AVAILABLE">{t('statuses.AVAILABLE')}</SelectItem>
                       <SelectItem value="UNAVAILABLE">{t('statuses.UNAVAILABLE')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          {isAdmin && (
+            <FormField
+              control={form.control}
+              name="roleId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{tRoles('userRole')} :</FormLabel>
+                  <Select
+                    onValueChange={(v) => field.onChange(v === 'default' ? undefined : Number(v))}
+                    value={field.value ? String(field.value) : 'default'}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={tRoles('userRolePlaceholder')} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="default">{tRoles('userRoleDefault')}</SelectItem>
+                      {(roles.data ?? []).map((r) => (
+                        <SelectItem key={r.id} value={String(r.id)}>
+                          {r.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />

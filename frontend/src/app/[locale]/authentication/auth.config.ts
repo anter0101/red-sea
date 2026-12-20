@@ -37,6 +37,7 @@ export const authConfig = {
               ...userData,
               token,
               role: userData.role || 'user',
+              permissions: Array.isArray(userData.permissions) ? userData.permissions : undefined,
             };
           } catch (error) {
             console.error('Error parsing user data:', error);
@@ -58,6 +59,7 @@ export const authConfig = {
             ...response.data.user,
             token: response.data.token,
             role: response.data.user.role || 'user',
+            permissions: response.data.permissions as string[] | undefined,
           };
         } catch (error) {
           console.error('Authentication error:', error);
@@ -81,13 +83,14 @@ export const authConfig = {
   callbacks: {
     // Access control + locale redirects live in `src/middleware.ts`.
     authorized: () => true,
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       const now = Math.floor(Date.now() / 1000);
       if (user) {
         token.id = user.id as string;
         token.email = user.email;
         token.token = user.token;
         token.role = user.role || 'user';
+        token.permissions = user.permissions;
         token.loggedInAt = now;
         return token;
       }
@@ -99,6 +102,19 @@ export const authConfig = {
         return null;
       }
 
+      // The browser asks for this after a role changed. The list always comes
+      // from the API, never from the browser.
+      if (trigger === 'update' && token.token) {
+        try {
+          const res = await client.get<{ permissions?: string[] }>('/api/auth/me', {
+            headers: { Authorization: `Bearer ${token.token}` },
+          });
+          if (Array.isArray(res.data?.permissions)) token.permissions = res.data.permissions;
+        } catch {
+          // Keep the list we have; the API still enforces every request.
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {
@@ -107,6 +123,7 @@ export const authConfig = {
         session.user.email = token.email as string;
         session.token = token.token as string;
         session.user.role = token.role as string;
+        session.user.permissions = token.permissions as string[] | undefined;
         if (typeof token.loggedInAt === 'number') {
           // The callback types this field as Date & string (database session intersected
           // with the JWT session). At runtime it is an ISO string.

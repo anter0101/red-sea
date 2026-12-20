@@ -1,0 +1,33 @@
+{
+  "title": "Roles & permissions",
+  "add": "New role",
+  "createTitle": "Add role",
+  "editTitle": "Edit role",
+  "name": "Role name",
+  "description": "Description",
+  "users": "Users",
+  "permissionsCount": "Permissions",
+  "system": "System",
+  "module": "Module",
+  "all": "All",
+  "actions": {
+    "view": "View",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "gridHint": "Pick the permissions for each module. Ticking create, edit or delete also ticks view.",
+  "adminLocked": "The admin role has every permission and cannot be edited.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "delete": "Delete",
+  "saved": "Role saved",
+  "deleted": "Role deleted",
+  "deleteTitle": "Delete the role {name}?",
+  "deleteDescription": "The role will be removed for good.",
+  "deleteHasUsers": "{count} users have this role. Change their role first, then delete it.",
+  "userRole": "Role & permissions",
+  "userRolePlaceholder": "Select a role",
+  "userRoleDefault": "Default role (office employee)"
+}

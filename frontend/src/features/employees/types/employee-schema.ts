@@ -12,6 +12,8 @@ export const createEmployeeSchema = (t: (key: string) => string, isEdit = false)
   return z
     .object({
       id: z.number().optional(),
+      /** Custom role; empty keeps the default employee permissions. */
+      roleId: z.number().optional(),
       firstName: z.string().min(1, { message: t('validation.first-name-required') }),
       lastName: z.string().min(1, { message: t('validation.last-name-required') }),
       email: z

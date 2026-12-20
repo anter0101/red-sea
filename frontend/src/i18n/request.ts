@@ -31,6 +31,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     maintenanceMessages,
     companySettingsMessages,
     treasuryMessages,
+    rolesMessages,
   ] = await Promise.all([
     import(`../../messages/${locale}/common.json`),
     import(`../../messages/${locale}/auth.json`),
@@ -53,6 +54,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`../../messages/${locale}/maintenance.json`),
     import(`../../messages/${locale}/company-settings.json`),
     import(`../../messages/${locale}/treasury.json`),
+    import(`../../messages/${locale}/roles.json`),
   ]);
 
   return {
@@ -79,6 +81,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       maintenance: maintenanceMessages.default,
       companySettings: companySettingsMessages.default,
       treasury: treasuryMessages.default,
+      roles: rolesMessages.default,
     },
   };
 });

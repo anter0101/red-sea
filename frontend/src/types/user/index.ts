@@ -18,6 +18,7 @@ export interface IUser extends IAuditFields {
   activated?: boolean;
   imageUrl?: string;
   role?: UserRoles;
+  roleId?: number | null;
   firstName?: string;
   lastName?: string;
   personalId?: string;

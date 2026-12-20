@@ -11,6 +11,7 @@ import { SalaryType } from 'src/core/enums/salary';
 
 import { EmployeeController } from './employee.controller';
 import { EmployeeService } from './employee.service';
+import { RoleService } from '../role/role.service';
 import { UserService } from '../user/user.service';
 import { BranchService } from '../branch/branch.service';
 import { AccountService } from '../account/account.service';
@@ -21,10 +22,12 @@ import { Employee } from './employee.entity';
 import { User } from '../user/user.entity';
 import { Account } from '../account/account.entity';
 
+let actorRole: UserRole = UserRole.ADMIN;
+
 const authGuardMock: CanActivate = {
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest();
-    req.user = { email: 'admin@admin.com', role: UserRole.ADMIN };
+    req.user = { email: 'admin@admin.com', role: actorRole };
     return true;
   },
 };
@@ -152,6 +155,7 @@ describe('EmployeeController — create and custody assign', () => {
         { provide: SalaryService, useValue: salaryService },
         { provide: CustodyService, useValue: custodyService },
         { provide: DataSource, useValue: dataSource },
+        { provide: RoleService, useValue: { getOrThrow: jest.fn().mockResolvedValue({ id: 7 }) } },
       ],
     })
       .overrideGuard(AuthGuard)
@@ -169,6 +173,28 @@ describe('EmployeeController — create and custody assign', () => {
 
   afterEach(async () => {
     await app?.close();
+  });
+
+  it('POST /api/employees saves the role an admin picks and keeps DATA_ENTRY', async () => {
+    const body = createEmployeeBody();
+    (body.user as Record<string, unknown>).roleId = 7;
+    await request(app.getHttpServer()).post('/api/employees').send(body).expect(201);
+
+    const savedEntity = employeeService.save.mock.calls[0][0] as Employee;
+    expect(savedEntity.user.roleId).toBe(7);
+    expect(savedEntity.user.role).toBe(UserRole.DATA_ENTRY);
+  });
+
+  it('POST /api/employees refuses a role from a non-admin', async () => {
+    actorRole = UserRole.USER;
+    try {
+      const body = createEmployeeBody();
+      (body.user as Record<string, unknown>).roleId = 7;
+      await request(app.getHttpServer()).post('/api/employees').send(body).expect(403);
+      expect(employeeService.save).not.toHaveBeenCalled();
+    } finally {
+      actorRole = UserRole.ADMIN;
+    }
   });
 
   it('POST /api/employees creates employee without custody', async () => {

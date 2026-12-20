@@ -67,6 +67,7 @@ export const sideMenuIcons: SideMenuItem[] = [
       { alt: 'المعاملات', href: '/accounting/transactions' },
       { alt: 'التقارير', href: '/accounting/transaction-lines' },
       { alt: 'إعدادات الشركة', href: '/settings/company' },
+      { alt: 'الأدوار والصلاحيات', href: '/settings/roles' },
     ],
   },
   {

@@ -16,6 +16,7 @@ declare module 'next-auth' {
       id: string;
       username: string;
       role?: string;
+      permissions?: string[];
       name?: string | null;
       email?: string | null;
       image?: string | null;

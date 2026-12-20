@@ -1,3 +1,5 @@
+import { homeForPermissions } from './permissions';
+
 export const LOCALES = ['ar', 'en'] as const;
 export type AppLocale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: AppLocale = 'ar';
@@ -24,7 +26,13 @@ export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PAGE_SEGMENTS.some((page) => pathname.includes(page));
 }
 
-export function homeForRole(role: string | undefined): string {
+/**
+ * Landing page after login. With a permission list it is the first module the
+ * user may view; older sessions fall back to the role.
+ */
+export function homeForRole(role: string | undefined, permissions?: readonly string[]): string {
+  const fromPermissions = homeForPermissions(permissions);
+  if (fromPermissions) return fromPermissions;
   return role?.toUpperCase() === 'DATA_ENTRY' ? 'office' : 'home';
 }
 

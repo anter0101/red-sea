@@ -9,6 +9,7 @@ import {
   Param,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
   Get,
   Req,
   Query,
@@ -31,6 +32,7 @@ import {
 } from './employee.mapper';
 import { HeaderUtil } from 'src/core/utils/header-util';
 import { UserService } from '../user/user.service';
+import { RoleService } from '../role/role.service';
 import { EmployeeQueryDTO } from './dtos/query-employee.dto';
 import { FindOptionsWhere } from 'typeorm';
 import { Employee } from './employee.entity';
@@ -74,6 +76,7 @@ export class EmployeeController {
   constructor(
     private readonly employeeService: EmployeeService,
     private readonly userService: UserService,
+    private readonly roleService: RoleService,
     private readonly branchService: BranchService,
     private readonly accountService: AccountService,
     private readonly contactService: ContactService,
@@ -81,6 +84,15 @@ export class EmployeeController {
     private readonly custodyService: CustodyService,
     private readonly dataSource: DataSource,
   ) {}
+
+  /** Picking a role grants permissions, so only an admin may do it. */
+  private async assertCanAssignRole(roleId: number | undefined, actor?: UserDTO): Promise<void> {
+    if (!roleId) return;
+    if (actor?.role !== UserRole.ADMIN) {
+      throw new ForbiddenException('Only an admin can assign a role');
+    }
+    await this.roleService.getOrThrow(roleId);
+  }
 
   @Get('/')
   @RequirePermission('branches', 'view')
@@ -168,6 +180,9 @@ export class EmployeeController {
     if (emailCheck) {
       throw new BadRequestException(`User with email ${dto.user.email} already exists`);
     }
+
+    // Employees keep the DATA_ENTRY enum; roleId only picks their permissions.
+    await this.assertCanAssignRole(dto.user.roleId, user);
 
     const existing = await this.branchService.findByFields({
       where: { id: dto.branchId },
@@ -306,6 +321,8 @@ export class EmployeeController {
         throw new BadRequestException(`User with email ${dto.user.email} already exists`);
       }
     }
+
+    await this.assertCanAssignRole(dto.user?.roleId, user);
 
     // Assign the existing user's ID to the DTO to update the correct record
     if (dto.user) {

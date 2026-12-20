@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { signIn, getSession } from 'next-auth/react';
-
+import { getSession,signIn } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
@@ -46,7 +45,9 @@ export const useLogin = () => {
           (Array.isArray(localeParam) ? localeParam[0] : localeParam) || DEFAULT_LOCALE;
         // Full navigation so the new session cookie is sent. A client-side
         // push is bounced back to login when middleware still sees no session.
-        window.location.assign(`/${locale}/${homeForRole(session?.user?.role)}`);
+        window.location.assign(
+          `/${locale}/${homeForRole(session?.user?.role, session?.user?.permissions)}`,
+        );
         return { ok: true };
       } else {
         // Handle authentication failure

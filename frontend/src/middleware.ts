@@ -9,6 +9,7 @@ import {
   loginPath,
   pathnameHasLocale,
 } from './lib/auth-paths';
+import { canOpenPath, stripLocale } from './lib/permissions';
 
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;
@@ -33,13 +34,21 @@ export default auth((req) => {
   }
 
   if (isLoggedIn && publicPage) {
-    const home = homeForRole(session?.user?.role);
+    const home = homeForRole(session?.user?.role, session?.user?.permissions);
     return NextResponse.redirect(new URL(`/${locale}/${home}`, req.url));
   }
 
   if (isLoggedIn && pathname === `/${locale}`) {
-    const home = homeForRole(session?.user?.role);
+    const home = homeForRole(session?.user?.role, session?.user?.permissions);
     return NextResponse.redirect(new URL(`/${locale}/${home}`, req.url));
+  }
+
+  // Block pages the user's role has no `view` permission for. The API checks
+  // every request too; this keeps people off screens that would only show errors.
+  if (isLoggedIn && !canOpenPath(pathname, session?.user?.permissions, session?.user?.role)) {
+    const home = homeForRole(session?.user?.role, session?.user?.permissions);
+    const target = stripLocale(pathname).startsWith(`/${home}`) ? 'no-access' : home;
+    return NextResponse.redirect(new URL(`/${locale}/${target}`, req.url));
   }
 
   return NextResponse.next();
