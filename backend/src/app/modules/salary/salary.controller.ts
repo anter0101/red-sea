@@ -40,7 +40,7 @@ export class SalaryController {
   ) {}
 
   @Get('/')
-  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'view')
+  @RequirePermission(['hr', 'drivers', 'driverAssistants', 'branches'], 'view')
   @ApiOperation({ summary: 'Get the list of salaries paginated' })
   @ApiResponse({
     status: 200,
@@ -95,7 +95,7 @@ export class SalaryController {
   }
 
   @Post('/')
-  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'create')
+  @RequirePermission(['hr', 'drivers', 'driverAssistants', 'branches'], 'create')
   @ApiOperation({
     summary: 'Create or update salary by userId (upsert)',
     description:
@@ -134,7 +134,7 @@ export class SalaryController {
   }
 
   @Put('/:id')
-  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'edit')
+  @RequirePermission(['hr', 'drivers', 'driverAssistants', 'branches'], 'edit')
   @ApiOperation({ summary: 'Update existing salary record' })
   @ApiResponse({ status: 200, description: 'Record updated', type: SalaryDTO })
   async update(
@@ -153,7 +153,7 @@ export class SalaryController {
   }
 
   @Delete('/:id')
-  @RequirePermission(['drivers', 'driverAssistants', 'branches'], 'delete')
+  @RequirePermission(['hr', 'drivers', 'driverAssistants', 'branches'], 'delete')
   @ApiOperation({ summary: 'Delete salary record' })
   async delete(@Param('id') id: number): Promise<void> {
     const existing = await this.salaryService.findById(id);

@@ -30,7 +30,11 @@
     "saved": "تم حفظ المستخدم",
     "deleted": "تم حذف المستخدم",
     "deleteTitle": "حذف {name}؟",
-    "deleteDescription": "المستخدم هيتشال ومش هيقدر يدخل تاني."
+    "deleteDescription": "المستخدم هيتشال ومش هيقدر يدخل تاني.",
+    "inBranch": "تابع لفرع",
+    "branchPlaceholder": "اختار الفرع",
+    "branchHint": "الفرع بيتستخدم في العهدة وطلبات المكتب للموظف.",
+    "branch": "الفرع"
   },
   "expiry": {
     "title": "تنبيهات انتهاء المستندات",
@@ -58,6 +62,47 @@
       "CREMINALRECORD": "الفيش الجنائي",
       "SECURITYCLEARANCE": "التصريح الأمني",
       "MILITITARYSTATUS": "الموقف من التجنيد"
+    }
+  },
+  "payroll": {
+    "title": "الرواتب",
+    "subtitle": "كشف الرواتب الشهري من إعدادات المرتب وأيام العمل والعمولات.",
+    "month": "الشهر",
+    "export": "تصدير CSV",
+    "addSalary": "إضافة مرتب",
+    "editSalary": "تعديل المرتب",
+    "addDay": "يوم عمل",
+    "addCommission": "عمولة",
+    "name": "الاسم",
+    "type": "النوع",
+    "workDays": "أيام العمل",
+    "base": "الأساسي",
+    "workDaysPay": "أجر الأيام",
+    "commissions": "العمولات",
+    "total": "الإجمالي",
+    "grandTotal": "إجمالي الشهر",
+    "empty": "مفيش مرتبات متسجلة. دوس \"إضافة مرتب\".",
+    "person": "الشخص",
+    "pickPerson": "اختار الشخص",
+    "salaryAmount": "المبلغ",
+    "dailyPrice": "سعر اليوم",
+    "salaryHint": "ثابت: المبلغ بس. شهري: المبلغ + أيام × سعر اليوم + العمولات. يومي: الأيام × سعر اليوم. عمولة: الأيام × سعر اليوم + العمولات.",
+    "date": "التاريخ",
+    "commissionAmount": "قيمة العمولة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "saved": "تم الحفظ",
+    "types": {
+      "FIXED": "ثابت",
+      "HOURLY": "بالساعة",
+      "DAILY": "يومي",
+      "MONTHLY": "شهري",
+      "COMMISSION": "عمولة",
+      "NOLON_PERCENT": "نسبة من النولون"
+    },
+    "notes": {
+      "NO_SALARY_TYPE": "النوع مش محدد",
+      "HOURLY_NO_HOURS": "الساعات مش متسجلة"
     }
   }
 }

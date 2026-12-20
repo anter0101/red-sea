@@ -87,6 +87,16 @@ export class UserDTO extends BaseDTO {
   roleId?: number;
 
   @ApiProperty({
+    example: 1,
+    description: 'Branch id; null clears it',
+    required: false,
+    nullable: true,
+  })
+  @IsOptional()
+  @IsInt()
+  branchId?: number;
+
+  @ApiProperty({
     example: 'John',
     description: 'First name of the user',
     required: false,

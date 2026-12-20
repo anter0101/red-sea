@@ -23,6 +23,7 @@ export const modules = {
   hr: 'الموارد البشرية',
   users: 'المستخدمون',
   expiry: 'تنبيهات المستندات',
+  payroll: 'الرواتب',
 } as const;
 
 // Detail page labels for dynamic ID segments (e.g., /drivers/[id])

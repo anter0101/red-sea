@@ -68,6 +68,26 @@ export class UserController {
     private readonly roleService: RoleService,
   ) {}
 
+  /** A branch id must point to a live branch (null clears it). */
+  private async assertBranchExists(branchId?: number | null): Promise<void> {
+    if (branchId === undefined || branchId === null) return;
+    const rows: unknown[] = await this.dataSource.query(
+      `SELECT 1 FROM "branches" WHERE "id" = $1 AND "deleted_at" IS NULL`,
+      [branchId],
+    );
+    if (rows.length === 0) {
+      throw new BadRequestException(`Branch with id ${branchId} does not exist`);
+    }
+  }
+
+  /** Employees take the branch of their user, so custody and office requests follow it. */
+  private async syncEmployeeBranch(userId: number, branchId: number | null): Promise<void> {
+    await this.dataSource.query(`UPDATE "employees" SET "branchId" = $1 WHERE "userId" = $2`, [
+      branchId,
+      userId,
+    ]);
+  }
+
   /**
    * Picking a role grants permissions. Only an admin or someone with the HR
    * permission for this action may do it, they can only hand out permissions
@@ -228,6 +248,7 @@ export class UserController {
     }
 
     await this.assertCanAssignRole(user, createUserDTO, 'hr:create');
+    await this.assertBranchExists(createUserDTO.branchId);
     Object.assign(createUserDTO, await this.roleService.resolveUserRole(createUserDTO));
 
     // Validate contacts for duplicate phone numbers in payload before any DB writes
@@ -306,6 +327,7 @@ export class UserController {
       await this.assertCanAssignRole(user, userDTO, 'hr:edit');
       Object.assign(userDTO, await this.roleService.resolveUserRole(userDTO));
     }
+    await this.assertBranchExists(userDTO.branchId);
 
     // Extract and validate contacts (if provided) before any DB writes
     const contacts = (userDTO as any).contacts as { phone: string }[] | undefined;
@@ -354,6 +376,7 @@ export class UserController {
 
       userDTO.id = id;
       const result = await this.userService.update(userDTO, user?.email);
+      if (userDTO.branchId !== undefined) await this.syncEmployeeBranch(id, userDTO.branchId);
 
       if (contacts && contacts.length > 0) {
         const existingContacts = (await this.contactService.find({

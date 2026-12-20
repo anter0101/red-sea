@@ -30,7 +30,11 @@
     "saved": "User saved",
     "deleted": "User deleted",
     "deleteTitle": "Delete {name}?",
-    "deleteDescription": "The user is removed and can no longer sign in."
+    "deleteDescription": "The user is removed and can no longer sign in.",
+    "inBranch": "Assigned to a branch",
+    "branchPlaceholder": "Select a branch",
+    "branchHint": "The branch is used for the employee's custody and office requests.",
+    "branch": "Branch"
   },
   "expiry": {
     "title": "Document expiry alerts",
@@ -58,6 +62,47 @@
       "CREMINALRECORD": "Criminal record",
       "SECURITYCLEARANCE": "Security clearance",
       "MILITITARYSTATUS": "Military status"
+    }
+  },
+  "payroll": {
+    "title": "Payroll",
+    "subtitle": "Monthly payroll from salary setup, work days and commissions.",
+    "month": "Month",
+    "export": "Export CSV",
+    "addSalary": "Add salary",
+    "editSalary": "Edit salary",
+    "addDay": "Work day",
+    "addCommission": "Commission",
+    "name": "Name",
+    "type": "Type",
+    "workDays": "Work days",
+    "base": "Base",
+    "workDaysPay": "Days pay",
+    "commissions": "Commissions",
+    "total": "Total",
+    "grandTotal": "Month total",
+    "empty": "No salaries yet. Click \"Add salary\".",
+    "person": "Person",
+    "pickPerson": "Select a person",
+    "salaryAmount": "Amount",
+    "dailyPrice": "Daily price",
+    "salaryHint": "Fixed: amount only. Monthly: amount + days × daily price + commissions. Daily: days × daily price. Commission: days × daily price + commissions.",
+    "date": "Date",
+    "commissionAmount": "Commission amount",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "types": {
+      "FIXED": "Fixed",
+      "HOURLY": "Hourly",
+      "DAILY": "Daily",
+      "MONTHLY": "Monthly",
+      "COMMISSION": "Commission",
+      "NOLON_PERCENT": "Freight %"
+    },
+    "notes": {
+      "NO_SALARY_TYPE": "No type set",
+      "HOURLY_NO_HOURS": "Hours not recorded"
     }
   }
 }

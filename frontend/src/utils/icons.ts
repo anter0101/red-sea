@@ -98,6 +98,7 @@ export const sideMenuIcons: SideMenuItem[] = [
     href: '/hr/users',
     subItems: [
       { alt: 'المستخدمون', href: '/hr/users' },
+      { alt: 'الرواتب', href: '/hr/payroll' },
       { alt: 'تنبيهات المستندات', href: '/hr/expiry' },
       { alt: 'الأدوار والصلاحيات', href: '/hr/roles' },
     ],

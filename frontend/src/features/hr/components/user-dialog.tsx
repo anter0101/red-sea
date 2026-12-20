@@ -15,6 +15,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { useGetAllBranches } from '@/features/branches/api/get-all';
 import {
   Select,
   SelectContent,
@@ -41,6 +43,7 @@ const EMPTY: HrUserForm = {
   email: '',
   password: '',
   roleId: undefined,
+  branchId: undefined,
   status: 'AVAILABLE',
 };
 
@@ -50,6 +53,7 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
   const t = useTranslations('hr.users');
   const { can } = usePermissions();
   const roles = useRoles(open);
+  const { branches } = useGetAllBranches({ page: 1, pageSize: 200 } as never);
   const [form, setForm] = useState<HrUserForm>(EMPTY);
 
   useEffect(() => {
@@ -62,6 +66,7 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
             email: user.email ?? '',
             password: '',
             roleId: user.roleId ?? undefined,
+            branchId: user.branchId ?? undefined,
             status: user.status === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE',
           }
         : EMPTY,
@@ -99,6 +104,12 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
       activated: form.status === 'AVAILABLE',
       ...(form.password ? { password: form.password } : {}),
       ...(form.roleId !== undefined ? { roleId: form.roleId } : {}),
+      // Toggle off clears the branch on edit; on create it is simply left out.
+      ...(form.branchId !== undefined
+        ? { branchId: form.branchId }
+        : user
+          ? { branchId: null }
+          : {}),
     };
     if (user) update.mutate({ id: user.id, data: payload });
     else create.mutate(payload);
@@ -186,6 +197,34 @@ export function UserDialog({ open, onOpenChange, user }: Props) {
               </SelectContent>
             </Select>
           </div>
+        </div>
+
+        <div className="grid gap-3 rounded-lg border p-3">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="hr-branch-toggle">{t('inBranch')}</Label>
+            <Switch
+              id="hr-branch-toggle"
+              checked={form.branchId !== undefined}
+              onCheckedChange={(on) =>
+                set('branchId', on && branches[0] ? Number(branches[0].id) : undefined)
+              }
+            />
+          </div>
+          {form.branchId !== undefined && (
+            <Select value={String(form.branchId)} onValueChange={(v) => set('branchId', Number(v))}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={t('branchPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {branches.map((b) => (
+                  <SelectItem key={b.id} value={String(b.id)}>
+                    {b.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <p className="text-xs text-muted-foreground">{t('branchHint')}</p>
         </div>
 
         <DialogFooter>

@@ -47,6 +47,10 @@ export class User extends BaseEntity {
   @JoinColumn({ name: 'role_id' })
   roleRef?: Role;
 
+  /** Branch the user works in (null = none). */
+  @Column({ name: 'branch_id', type: 'int', nullable: true })
+  branchId?: number;
+
   @Column({ name: 'first_name', type: 'varchar', length: 100, nullable: true })
   firstName?: string;
 

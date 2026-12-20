@@ -53,7 +53,7 @@ export class BranchController {
   // GET ALL (paginated)
   // ------------------------------------------------------------------------
   @Get('/')
-  @RequirePermission('branches', 'view')
+  @RequirePermission(['hr', 'branches'], 'view')
   @ApiOperation({ summary: 'Get list of branches paginated' })
   @ApiResponse({
     status: 200,
@@ -103,7 +103,7 @@ export class BranchController {
   // GET BY ID
   // ------------------------------------------------------------------------
   @Get('/:id')
-  @RequirePermission('branches', 'view')
+  @RequirePermission(['hr', 'branches'], 'view')
   @ApiOperation({ summary: 'Get branch by id' })
   @ApiResponse({ status: 200, description: 'Branch found', type: BranchDTO })
   async getBranchById(@Param('id', ParseIntPipe) id: number): Promise<BranchDTO> {

@@ -29,6 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useGetAllBranches } from '@/features/branches/api/get-all';
 import { useRoles } from '@/features/roles/hooks/use-roles';
 import { usePermissions } from '@/hooks/auth/use-permissions';
 import { usePaginationParams } from '@/hooks/use-pagination-params';
@@ -47,6 +48,7 @@ export function UsersPageClient() {
   const [search, setSearch] = useState('');
   const { users, totalCount, isPending } = useHrUsers({ ...params, search: search || undefined });
   const roles = useRoles(can('hr', 'view'));
+  const { branches } = useGetAllBranches({ page: 1, pageSize: 200 } as never);
 
   const [editing, setEditing] = useState<HrUser | undefined>();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -106,6 +108,7 @@ export function UsersPageClient() {
             <TableHead>{t('name')}</TableHead>
             <TableHead>{t('email')}</TableHead>
             <TableHead>{t('role')}</TableHead>
+            <TableHead>{t('branch')}</TableHead>
             <TableHead>{t('status')}</TableHead>
             <TableHead className="w-24" />
           </TableRow>
@@ -117,6 +120,9 @@ export function UsersPageClient() {
               <TableCell>{user.email}</TableCell>
               <TableCell>
                 <Badge variant="secondary">{roleName(user)}</Badge>
+              </TableCell>
+              <TableCell>
+                {branches.find((b) => Number(b.id) === user.branchId)?.name ?? '—'}
               </TableCell>
               <TableCell>
                 {user.status === 'UNAVAILABLE'
@@ -156,7 +162,7 @@ export function UsersPageClient() {
           ))}
           {!isPending && users.length === 0 && (
             <TableRow>
-              <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+              <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
                 {t('empty')}
               </TableCell>
             </TableRow>
