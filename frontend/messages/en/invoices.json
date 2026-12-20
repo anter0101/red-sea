@@ -58,5 +58,6 @@
   "selectedSummary": "{count} invoices for {client}, total {total}",
   "collectAction": "Collect",
   "clearSelection": "Clear selection",
-  "selectInvoice": "Select invoice {code}"
+  "selectInvoice": "Select invoice {code}",
+  "allClients": "All clients"
 }

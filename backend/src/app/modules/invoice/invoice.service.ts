@@ -226,6 +226,9 @@ export class InvoiceService {
     if (query.clientId) {
       qb.andWhere('client.id = :clientId', { clientId: query.clientId });
     }
+    if (query.unpaid) {
+      qb.andWhere('invoice.voucher_id IS NULL');
+    }
     if (query.search?.trim()) {
       qb.andWhere(
         '(invoice.code ILIKE :term OR invoice.clientName ILIKE :term OR client.name ILIKE :term)',

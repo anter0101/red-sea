@@ -74,5 +74,12 @@
     "amount": "Enter an amount above zero",
     "account": "Choose an account",
     "bank": "Choose a bank account"
-  }
+  },
+  "receiveFromInvoices": "Receive from invoices",
+  "receiveManually": "Receive manually",
+  "receiveFromInvoicesHint": "Choose the client and their unpaid invoices; the voucher is filled in for you.",
+  "client": "Client",
+  "chooseClient": "Choose a client",
+  "next": "Next",
+  "noUnpaidInvoices": "This client has no unpaid invoices."
 }
