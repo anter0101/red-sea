@@ -9,6 +9,11 @@ import {
   sessionExpiresAt,
 } from '@/lib/session-lifetime';
 
+// Server-side calls cannot use a relative URL. In Docker the public backend URL
+// is empty (the browser goes through nginx), so BACKEND_INTERNAL_URL points
+// at the backend container instead.
+const serverBaseURL = process.env.BACKEND_INTERNAL_URL || undefined;
+
 export const authConfig = {
   pages: {
     signIn: '/login',
@@ -47,10 +52,11 @@ export const authConfig = {
 
         // Case 2: Regular email/password login
         try {
-          const response = await client.post('/api/auth/login', {
-            email,
-            password,
-          });
+          const response = await client.post(
+            '/api/auth/login',
+            { email, password },
+            { baseURL: serverBaseURL ?? client.defaults.baseURL },
+          );
           if (!response?.data?.user || !response?.data?.token) {
             throw new Error('Invalid credentials');
           }
@@ -107,6 +113,7 @@ export const authConfig = {
       if (trigger === 'update' && token.token) {
         try {
           const res = await client.get<{ permissions?: string[] }>('/api/auth/me', {
+            baseURL: serverBaseURL ?? client.defaults.baseURL,
             headers: { Authorization: `Bearer ${token.token}` },
           });
           if (Array.isArray(res.data?.permissions)) token.permissions = res.data.permissions;
