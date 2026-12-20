@@ -1,4 +1,8 @@
-import { Body, Controller, Logger, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Logger, Post, Res, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { AuthGuard, AuthUser } from 'src/core/security';
+import { RoleService } from '../role/role.service';
+import type { User } from '../user/user.entity';
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { AuthLoginDTO } from './dto/auth-login.dto';
@@ -11,6 +15,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly userService: UserService,
+    private readonly roleService: RoleService,
   ) {}
 
   @Post('/login')
@@ -24,6 +29,15 @@ export class AuthController {
     res.json({
       user,
       token: jwt.access_token,
+      permissions: user ? await this.roleService.permissionKeysForUser(user) : [],
     });
+  }
+
+  /** Fresh permissions for the signed-in user, so a changed role applies without a new login. */
+  @Get('/me')
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard)
+  async me(@AuthUser() user: User): Promise<{ user: User; permissions: string[] }> {
+    return { user, permissions: await this.roleService.permissionKeysForUser(user) };
   }
 }

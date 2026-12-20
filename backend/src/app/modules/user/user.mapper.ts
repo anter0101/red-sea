@@ -19,6 +19,7 @@ const allowedUserDtoKeys: ReadonlyArray<keyof UserDTO | keyof BaseDTO> = [
   'activated',
   'imageUrl',
   'role',
+  'roleId',
   'status',
   'firstName',
   'lastName',
@@ -87,6 +88,7 @@ export const mapUserCreateDtoToEntity = async (dto: CreateUserDTO): Promise<User
   user.activated = dto.activated ?? false;
   user.imageUrl = dto.imageUrl;
   user.role = dto.role ?? UserRole.USER;
+  user.roleId = dto.roleId;
   user.status = dto.status ?? UserStatus.AVAILABLE;
   user.firstName = dto.firstName;
   user.lastName = dto.lastName;
@@ -116,6 +118,7 @@ export const mapUserUpdateDtoToEntity = async (dto: UpdateUserDTO): Promise<User
   if (dto.activated !== undefined) user.activated = dto.activated;
   if (dto.imageUrl !== undefined) user.imageUrl = dto.imageUrl;
   if (dto.role !== undefined) user.role = dto.role;
+  if (dto.roleId !== undefined) user.roleId = dto.roleId;
   if (dto.status !== undefined) user.status = dto.status;
   if (dto.firstName !== undefined) user.firstName = dto.firstName;
   if (dto.lastName !== undefined) user.lastName = dto.lastName;

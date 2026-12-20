@@ -56,6 +56,7 @@ import { InvoiceModule } from './modules/invoice/invoice.module';
 import { CompanySettingsModule } from './modules/company-settings/company-settings.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdempotencyModule } from './modules/idempotency/idempotency.module';
+import { RoleModule } from './modules/role/role.module';
 
 @Module({
   imports: [
@@ -128,6 +129,7 @@ import { IdempotencyModule } from './modules/idempotency/idempotency.module';
     I18nModule,
     HealthModule,
     IdempotencyModule,
+    RoleModule,
   ],
   controllers: [],
   providers: [],

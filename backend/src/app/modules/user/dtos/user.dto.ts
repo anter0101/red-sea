@@ -1,5 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsEmail, IsEnum, IsOptional, IsBoolean, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsEmail,
+  IsEnum,
+  IsOptional,
+  IsBoolean,
+  IsDateString,
+  IsInt,
+} from 'class-validator';
 import { Exclude, Type } from 'class-transformer';
 import { BaseDTO } from 'src/core/utils/base.dto';
 import { UserRole } from 'src/core/enums/user-role';
@@ -68,6 +76,15 @@ export class UserDTO extends BaseDTO {
   @IsOptional()
   @IsEnum(UserRole)
   role: UserRole;
+
+  @ApiProperty({
+    example: 7,
+    description: 'Custom role id (from /api/roles); a system role also sets `role`',
+    required: false,
+  })
+  @IsOptional()
+  @IsInt()
+  roleId?: number;
 
   @ApiProperty({
     example: 'John',

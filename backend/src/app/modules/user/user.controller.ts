@@ -39,6 +39,7 @@ import {
   PERSON_ACCOUNT_PARENTS,
 } from '../account/person-account.constants';
 import { UserStatsDTO } from './dtos/user-stats.dto';
+import { RoleService } from '../role/role.service';
 
 @Controller('api/users')
 @ApiBearerAuth()
@@ -53,6 +54,7 @@ export class UserController {
     private readonly contactService: ContactService,
     private readonly accountService: AccountService,
     private readonly dataSource: DataSource,
+    private readonly roleService: RoleService,
   ) {}
 
   @Get('/')
@@ -151,6 +153,7 @@ export class UserController {
       'username',
       'status',
       'role',
+      'roleId',
       'firstName',
       'lastName',
       'personalId',
@@ -185,6 +188,8 @@ export class UserController {
         throw new BadRequestException(`User with email ${createUserDTO.email} already exists`);
       }
     }
+
+    Object.assign(createUserDTO, await this.roleService.resolveUserRole(createUserDTO));
 
     // Validate contacts for duplicate phone numbers in payload before any DB writes
     const contacts = (createUserDTO as any).contacts as { phone: string }[] | undefined;
@@ -256,6 +261,10 @@ export class UserController {
     const existing = await this.userService.findById(id);
     if (!existing) {
       throw new NotFoundException(`User with id ${id} not found`);
+    }
+
+    if (userDTO.roleId !== undefined || userDTO.role !== undefined) {
+      Object.assign(userDTO, await this.roleService.resolveUserRole(userDTO));
     }
 
     // Extract and validate contacts (if provided) before any DB writes

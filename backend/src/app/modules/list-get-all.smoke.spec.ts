@@ -36,6 +36,7 @@ import { UserService } from './user/user.service';
 import { UserController } from './user/user.controller';
 import { ContactService } from './contact/contact.service';
 import { AccountService } from './account/account.service';
+import { RoleService } from './role/role.service';
 import { PriceTypeController } from './price-type/price-type.controller';
 import { PriceTypeService } from './price-type/price-type.service';
 import { TireModelController } from './tire-model/tire-model.controller';
@@ -209,6 +210,7 @@ const cases: SmokeCase[] = [
       { provide: UserService, useValue: { findAndCount: emptyFindAndCount() } },
       { provide: ContactService, useValue: stub() },
       { provide: AccountService, useValue: stub() },
+      { provide: RoleService, useValue: stub() },
       { provide: DataSource, useValue: stub() },
     ],
   },

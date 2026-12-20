@@ -41,7 +41,7 @@ export class User extends BaseEntity {
 
   /** Custom role with its permissions. Replaces the `role` enum once controllers are converted. */
   @Column({ name: 'role_id', type: 'int', nullable: true })
-  roleId?: number | null;
+  roleId?: number;
 
   @ManyToOne(() => Role, (role) => role.users, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'role_id' })
