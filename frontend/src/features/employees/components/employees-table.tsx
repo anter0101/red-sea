@@ -10,6 +10,7 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { CodeLink } from '@/components/main-table/code-link';
 import { DataTable } from '@/components/main-table/data-table';
 import { Badge } from '@/components/ui/badge';
+import { Can } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import { usePageKey } from '@/utils/use-page-key';
 
@@ -85,12 +86,16 @@ export default function EmployeesTable({ data, branchId, onEdit, onDelete }: Emp
                 <Eye className="w-4 h-4 text-blue-600" />
               </Link>
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => onEdit(row.original.id)}>
-              <Pencil className="w-4 h-4 text-gray-600" />
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => onDelete(row.original.id)}>
-              <Trash2 className="w-4 h-4 text-red-600" />
-            </Button>
+            <Can module="branches" action="edit">
+              <Button variant="ghost" size="sm" onClick={() => onEdit(row.original.id)}>
+                <Pencil className="w-4 h-4 text-gray-600" />
+              </Button>
+            </Can>
+            <Can module="branches" action="delete">
+              <Button variant="ghost" size="sm" onClick={() => onDelete(row.original.id)}>
+                <Trash2 className="w-4 h-4 text-red-600" />
+              </Button>
+            </Can>
           </div>
         ),
       },

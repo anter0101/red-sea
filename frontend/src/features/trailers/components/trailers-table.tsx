@@ -10,6 +10,7 @@ import UpdateVehicleStatusDialog from '@/components/common/update-vehicle-status
 import { CodeLink } from '@/components/main-table/code-link';
 import { DataTable } from '@/components/main-table/data-table';
 import { Badge } from '@/components/ui/badge';
+import { Can } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import { OwnerShipTypes } from '@/enums/ownership';
 import type { VehicleStatus } from '@/enums/vehicle-status';
@@ -89,16 +90,18 @@ export default function TrailersTable({ data }: TrailersTableProps) {
         header: 'الإجراءات',
         cell: ({ row }) => (
           <div className="flex justify-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              title={tChangeStatus('action')}
-              onClick={() => setSelectedTrailer(row.original)}
-            >
-              <Pencil className="h-4 w-4 text-gray-600" />
-            </Button>
+            <Can module="trailers" action="edit">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                title={tChangeStatus('action')}
+                onClick={() => setSelectedTrailer(row.original)}
+              >
+                <Pencil className="h-4 w-4 text-gray-600" />
+              </Button>
+            </Can>
           </div>
         ),
       },

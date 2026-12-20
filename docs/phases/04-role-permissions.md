@@ -93,3 +93,10 @@ Access that changed from the old enum roles (found by comparing every old `@Role
 - `car-model` and `tire-model` had no guards at all (unauthenticated); they now need a login and `cars` permissions.
 - Company settings, treasury (bank accounts, vouchers, checks) and owner create/update had only a class-level `@Roles`, which `RolesGuard` ignores, so any logged-in user could call them. They now need `accounting`, `billing` and `partners` permissions.
 - USER reads by id where it could only read lists (view applies to the whole module), and reads custody and office data (it now holds `office:view`).
+
+## Phase 5 notes (frontend buttons and dashboard)
+
+- `EntitiesToolbar` hides the add button unless the role has `create` on the page's module (module comes from `modulesForPath`).
+- Edit and delete buttons in the cars, trailers, suppliers, employees (branches), warehouse and transactions (accounting) tables are wrapped in `<Can>`.
+- The home dashboard only calls the stats and count endpoints for modules the role can view, and hides the cards and sections of the others.
+- Not done: edit/delete buttons inside detail pages, wizards and attachment panels still show; the API refuses them with 403.

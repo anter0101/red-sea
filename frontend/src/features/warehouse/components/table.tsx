@@ -7,6 +7,7 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 
 import { CodeLink } from '@/components/main-table/code-link';
 import { DataTable } from '@/components/main-table/data-table';
+import { Can } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -97,26 +98,34 @@ export default function ProductsTable({ data }: ProductsTableProps) {
           const item = row.original;
           return (
             <div className="flex items-center justify-center gap-1">
-              <Button variant="ghost" size="sm" onClick={() => router.push(`/warehouse/${item.id}`)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => router.push(`/warehouse/${item.id}`)}
+              >
                 <Eye className="w-4 h-4 text-blue-600" />
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => router.push(`/warehouse/${item.id}/update`)}
-              >
-                <Pencil className="w-4 h-4 text-gray-600" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setProductToDelete(item);
-                  setDeleteDialogOpen(true);
-                }}
-              >
-                <Trash2 className="w-4 h-4 text-red-600" />
-              </Button>
+              <Can module="warehouse" action="edit">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => router.push(`/warehouse/${item.id}/update`)}
+                >
+                  <Pencil className="w-4 h-4 text-gray-600" />
+                </Button>
+              </Can>
+              <Can module="warehouse" action="delete">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setProductToDelete(item);
+                    setDeleteDialogOpen(true);
+                  }}
+                >
+                  <Trash2 className="w-4 h-4 text-red-600" />
+                </Button>
+              </Can>
             </div>
           );
         },

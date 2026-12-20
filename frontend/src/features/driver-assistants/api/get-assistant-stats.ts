@@ -8,9 +8,10 @@ export type DriverAssistantStats = {
   available: number;
 };
 
-export const useGetDriverAssistantStats = () => {
+export const useGetDriverAssistantStats = (enabled = true) => {
   return useQuery({
     queryKey: ['user-stats', UserRoles.DRIVER_ASSISTANT],
+    enabled,
     queryFn: async () => {
       const res = await client.get<DriverAssistantStats>('/api/users/stats', {
         params: { role: UserRoles.DRIVER_ASSISTANT },

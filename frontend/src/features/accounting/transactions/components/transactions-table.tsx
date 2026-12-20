@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Pencil } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Can } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -72,15 +73,17 @@ export default function TransactionsTable({ data, onEdit }: TransactionsTablePro
               <TableCell>
                 <div className="flex gap-2 justify-center">
                   {item.status === 'DRAFT' ? (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-action-icon hover:bg-muted hover:text-action-icon"
-                      title={t('table.edit-draft')}
-                      onClick={() => onEdit?.(item.id)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
+                    <Can module="accounting" action="edit">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-action-icon hover:bg-muted hover:text-action-icon"
+                        title={t('table.edit-draft')}
+                        onClick={() => onEdit?.(item.id)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    </Can>
                   ) : (
                     <span className="inline-flex h-8 w-8" aria-hidden />
                   )}

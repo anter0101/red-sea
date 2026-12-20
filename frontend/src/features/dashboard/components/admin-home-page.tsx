@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
+import { usePermissions } from '@/hooks/auth/use-permissions';
 import { useDashboardModuleCounts } from '@/features/dashboard/api/use-module-counts';
 import { useGetAccountingDashboard } from '@/features/dashboard/api/get-accounting-dashboard';
 import { AccountingKpiStrip } from '@/features/dashboard/components/accounting-kpi-strip';
@@ -21,46 +22,63 @@ import { useGetTrailerStats } from '@/features/trailers/api/get-trailer-stats';
 import { useGetJourneyStats } from '@/features/trips/api/get-journey-stats';
 
 export default function AdminHomePage() {
+  const { can } = usePermissions();
   const [range, setRange] = useState<DashboardRangePreset>('today');
   const dateParams = useMemo(() => getDashboardDateRange(range), [range]);
 
-  const journeyQuery = useGetJourneyStats({
-    createdAtFrom: dateParams.createdAtFrom,
-    createdAtTo: dateParams.createdAtTo,
+  const journeyQuery = useGetJourneyStats(
+    can('trips')
+      ? { createdAtFrom: dateParams.createdAtFrom, createdAtTo: dateParams.createdAtTo }
+      : undefined,
+  );
+  const accountingQuery = useGetAccountingDashboard(
+    { dateFrom: dateParams.dateFrom, dateTo: dateParams.dateTo },
+    can('accounting'),
+  );
+  const driversQuery = useGetDriverStats(can('drivers'));
+  const assistantsQuery = useGetDriverAssistantStats(can('driverAssistants'));
+  const carsQuery = useGetCarStats(can('cars'));
+  const trailersQuery = useGetTrailerStats(can('trailers'));
+  const moduleCounts = useDashboardModuleCounts({
+    partners: can('partners'),
+    clients: can('clients'),
+    branches: can('branches'),
+    suppliers: can('suppliers'),
+    gps: can('gps'),
+    office: can('office'),
+    warehouse: can('warehouse'),
   });
-  const accountingQuery = useGetAccountingDashboard({
-    dateFrom: dateParams.dateFrom,
-    dateTo: dateParams.dateTo,
-  });
-  const driversQuery = useGetDriverStats();
-  const assistantsQuery = useGetDriverAssistantStats();
-  const carsQuery = useGetCarStats();
-  const trailersQuery = useGetTrailerStats();
-  const moduleCounts = useDashboardModuleCounts();
 
   const kpiLoading =
-    journeyQuery.isPending ||
-    driversQuery.isPending ||
-    carsQuery.isPending ||
-    trailersQuery.isPending;
+    journeyQuery.isLoading ||
+    driversQuery.isLoading ||
+    carsQuery.isLoading ||
+    trailersQuery.isLoading;
 
   return (
     <div className="flex flex-col gap-8 p-4 md:p-6 max-w-[1400px] mx-auto w-full">
       <DashboardToolbar range={range} onRangeChange={setRange} />
 
-      <AccountingKpiStrip totals={accountingQuery.data} isLoading={accountingQuery.isPending} />
+      {can('accounting') && (
+        <AccountingKpiStrip totals={accountingQuery.data} isLoading={accountingQuery.isLoading} />
+      )}
 
-      <OpsKpiStrip
-        journeyStats={journeyQuery.data}
-        driverStats={driversQuery.data}
-        carStats={carsQuery.data}
-        trailerStats={trailersQuery.data}
-        isLoading={kpiLoading}
-      />
+      {can(['trips', 'drivers', 'cars', 'trailers']) && (
+        <OpsKpiStrip
+          journeyStats={journeyQuery.data}
+          driverStats={driversQuery.data}
+          carStats={carsQuery.data}
+          trailerStats={trailersQuery.data}
+          isLoading={kpiLoading}
+        />
+      )}
 
-      <JourneyPipeline journeyStats={journeyQuery.data} isLoading={journeyQuery.isPending} />
+      {can('trips') && (
+        <JourneyPipeline journeyStats={journeyQuery.data} isLoading={journeyQuery.isLoading} />
+      )}
 
       <ModulesInfoGrid
+        canView={(module) => can(module)}
         driverStats={driversQuery.data}
         assistantStats={assistantsQuery.data}
         carStats={carsQuery.data}

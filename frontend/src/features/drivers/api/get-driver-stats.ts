@@ -7,9 +7,10 @@ export type DriverStats = {
   available: number;
 };
 
-export const useGetDriverStats = () => {
+export const useGetDriverStats = (enabled = true) => {
   return useQuery({
     queryKey: ['driver-stats'],
+    enabled,
     queryFn: async () => {
       const res = await client.get<DriverStats>('/api/drivers/stats');
       return res.data;

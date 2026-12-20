@@ -9,9 +9,13 @@ export type AccountingDashboard = {
   suppliers: number;
 };
 
-export function useGetAccountingDashboard(params: { dateFrom: string; dateTo: string }) {
+export function useGetAccountingDashboard(
+  params: { dateFrom: string; dateTo: string },
+  enabled = true,
+) {
   return useQuery({
     queryKey: ['accounting-reports-dashboard', params],
+    enabled,
     queryFn: async () => {
       const res = await client.get<AccountingDashboard>('/api/accounting/reports/dashboard', {
         params,

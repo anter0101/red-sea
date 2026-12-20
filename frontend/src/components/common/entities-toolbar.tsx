@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl';
 import ExportButton from '@/components/common/export-button';
 import { Button } from '@/components/ui/button';
 import { getRouteTitle } from '@/config/routes';
+import { usePermissions } from '@/hooks/auth/use-permissions';
+import { modulesForPath } from '@/lib/permissions';
 
 type EntityToolbarProps = {
   onAdd?: () => void;
@@ -28,6 +30,11 @@ export default function EntitiesToolbar({
 
   const currentTitle = getRouteTitle(pathname);
 
+  // The add button follows the page's module: no `create` permission, no button.
+  const { can } = usePermissions();
+  const modules = modulesForPath(pathname);
+  const canAdd = !modules || can(modules, 'create');
+
   return (
     <div className="w-full flex items-center justify-between mb-2">
       <div className="flex flex-col gap-1">
@@ -36,7 +43,7 @@ export default function EntitiesToolbar({
       </div>
 
       <div className="flex gap-2">
-        {onAdd && (
+        {onAdd && canAdd && (
           <Button onClick={onAdd}>
             <Plus className="w-4 h-4" />
             {t('add', { title: currentTitle })}

@@ -9,6 +9,7 @@ import { Pencil } from 'lucide-react';
 import UpdateVehicleStatusDialog from '@/components/common/update-vehicle-status-dialog';
 import { CodeLink } from '@/components/main-table/code-link';
 import { DataTable } from '@/components/main-table/data-table';
+import { Can } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import { translateVehicleColor } from '@/data/vehicle-colors';
 import { OwnerShipTypes } from '@/enums/ownership';
@@ -114,16 +115,18 @@ export default function CarsTable({ data }: CarsTableProps) {
         header: 'الإجراءات',
         cell: ({ row }) => (
           <div className="flex justify-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              title={tChangeStatus('action')}
-              onClick={() => setSelectedCar(row.original)}
-            >
-              <Pencil className="h-4 w-4 text-gray-600" />
-            </Button>
+            <Can module="cars" action="edit">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                title={tChangeStatus('action')}
+                onClick={() => setSelectedCar(row.original)}
+              >
+                <Pencil className="h-4 w-4 text-gray-600" />
+              </Button>
+            </Can>
           </div>
         ),
       },

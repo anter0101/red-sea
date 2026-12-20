@@ -9,6 +9,7 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { CodeLink } from '@/components/main-table/code-link';
 import { DataTable } from '@/components/main-table/data-table';
 import { Badge } from '@/components/ui/badge';
+import { Can } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import type { ISupplierTableRow } from '@/features/suppliers/api/get-all';
 import type { ISupplier } from '@/features/suppliers/types';
@@ -106,26 +107,30 @@ export default function SupplierTable({ suppliers }: SupplierTableProps) {
               >
                 <Eye className="w-4 h-4 text-blue-600" />
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => item.id != null && router.push(`/suppliers/${item.id}/update`)}
-              >
-                <Pencil className="w-4 h-4 text-gray-600" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  const supplier = suppliers?.find((s) => s.id === item.id);
-                  if (supplier && 'commercialRegister' in supplier) {
-                    setSupplierToDelete(supplier);
-                    setDeleteDialogOpen(true);
-                  }
-                }}
-              >
-                <Trash2 className="w-4 h-4 text-red-600" />
-              </Button>
+              <Can module="suppliers" action="edit">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => item.id != null && router.push(`/suppliers/${item.id}/update`)}
+                >
+                  <Pencil className="w-4 h-4 text-gray-600" />
+                </Button>
+              </Can>
+              <Can module="suppliers" action="delete">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    const supplier = suppliers?.find((s) => s.id === item.id);
+                    if (supplier && 'commercialRegister' in supplier) {
+                      setSupplierToDelete(supplier);
+                      setDeleteDialogOpen(true);
+                    }
+                  }}
+                >
+                  <Trash2 className="w-4 h-4 text-red-600" />
+                </Button>
+              </Can>
             </div>
           );
         },
