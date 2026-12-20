@@ -142,5 +142,33 @@
       "repay": "Repay loan from pay",
       "loan": "New loan"
     }
+  },
+  "profile": {
+    "notFound": "Person not found",
+    "back": "Users",
+    "openPayroll": "Payroll",
+    "perDay": "per day",
+    "totalPaid": "Total paid",
+    "totalDeductions": "Total deductions",
+    "totalLoans": "Total loans",
+    "loanOutstanding": "Loan balance",
+    "log": "Transaction log",
+    "allKinds": "All types",
+    "allMonths": "All months",
+    "date": "Date",
+    "kind": "Type",
+    "month": "Month",
+    "amount": "Amount",
+    "entry": "Entry no.",
+    "note": "Note",
+    "empty": "No transactions.",
+    "kinds": {
+      "PAYMENT": "Salary payment",
+      "DEDUCTION": "Deduction",
+      "LOAN": "Loan",
+      "LOAN_REPAYMENT": "Loan repayment",
+      "COMMISSION": "Commission",
+      "WORK_DAY": "Work day"
+    }
   }
 }

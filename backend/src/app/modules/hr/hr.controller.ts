@@ -20,6 +20,8 @@ import {
   RecordCommissionDTO,
   RecordWorkDayDTO,
 } from './dtos/payroll.dto';
+import { PersonProfileDTO } from './dtos/person-profile.dto';
+import { PersonProfileService } from './person-profile.service';
 import { PayrollPaymentsService } from './payroll-payments.service';
 import { PayrollService } from './payroll.service';
 import { ExpiringDocumentsService } from './expiring-documents.service';
@@ -33,6 +35,7 @@ export class HrController {
     private readonly expiringDocuments: ExpiringDocumentsService,
     private readonly payroll: PayrollService,
     private readonly payments: PayrollPaymentsService,
+    private readonly profiles: PersonProfileService,
   ) {}
 
   @Get('/expiring-documents')
@@ -114,5 +117,13 @@ export class HrController {
   @ApiOperation({ summary: 'Payments, deductions and repayments of one person and month' })
   entries(@Query('userId', ParseIntPipe) userId: number, @Query('month') month: string) {
     return this.payments.history(userId, month);
+  }
+
+  @Get('/people/:id')
+  @RequirePermission('hr', 'view')
+  @ApiOperation({ summary: 'A person with salary setup, loan balance and the full salary log' })
+  @ApiResponse({ status: 200, type: PersonProfileDTO })
+  person(@Param('id', ParseIntPipe) id: number): Promise<PersonProfileDTO> {
+    return this.profiles.get(id);
   }
 }

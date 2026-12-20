@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
@@ -152,7 +153,9 @@ export function PayrollPageClient() {
           {rows.map((row) => (
             <TableRow key={row.userId}>
               <TableCell className="font-medium">
-                {row.name}
+                <Link href={`/hr/users/${row.userId}`} className="hover:underline">
+                  {row.name}
+                </Link>
                 {row.note && (
                   <Badge variant="outline" className="ms-2">
                     {t(`notes.${row.note}`)}

@@ -142,5 +142,33 @@
       "repay": "سداد سلفة من الراتب",
       "loan": "سلفة جديدة"
     }
+  },
+  "profile": {
+    "notFound": "الشخص مش موجود",
+    "back": "المستخدمون",
+    "openPayroll": "كشف الرواتب",
+    "perDay": "اليوم",
+    "totalPaid": "إجمالي المصروف",
+    "totalDeductions": "إجمالي الخصومات",
+    "totalLoans": "إجمالي السلف",
+    "loanOutstanding": "سلفة متبقية",
+    "log": "سجل الحركات",
+    "allKinds": "كل الأنواع",
+    "allMonths": "كل الشهور",
+    "date": "التاريخ",
+    "kind": "النوع",
+    "month": "الشهر",
+    "amount": "المبلغ",
+    "entry": "رقم القيد",
+    "note": "ملاحظة",
+    "empty": "مفيش حركات.",
+    "kinds": {
+      "PAYMENT": "صرف راتب",
+      "DEDUCTION": "خصم",
+      "LOAN": "سلفة",
+      "LOAN_REPAYMENT": "سداد سلفة",
+      "COMMISSION": "عمولة",
+      "WORK_DAY": "يوم عمل"
+    }
   }
 }

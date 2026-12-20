@@ -93,3 +93,40 @@ export interface SalaryPayload {
   salaryAmount?: number;
   dailyWorkPrice?: number;
 }
+
+export type LogKind =
+  | 'PAYMENT'
+  | 'DEDUCTION'
+  | 'LOAN_REPAYMENT'
+  | 'LOAN'
+  | 'WORK_DAY'
+  | 'COMMISSION';
+
+export interface PersonLogItem {
+  kind: LogKind;
+  date: string;
+  month?: string;
+  amount: number;
+  note?: string;
+  transactionCode?: string;
+  transactionId?: number;
+  entryId?: number;
+}
+
+export interface PersonProfile {
+  id: number;
+  name: string;
+  email?: string;
+  role: string;
+  status?: string;
+  branchId?: number;
+  branchName?: string;
+  salaryType?: string;
+  salaryAmount?: number;
+  dailyWorkPrice?: number;
+  loanOutstanding: number;
+  totalPaid: number;
+  totalLoans: number;
+  totalDeductions: number;
+  log: PersonLogItem[];
+}

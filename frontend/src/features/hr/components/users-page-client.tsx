@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
@@ -134,7 +135,11 @@ export function UsersPageClient() {
         <TableBody>
           {users.map((user) => (
             <TableRow key={user.id}>
-              <TableCell className="font-medium">{fullName(user)}</TableCell>
+              <TableCell className="font-medium">
+                <Link href={`/hr/users/${user.id}`} className="hover:underline">
+                  {fullName(user)}
+                </Link>
+              </TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>
                 <Badge variant="secondary">{roleName(user)}</Badge>

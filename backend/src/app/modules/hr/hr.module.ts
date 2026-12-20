@@ -11,6 +11,8 @@ import { TransactionModule } from '../transaction/transaction.module';
 import { PayrollEntry } from './payroll-entry.entity';
 import { SalaryLoan } from './salary-loan.entity';
 import { PayrollPaymentsService } from './payroll-payments.service';
+import { Transaction } from '../transaction/transaction.entity';
+import { PersonProfileService } from './person-profile.service';
 import { PayrollService } from './payroll.service';
 import { HrController } from './hr.controller';
 import { ExpiringDocumentsService } from './expiring-documents.service';
@@ -26,11 +28,17 @@ import { ExpiringDocumentsService } from './expiring-documents.service';
       SalaryJourneyCommission,
       PayrollEntry,
       SalaryLoan,
+      Transaction,
     ]),
     AccountModule,
     TransactionModule,
   ],
   controllers: [HrController],
-  providers: [ExpiringDocumentsService, PayrollService, PayrollPaymentsService],
+  providers: [
+    ExpiringDocumentsService,
+    PayrollService,
+    PayrollPaymentsService,
+    PersonProfileService,
+  ],
 })
 export class HrModule {}
