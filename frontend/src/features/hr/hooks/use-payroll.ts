@@ -33,3 +33,19 @@ export const useRecordCommission = ({ onSuccess }: Callbacks = {}) =>
     queryKey: [KEY],
     onSuccess,
   });
+
+export type MoneyKind = 'payments' | 'deductions' | 'loan-repayments';
+
+export const usePayrollMoney = (kind: MoneyKind, { onSuccess }: Callbacks = {}) =>
+  useCreate<unknown, Error, { userId: number; month: string; amount: number; note?: string }>({
+    endPoint: `/api/hr/payroll/${kind}`,
+    queryKey: [KEY],
+    onSuccess,
+  });
+
+export const useGrantLoan = ({ onSuccess }: Callbacks = {}) =>
+  useCreate<unknown, Error, { userId: number; amount: number; loanDate: string; note?: string }>({
+    endPoint: '/api/hr/loans',
+    queryKey: [KEY],
+    onSuccess,
+  });

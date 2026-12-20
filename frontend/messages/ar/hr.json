@@ -112,6 +112,35 @@
     "notes": {
       "NO_SALARY_TYPE": "النوع مش محدد",
       "HOURLY_NO_HOURS": "الساعات مش متسجلة"
+    },
+    "deductions": "الخصومات",
+    "net": "الصافي",
+    "paid": "المصروف",
+    "loanRepaid": "سداد سلف",
+    "remaining": "المتبقي",
+    "payStatus": "الحالة",
+    "loanOutstanding": "سلفة متبقية",
+    "actions": "إجراءات",
+    "pay": "صرف راتب",
+    "deduct": "خصم",
+    "repay": "سداد سلفة من الراتب",
+    "newLoan": "سلفة جديدة",
+    "amount": "المبلغ",
+    "note": "ملاحظة",
+    "forMonth": "عن شهر {month}",
+    "status": {
+      "UNPAID": "لم يُصرف",
+      "PARTIAL": "جزئي",
+      "PAID": "مصروف"
+    },
+    "dialog": {
+      "salary": "المرتب",
+      "day": "يوم عمل",
+      "commission": "عمولة",
+      "pay": "صرف راتب",
+      "deduct": "خصم",
+      "repay": "سداد سلفة من الراتب",
+      "loan": "سلفة جديدة"
     }
   }
 }

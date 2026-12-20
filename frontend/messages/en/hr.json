@@ -112,6 +112,35 @@
     "notes": {
       "NO_SALARY_TYPE": "No type set",
       "HOURLY_NO_HOURS": "Hours not recorded"
+    },
+    "deductions": "Deductions",
+    "net": "Net",
+    "paid": "Paid",
+    "loanRepaid": "Loan repaid",
+    "remaining": "Remaining",
+    "payStatus": "Status",
+    "loanOutstanding": "Loan balance",
+    "actions": "Actions",
+    "pay": "Pay salary",
+    "deduct": "Deduct",
+    "repay": "Repay loan from pay",
+    "newLoan": "New loan",
+    "amount": "Amount",
+    "note": "Note",
+    "forMonth": "For {month}",
+    "status": {
+      "UNPAID": "Unpaid",
+      "PARTIAL": "Partial",
+      "PAID": "Paid"
+    },
+    "dialog": {
+      "salary": "Salary",
+      "day": "Work day",
+      "commission": "Commission",
+      "pay": "Pay salary",
+      "deduct": "Deduction",
+      "repay": "Repay loan from pay",
+      "loan": "New loan"
     }
   }
 }

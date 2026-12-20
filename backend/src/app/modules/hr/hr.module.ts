@@ -6,6 +6,11 @@ import { User } from '../user/user.entity';
 import { SalaryJourneyCommission } from '../salary/salary-journey-commission.entity';
 import { SalaryWorkDay } from '../salary/salary-work-day.entity';
 import { Salary } from '../salary/salary.entity';
+import { AccountModule } from '../account/account.module';
+import { TransactionModule } from '../transaction/transaction.module';
+import { PayrollEntry } from './payroll-entry.entity';
+import { SalaryLoan } from './salary-loan.entity';
+import { PayrollPaymentsService } from './payroll-payments.service';
 import { PayrollService } from './payroll.service';
 import { HrController } from './hr.controller';
 import { ExpiringDocumentsService } from './expiring-documents.service';
@@ -19,9 +24,13 @@ import { ExpiringDocumentsService } from './expiring-documents.service';
       Salary,
       SalaryWorkDay,
       SalaryJourneyCommission,
+      PayrollEntry,
+      SalaryLoan,
     ]),
+    AccountModule,
+    TransactionModule,
   ],
   controllers: [HrController],
-  providers: [ExpiringDocumentsService, PayrollService],
+  providers: [ExpiringDocumentsService, PayrollService, PayrollPaymentsService],
 })
 export class HrModule {}

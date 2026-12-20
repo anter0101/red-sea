@@ -5,7 +5,9 @@ import { SalaryJourneyCommission } from '../salary/salary-journey-commission.ent
 import { SalaryWorkDay } from '../salary/salary-work-day.entity';
 import { Salary } from '../salary/salary.entity';
 import { PayrollDTO, RecordCommissionDTO, RecordWorkDayDTO } from './dtos/payroll.dto';
-import { computePayroll, monthRange } from './payroll.util';
+import { PayrollEntry, PayrollEntryType } from './payroll-entry.entity';
+import { SalaryLoan } from './salary-loan.entity';
+import { computePayroll, monthRange, settle } from './payroll.util';
 
 const asDate = (value: string) => value as unknown as Date;
 
@@ -16,16 +18,21 @@ export class PayrollService {
     @InjectRepository(SalaryWorkDay) private readonly workDays: Repository<SalaryWorkDay>,
     @InjectRepository(SalaryJourneyCommission)
     private readonly commissions: Repository<SalaryJourneyCommission>,
+    @InjectRepository(PayrollEntry) private readonly entries: Repository<PayrollEntry>,
+    @InjectRepository(SalaryLoan) private readonly loans: Repository<SalaryLoan>,
   ) {}
 
   /** One row per person with a salary setup, for the given month. */
-  async run(month: string): Promise<PayrollDTO> {
+  async run(month: string, onlyUserId?: number): Promise<PayrollDTO> {
     const range = monthRange(month);
     if (!range) throw new BadRequestException('month must be YYYY-MM');
 
-    const [salaries, days, commissions] = await Promise.all([
+    const [salaries, days, commissions, entries, loans] = await Promise.all([
       this.salaries.find({
-        where: { deletedAt: IsNull(), user: { deletedAt: IsNull() } },
+        where: {
+          deletedAt: IsNull(),
+          user: { deletedAt: IsNull(), ...(onlyUserId ? { id: onlyUserId } : {}) },
+        },
         relations: ['user'],
       }),
       this.workDays.find({
@@ -36,7 +43,20 @@ export class PayrollService {
         where: { commissionDate: Between(asDate(range.start), asDate(range.end)) },
         relations: ['salary'],
       }),
+      this.entries.find({ where: { deletedAt: IsNull() } }),
+      this.loans.find({ where: { deletedAt: IsNull() } }),
     ]);
+
+    const sumBy = (type: PayrollEntryType, userId: number, inMonth: boolean) =>
+      entries
+        .filter((e) => e.userId === userId && e.type === type && (!inMonth || e.month === month))
+        .reduce((sum, e) => sum + Number(e.amount), 0);
+    const loanOutstanding = (userId: number) =>
+      Math.round(
+        (loans.filter((l) => l.userId === userId).reduce((s, l) => s + Number(l.amount), 0) -
+          sumBy(PayrollEntryType.LOAN_REPAYMENT, userId, false)) *
+          100,
+      ) / 100;
 
     const daysBySalary = new Map<number, number>();
     for (const d of days) daysBySalary.set(d.salary.id, (daysBySalary.get(d.salary.id) ?? 0) + 1);
@@ -58,6 +78,10 @@ export class PayrollService {
         commissionTotal: commissionBySalary.get(s.id) ?? 0,
       });
       const u = s.user;
+      const deductions = sumBy(PayrollEntryType.DEDUCTION, u.id, true);
+      const paid = sumBy(PayrollEntryType.PAYMENT, u.id, true);
+      const loanRepaid = sumBy(PayrollEntryType.LOAN_REPAYMENT, u.id, true);
+      const settlement = settle({ total: line.total, deductions, paid, loanRepaid });
       return {
         userId: u.id,
         name: [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.email || '',
@@ -65,6 +89,13 @@ export class PayrollService {
         salaryType: s.salaryType ?? undefined,
         workDays,
         ...line,
+        deductions,
+        net: settlement.net,
+        paid,
+        loanRepaid,
+        remaining: settlement.remaining,
+        payStatus: settlement.status,
+        loanOutstanding: loanOutstanding(u.id),
       };
     });
     rows.sort((a, b) => a.name.localeCompare(b.name));
@@ -72,7 +103,7 @@ export class PayrollService {
     return {
       month,
       rows,
-      grandTotal: Math.round(rows.reduce((sum, r) => sum + r.total, 0) * 100) / 100,
+      grandTotal: Math.round(rows.reduce((sum, r) => sum + r.net, 0) * 100) / 100,
     };
   }
 

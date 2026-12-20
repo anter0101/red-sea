@@ -10,6 +10,13 @@ const row: PayrollRow = {
   workDaysPay: 1000,
   commissions: 300,
   total: 5300,
+  deductions: 100,
+  net: 5200,
+  paid: 1000,
+  loanRepaid: 200,
+  remaining: 4000,
+  payStatus: 'PARTIAL',
+  loanOutstanding: 800,
 };
 
 describe('payroll helpers', () => {
@@ -22,7 +29,7 @@ describe('payroll helpers', () => {
     const csv = payrollToCsv([row], ['Name', 'Type']);
     expect(csv.split('\r\n')[0]).toBe('"Name","Type"');
     expect(csv.split('\r\n')[1]).toBe(
-      '"Ali ""Abu"" Omar","MONTHLY","20","4000","1000","300","5300"',
+      '"Ali ""Abu"" Omar","MONTHLY","20","4000","1000","300","5300","100","5200","1000","200","4000","PARTIAL","800"',
     );
   });
 });

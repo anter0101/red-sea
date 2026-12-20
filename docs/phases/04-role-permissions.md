@@ -117,3 +117,13 @@ Access that changed from the old enum roles (found by comparing every old `@Role
 - **Branch on users:** `users.branch_id` (migration `AddUserBranch`). Changing it also moves the person's employee record, so custody and office requests follow the branch.
 - **Payroll** (`/hr/payroll`, `GET /api/hr/payroll?month=YYYY-MM`): FIXED = amount; MONTHLY = amount + work days × daily price + commissions; DAILY = days × daily price; COMMISSION = days × daily price + commissions; NOLON_PERCENT = commissions; HOURLY is flagged (no hours recorded). Work days and commissions are recorded with `POST /api/hr/work-days` and `/api/hr/commissions` (`hr:edit`). `/api/salaries` also accepts `hr`.
 - **Expiry alerts** (`/hr/expiry`, `GET /api/hr/expiring-documents?days=`): personal ID, uploaded documents and driver licences that expired or expire within 30/60/90 days.
+
+## HR payroll: payments, deductions, loans
+
+- Payroll stays live (computed from salary setup, work days, commissions); nothing is posted until money moves.
+- **Pay salary** (`POST /api/hr/payroll/payments`): journal entry DR the person's `رواتب` account, CR `الخزينه`. Blocked when the treasury balance is short or the amount is more than what is still owed for the month.
+- **Deduction** (`/payroll/deductions`): lowers the month's net, no journal entry. Can be removed (`DELETE /payroll/deductions/:id`).
+- **Loan** (`POST /api/hr/loans`): DR the person's `سلف` account, CR `الخزينه`. The `سلف` leaf is created on demand for people who lack one.
+- **Loan repayment from pay** (`/payroll/loan-repayments`): DR `رواتب`, CR `سلف`; capped by the outstanding loan and the month's remaining amount.
+- Sheet columns: total, deductions, net, paid (cash + loan repaid), remaining, status (unpaid / partial / paid), loan balance. Tables `payroll_entries`, `salary_loans` (migration `CreatePayrollEntriesAndLoans`).
+- A payment cannot be reversed from the screen; fix mistakes with an accounting entry.

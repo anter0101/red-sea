@@ -10,7 +10,22 @@ export function payrollToCsv(rows: readonly PayrollRow[], headers: readonly stri
   const lines = [headers.map(cell).join(',')];
   for (const r of rows) {
     lines.push(
-      [r.name, r.salaryType ?? '', r.workDays, r.base, r.workDaysPay, r.commissions, r.total]
+      [
+        r.name,
+        r.salaryType ?? '',
+        r.workDays,
+        r.base,
+        r.workDaysPay,
+        r.commissions,
+        r.total,
+        r.deductions,
+        r.net,
+        r.paid,
+        r.loanRepaid,
+        r.remaining,
+        r.payStatus,
+        r.loanOutstanding,
+      ]
         .map(cell)
         .join(','),
     );

@@ -71,6 +71,13 @@ export interface PayrollRow {
   workDaysPay: number;
   commissions: number;
   total: number;
+  deductions: number;
+  net: number;
+  paid: number;
+  loanRepaid: number;
+  remaining: number;
+  payStatus: 'UNPAID' | 'PARTIAL' | 'PAID';
+  loanOutstanding: number;
   note?: 'NO_SALARY_TYPE' | 'HOURLY_NO_HOURS';
 }
 

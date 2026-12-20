@@ -82,3 +82,29 @@ export function monthRange(month: string): { start: string; end: string } | null
   const last = new Date(Date.UTC(year, mon, 0)).getUTCDate();
   return { start: `${month}-01`, end: `${month}-${String(last).padStart(2, '0')}` };
 }
+
+export type PayStatus = 'UNPAID' | 'PARTIAL' | 'PAID';
+
+export interface Settlement {
+  /** Pay after deductions. */
+  net: number;
+  /** Still to settle: net − cash paid − loan repaid. Never below 0. */
+  remaining: number;
+  status: PayStatus;
+}
+
+/** What is left to pay for a month, given the gross pay and what was already settled. */
+export function settle(input: {
+  total: number;
+  deductions: number;
+  paid: number;
+  loanRepaid: number;
+}): Settlement {
+  const net = round2(Math.max(0, input.total - input.deductions));
+  const settled = round2(input.paid + input.loanRepaid);
+  const remaining = round2(Math.max(0, net - settled));
+  let status: PayStatus = 'UNPAID';
+  if (net > 0 && remaining < 0.005) status = 'PAID';
+  else if (settled > 0) status = 'PARTIAL';
+  return { net, remaining, status };
+}

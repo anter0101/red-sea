@@ -1,13 +1,26 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuthGuard, AuthUser, PermissionsGuard, RequirePermission } from 'src/core/security';
 import { ExpiringDocumentsDTO, ExpiringDocumentsQueryDTO } from './dtos/expiring-documents.dto';
 import {
+  GrantLoanDTO,
   PayrollDTO,
+  PayrollMoneyDTO,
   PayrollQueryDTO,
   RecordCommissionDTO,
   RecordWorkDayDTO,
 } from './dtos/payroll.dto';
+import { PayrollPaymentsService } from './payroll-payments.service';
 import { PayrollService } from './payroll.service';
 import { ExpiringDocumentsService } from './expiring-documents.service';
 
@@ -19,6 +32,7 @@ export class HrController {
   constructor(
     private readonly expiringDocuments: ExpiringDocumentsService,
     private readonly payroll: PayrollService,
+    private readonly payments: PayrollPaymentsService,
   ) {}
 
   @Get('/expiring-documents')
@@ -51,5 +65,54 @@ export class HrController {
   async recordCommission(@Body() dto: RecordCommissionDTO, @AuthUser() user: { email?: string }) {
     const saved = await this.payroll.recordCommission(dto, user?.email);
     return { id: saved.id };
+  }
+
+  @Post('/payroll/payments')
+  @RequirePermission('hr', 'edit')
+  @ApiOperation({ summary: 'Pay salary from the treasury (journal entry)' })
+  async paySalary(@Body() dto: PayrollMoneyDTO, @AuthUser() user: { email?: string }) {
+    const saved = await this.payments.pay(dto, user?.email);
+    return { id: saved.id, transactionId: saved.transactionId };
+  }
+
+  @Post('/payroll/deductions')
+  @RequirePermission('hr', 'edit')
+  @ApiOperation({ summary: 'Deduct a penalty or discount from a month' })
+  async deduct(@Body() dto: PayrollMoneyDTO, @AuthUser() user: { email?: string }) {
+    const saved = await this.payments.deduct(dto, user?.email);
+    return { id: saved.id };
+  }
+
+  @Delete('/payroll/deductions/:id')
+  @RequirePermission('hr', 'edit')
+  @ApiOperation({ summary: 'Remove a deduction' })
+  async removeDeduction(
+    @Param('id', ParseIntPipe) id: number,
+    @AuthUser() user: { email?: string },
+  ): Promise<void> {
+    await this.payments.removeDeduction(id, user?.email);
+  }
+
+  @Post('/payroll/loan-repayments')
+  @RequirePermission('hr', 'edit')
+  @ApiOperation({ summary: 'Settle part of a loan from a month of pay (journal entry)' })
+  async repayLoan(@Body() dto: PayrollMoneyDTO, @AuthUser() user: { email?: string }) {
+    const saved = await this.payments.repayLoan(dto, user?.email);
+    return { id: saved.id, transactionId: saved.transactionId };
+  }
+
+  @Post('/loans')
+  @RequirePermission('hr', 'create')
+  @ApiOperation({ summary: 'Give a loan (سلفة) from the treasury (journal entry)' })
+  async grantLoan(@Body() dto: GrantLoanDTO, @AuthUser() user: { email?: string }) {
+    const saved = await this.payments.grantLoan(dto, user?.email);
+    return { id: saved.id, transactionId: saved.transactionId };
+  }
+
+  @Get('/payroll/entries')
+  @RequirePermission('hr', 'view')
+  @ApiOperation({ summary: 'Payments, deductions and repayments of one person and month' })
+  entries(@Query('userId', ParseIntPipe) userId: number, @Query('month') month: string) {
+    return this.payments.history(userId, month);
   }
 }
