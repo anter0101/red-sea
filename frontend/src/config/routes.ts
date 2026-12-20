@@ -17,7 +17,7 @@ export const modules = {
   custody: 'العُهد',
   'office-requests': 'طلبات المكتب',
   invoices: 'الفواتير',
-  settings: 'إعدادات الشركة',
+  settings: 'الإعدادات',
   vouchers: 'الأذونات',
   checks: 'الشيكات',
 } as const;
@@ -53,6 +53,7 @@ export const nestedRoutes = {
   'contract-car': 'سيارات تعاقد',
   'company-car': 'سيارات الشركة',
   company: 'إعدادات الشركة',
+  roles: 'الأدوار والصلاحيات',
 } as const;
 
 export const actions = {
