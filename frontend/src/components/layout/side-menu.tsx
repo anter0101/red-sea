@@ -110,7 +110,7 @@ export default function SideMenu() {
 
       <Link
         href="/settings/menu"
-        className="text-side-icon mt-auto flex flex-col items-center gap-1 text-[10px] font-medium hover:text-foreground"
+        className="text-side-icon sticky bottom-4 mt-auto flex flex-col items-center gap-1 rounded-lg bg-sidebar px-2 py-2 text-[10px] font-medium hover:text-foreground"
         aria-label="تخصيص القائمة"
       >
         <Settings className="size-5" />
