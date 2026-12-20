@@ -43,6 +43,8 @@ services:
       - .env
     environment:
       PORT: "3000"
+      # Server-side login (NextAuth) calls the backend directly; NEXT_PUBLIC_BACKEND_URL is empty.
+      BACKEND_INTERNAL_URL: http://backend:8080
       APP_RELEASE_SHA: ${APP_RELEASE_SHA:?APP_RELEASE_SHA must be the full git SHA}
     ports:
       - "127.0.0.1:13000:3000"
