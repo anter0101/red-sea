@@ -1,7 +1,11 @@
 // components/ui/info-section.tsx
 'use client';
 
+import { usePathname } from 'next/navigation';
+
 import { Button } from '@/components/ui/button';
+import { usePermissions } from '@/hooks/auth/use-permissions';
+import { writeModulesForPath } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 
 type InfoItem = {
@@ -28,6 +32,12 @@ export default function InfoSection({
   onCreate,
   className,
 }: InfoSectionProps) {
+  // Edit and create follow the page's module permissions.
+  const pathname = usePathname();
+  const { can } = usePermissions();
+  const modules = writeModulesForPath(pathname);
+  const canEdit = !modules || can(modules, 'edit');
+  const canCreate = !modules || can(modules, 'create');
   return (
     <div className={cn('w-full flex flex-col gap-2 bg-white shadow-sm border rounded-xl p-4 ')}>
       {/* Header */}
@@ -35,7 +45,7 @@ export default function InfoSection({
         <div className="flex items-center justify-between pb-2 border-b h-12">
           <h2 className="text-lg font-semibold ">{title}</h2>
 
-          {showCreate && (
+          {showCreate && canCreate && (
             <Button
               onClick={onCreate}
               variant="ghost"
@@ -45,7 +55,7 @@ export default function InfoSection({
             </Button>
           )}
 
-          {showEdit && (
+          {showEdit && canEdit && (
             <Button
               onClick={onEdit}
               variant="ghost"

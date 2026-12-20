@@ -10,6 +10,7 @@ import { useGetAllGovernments } from '@/apis/governments/get-all-governments';
 import InfoSection from '@/components/common/info-section';
 import ReusableCard from '@/components/common/reusable-card';
 import EntityToggleTabs from '@/components/common/toggle-tabs';
+import { CanHere } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -231,13 +232,15 @@ export default function ClientPageClient({ clientId }: { clientId: string }) {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Button
-                  onClick={() => router.push(`/clients/${clientId}/delivery-prices/create`)}
-                  size="sm"
-                >
-                  <Plus className="h-4 w-4 ml-2" />
-                  {t('delivery-prices.add-button')}
-                </Button>
+                <CanHere action="create">
+                  <Button
+                    onClick={() => router.push(`/clients/${clientId}/delivery-prices/create`)}
+                    size="sm"
+                  >
+                    <Plus className="h-4 w-4 ml-2" />
+                    {t('delivery-prices.add-button')}
+                  </Button>
+                </CanHere>
               </div>
             </div>
 

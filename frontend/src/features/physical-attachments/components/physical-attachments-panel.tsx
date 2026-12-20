@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { CanHere } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import { useGetCarById } from '@/features/cars/apis/get-by-id';
 import { useGetTrailerById } from '@/features/trailers/apis/get-by-id';
@@ -57,7 +58,9 @@ function formatPrice(value?: number | string | null) {
 
 function formatPlate(vehicle?: { plateNumber?: string; plateLetters?: string }) {
   const letters = formatPlateLettersForDisplay(vehicle?.plateLetters);
-  return [vehicle?.plateNumber?.trim(), letters === EMPTY_DISPLAY ? '' : letters].filter(Boolean).join(' ');
+  return [vehicle?.plateNumber?.trim(), letters === EMPTY_DISPLAY ? '' : letters]
+    .filter(Boolean)
+    .join(' ');
 }
 
 export default function PhysicalAttachmentsPanel({ vehicleType, vehicleId }: Props) {
@@ -117,32 +120,36 @@ export default function PhysicalAttachmentsPanel({ vehicleType, vehicleId }: Pro
         header: t('columns.actions'),
         cell: ({ row }) => (
           <div className="flex items-center justify-center gap-1">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={(event) => {
-                event.stopPropagation();
-                setEditing(row.original);
-                setFormOpen(true);
-              }}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              {t('actions.edit')}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="text-destructive hover:text-destructive"
-              onClick={(event) => {
-                event.stopPropagation();
-                setPendingDelete(row.original);
-              }}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t('actions.delete')}
-            </Button>
+            <CanHere action="edit">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setEditing(row.original);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                {t('actions.edit')}
+              </Button>
+            </CanHere>
+            <CanHere action="delete">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="text-destructive hover:text-destructive"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setPendingDelete(row.original);
+                }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t('actions.delete')}
+              </Button>
+            </CanHere>
           </div>
         ),
       },
@@ -160,7 +167,9 @@ export default function PhysicalAttachmentsPanel({ vehicleType, vehicleId }: Pro
   const printDate = new Date().toLocaleDateString('en-GB');
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: ['طباعة فحص', formatPlate(vehicle) || vehicle?.code, printDate].filter(Boolean).join(' '),
+    documentTitle: ['طباعة فحص', formatPlate(vehicle) || vehicle?.code, printDate]
+      .filter(Boolean)
+      .join(' '),
     pageStyle: '@page { size: A4; margin: 12mm; }',
   });
 
@@ -176,10 +185,12 @@ export default function PhysicalAttachmentsPanel({ vehicleType, vehicleId }: Pro
             <Printer className="h-4 w-4" />
             {t('actions.print')}
           </Button>
-          <Button type="button" onClick={openCreate} className="gap-2">
-            <Plus className="h-4 w-4" />
-            {t('actions.add')}
-          </Button>
+          <CanHere action="create">
+            <Button type="button" onClick={openCreate} className="gap-2">
+              <Plus className="h-4 w-4" />
+              {t('actions.add')}
+            </Button>
+          </CanHere>
         </div>
       </div>
 

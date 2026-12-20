@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import { Loader2, Plus } from 'lucide-react';
 
 import { StoredFileLink } from '@/components/common/stored-file-link';
+import { CanHere } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import { Dropzone, DropzoneEmptyState } from '@/components/ui/dropzone';
 import {
@@ -124,19 +125,21 @@ export default function DriverAttachmentsPanel({
           {file ? <p className="text-sm mt-2">{file.name}</p> : null}
         </Dropzone>
 
-        <Button
-          type="button"
-          onClick={handleUpload}
-          disabled={isUploading || isPending || !file}
-          className="w-fit"
-        >
-          {isUploading || isPending ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Plus className="w-4 h-4" />
-          )}
-          {t('attachments.upload')}
-        </Button>
+        <CanHere action="create">
+          <Button
+            type="button"
+            onClick={handleUpload}
+            disabled={isUploading || isPending || !file}
+            className="w-fit"
+          >
+            {isUploading || isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            {t('attachments.upload')}
+          </Button>
+        </CanHere>
       </div>
     </div>
   );

@@ -1,7 +1,13 @@
 import { filterMenuByPermissions } from '@/components/layout/filter-menu-by-permissions';
 import type { SideMenuItem } from '@/utils/icons';
 
-import { canOpenPath, hasPermission, homeForPermissions, modulesForPath } from '../permissions';
+import {
+  actionForPath,
+  canOpenPath,
+  hasPermission,
+  homeForPermissions,
+  modulesForPath,
+} from '../permissions';
 
 describe('permissions', () => {
   it('maps routes to modules', () => {
@@ -26,6 +32,28 @@ describe('permissions', () => {
     expect(hasPermission(['branches:view'], ['office', 'branches'])).toBe(true);
     expect(homeForPermissions(['office:view'])).toBe('office');
     expect(homeForPermissions([])).toBeNull();
+  });
+});
+
+describe('create and update pages', () => {
+  it('maps the page to the action it performs', () => {
+    expect(actionForPath('/ar/cars/create')).toBe('create');
+    expect(actionForPath('/en/cars/3/update')).toBe('edit');
+    expect(actionForPath('/ar/trips/create-delegate')).toBe('create');
+    expect(actionForPath('/ar/cars/3')).toBe('view');
+  });
+
+  it('blocks create/update pages without that action', () => {
+    const viewOnly = ['cars:view'];
+    expect(canOpenPath('/ar/cars', viewOnly)).toBe(true);
+    expect(canOpenPath('/ar/cars/create', viewOnly)).toBe(false);
+    expect(canOpenPath('/ar/cars/3/update', ['cars:view', 'cars:edit'])).toBe(true);
+    expect(canOpenPath('/ar/cars/3/update', viewOnly)).toBe(false);
+  });
+
+  it('custody writes need branches, not office', () => {
+    expect(canOpenPath('/ar/custody/create', ['office:view', 'office:create'])).toBe(false);
+    expect(canOpenPath('/ar/custody/create', ['branches:view', 'branches:create'])).toBe(true);
   });
 });
 

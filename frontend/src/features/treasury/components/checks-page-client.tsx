@@ -8,6 +8,7 @@ import { Plus } from 'lucide-react';
 
 import TablePagination from '@/components/common/table-pagination';
 import { DataTable } from '@/components/main-table/data-table';
+import { CanHere } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatMoney } from '@/features/invoices/components/money';
@@ -85,15 +86,19 @@ export default function ChecksPageClient() {
         <h1 className="text-2xl font-bold">{t('checksTitle')}</h1>
         <div className="flex gap-2">
           {receivable ? (
-            <Button onClick={() => setFromInvoices(true)}>
-              <Plus className="h-4 w-4" />
-              {t('receiveFromInvoices')}
-            </Button>
+            <CanHere action="create">
+              <Button onClick={() => setFromInvoices(true)}>
+                <Plus className="h-4 w-4" />
+                {t('receiveFromInvoices')}
+              </Button>
+            </CanHere>
           ) : null}
-          <Button variant={receivable ? 'outline' : 'default'} onClick={() => setCreating(true)}>
-            <Plus className="h-4 w-4" />
-            {receivable ? t('receiveManually') : t('issueCheck')}
-          </Button>
+          <CanHere action="create">
+            <Button variant={receivable ? 'outline' : 'default'} onClick={() => setCreating(true)}>
+              <Plus className="h-4 w-4" />
+              {receivable ? t('receiveManually') : t('issueCheck')}
+            </Button>
+          </CanHere>
         </div>
       </div>
       <Tabs

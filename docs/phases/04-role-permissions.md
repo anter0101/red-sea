@@ -99,4 +99,6 @@ Access that changed from the old enum roles (found by comparing every old `@Role
 - `EntitiesToolbar` hides the add button unless the role has `create` on the page's module (module comes from `modulesForPath`).
 - Edit and delete buttons in the cars, trailers, suppliers, employees (branches), warehouse and transactions (accounting) tables are wrapped in `<Can>`.
 - The home dashboard only calls the stats and count endpoints for modules the role can view, and hides the cards and sections of the others.
-- Not done: edit/delete buttons inside detail pages, wizards and attachment panels still show; the API refuses them with 403.
+- Create and update pages (wizards, forms) are blocked by middleware: a `/create` page needs `create`, an `/update` page needs `edit` on the page's module (custody writes need `branches`).
+- `InfoSection` (edit/create), `EntityHeader` (delete) and the maintenance, physical-attachment, driver-attachment and checks panels follow the page's module through `<CanHere action>`.
+- Not covered: `/office/issue` and `/office/policy` only need `office:view` in the UI; the API enforces create/edit.

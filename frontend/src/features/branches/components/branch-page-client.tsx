@@ -8,6 +8,7 @@ import ExportButton from '@/components/common/export-button';
 import ReusableCard from '@/components/common/reusable-card';
 import TablePagination from '@/components/common/table-pagination';
 import EntityToggleTabs from '@/components/common/toggle-tabs';
+import { CanHere } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import DeleteEmployeeDialog from '@/features/employees/components/delete-employee-dialog';
 import EmployeesTable from '@/features/employees/components/employees-table';
@@ -87,12 +88,7 @@ export default function BranchPageClient({ branchId }: { branchId: string }) {
   return (
     <div className="pageContainer flex flex-col gap-6">
       <div className="w-full flex justify-center">
-        <EntityToggleTabs
-          tabs={tabs}
-          value={activeTab}
-          defaultTab="emp"
-          onChange={setActiveTab}
-        />
+        <EntityToggleTabs tabs={tabs} value={activeTab} defaultTab="emp" onChange={setActiveTab} />
       </div>
 
       {activeTab === 'emp' && (
@@ -126,9 +122,11 @@ export default function BranchPageClient({ branchId }: { branchId: string }) {
           <div className="w-full flex items-center justify-between">
             <h2 className="text-2xl font-bold">{t('sections.employees')}</h2>
             <div className="flex gap-2">
-              <Button onClick={handleAddEmployee}>
-                <Plus className="w-4 h-4" /> {t('actions.add-employee')}
-              </Button>
+              <CanHere action="create">
+                <Button onClick={handleAddEmployee}>
+                  <Plus className="w-4 h-4" /> {t('actions.add-employee')}
+                </Button>
+              </CanHere>
               <ExportButton onExport={exportData} isExporting={isExporting} />
             </div>
           </div>
@@ -150,9 +148,7 @@ export default function BranchPageClient({ branchId }: { branchId: string }) {
         </div>
       )}
 
-      {activeTab === 'trips' && (
-        <JourneyList scope={{ branchId: Number(branchId) }} showStats />
-      )}
+      {activeTab === 'trips' && <JourneyList scope={{ branchId: Number(branchId) }} showStats />}
 
       {activeTab === 'accounts' && (
         <div className="flex flex-col gap-4">

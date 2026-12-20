@@ -8,7 +8,7 @@ import ExportButton from '@/components/common/export-button';
 import { Button } from '@/components/ui/button';
 import { getRouteTitle } from '@/config/routes';
 import { usePermissions } from '@/hooks/auth/use-permissions';
-import { modulesForPath } from '@/lib/permissions';
+import { writeModulesForPath } from '@/lib/permissions';
 
 type EntityToolbarProps = {
   onAdd?: () => void;
@@ -32,7 +32,7 @@ export default function EntitiesToolbar({
 
   // The add button follows the page's module: no `create` permission, no button.
   const { can } = usePermissions();
-  const modules = modulesForPath(pathname);
+  const modules = writeModulesForPath(pathname);
   const canAdd = !modules || can(modules, 'create');
 
   return (

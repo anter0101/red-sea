@@ -1,5 +1,6 @@
 'use client';
 import { Plus } from 'lucide-react';
+import { CanHere } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import ExportButton from '@/components/common/export-button';
 
@@ -23,10 +24,12 @@ export default function ActivityToolbar({
       <div className="flex gap-2">
         <ExportButton onExport={onExport} isExporting={isExporting} />
         {showAdd && (
-          <Button onClick={onAdd}>
-            <Plus className="w-4 h-4" />
-            اضافة/تعديل النشاط المالـي
-          </Button>
+          <CanHere action="create">
+            <Button onClick={onAdd}>
+              <Plus className="w-4 h-4" />
+              اضافة/تعديل النشاط المالـي
+            </Button>
+          </CanHere>
         )}
       </div>
     </div>

@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { CanHere } from '@/components/common/can';
 import { Button } from '@/components/ui/button';
 import { useGetCarById } from '@/features/cars/apis/get-by-id';
 import { useGetTrailerById } from '@/features/trailers/apis/get-by-id';
@@ -121,28 +122,32 @@ export default function MaintenancePanel({ carId, trailerId }: Props) {
         header: t('columns.actions'),
         cell: ({ row }) => (
           <div className="flex items-center justify-center gap-1">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setEditing(row.original);
-                setFormOpen(true);
-              }}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              {t('actions.edit')}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="text-destructive hover:text-destructive"
-              onClick={() => setPendingDelete(row.original)}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t('actions.delete')}
-            </Button>
+            <CanHere action="edit">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setEditing(row.original);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                {t('actions.edit')}
+              </Button>
+            </CanHere>
+            <CanHere action="delete">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="text-destructive hover:text-destructive"
+                onClick={() => setPendingDelete(row.original)}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t('actions.delete')}
+              </Button>
+            </CanHere>
           </div>
         ),
       },
@@ -164,10 +169,12 @@ export default function MaintenancePanel({ carId, trailerId }: Props) {
           <h2 className="text-lg font-semibold text-foreground">{t('title')}</h2>
           <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <Button type="button" onClick={openCreate} className="gap-2">
-          <Plus className="h-4 w-4" />
-          {t('actions.add')}
-        </Button>
+        <CanHere action="create">
+          <Button type="button" onClick={openCreate} className="gap-2">
+            <Plus className="h-4 w-4" />
+            {t('actions.add')}
+          </Button>
+        </CanHere>
       </div>
 
       {isLoading && (
