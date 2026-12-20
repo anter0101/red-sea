@@ -35,6 +35,18 @@ export interface InvoiceJourneyRow {
   claimUnitPrice: number | null;
 }
 
+export interface InvoiceCheck {
+  id: number;
+  direction: 'RECEIVABLE' | 'PAYABLE';
+  checkNumber: string;
+  kind: 'POST_DATED' | 'OPEN';
+  status: 'PENDING' | 'SETTLED';
+  amount: number;
+  partyName: string;
+  bankName: string | null;
+  accountNumber: string | null;
+}
+
 export interface InvoiceView {
   id: number;
   code: string;
@@ -55,6 +67,8 @@ export interface InvoiceView {
   transactionId: number | null;
   /** Receipt voucher that collected it; null while unpaid. */
   voucherNumber: number | null;
+  /** Check that paid it, when it was collected by check. */
+  check: InvoiceCheck | null;
   journeyCount: number;
   journeys: InvoiceJourneyRow[];
 }

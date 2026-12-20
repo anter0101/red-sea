@@ -3,6 +3,7 @@ import { BaseEntity } from 'src/core/utils/base.entity';
 import { Client } from '../factory/client.entity';
 import { Transaction } from '../transaction/transaction.entity';
 import { InvoiceJourney } from './invoice-journey.entity';
+import { Check } from '../treasury/check.entity';
 import { Voucher } from '../treasury/voucher.entity';
 
 @Entity('invoices')
@@ -61,6 +62,9 @@ export class Invoice extends BaseEntity {
   @ManyToOne(() => Voucher, { nullable: true })
   @JoinColumn({ name: 'voucher_id' })
   voucher?: Voucher | null;
+
+  /** Check that paid this invoice, loaded by the list query only. */
+  check?: Check | null;
 
   @OneToMany(() => InvoiceJourney, (row) => row.invoice)
   journeys?: InvoiceJourney[];

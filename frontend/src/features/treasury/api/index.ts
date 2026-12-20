@@ -80,7 +80,11 @@ export const useSettleCheck = (id: number, onSuccess: () => void) =>
   useCreate<Check, Error, SettleCheckBody>({
     endPoint: `/api/checks/${id}/settle`,
     queryKey: ['checks'],
-    onSuccess,
+    onSuccess: () => {
+      // The invoices screen shows the status of the check that paid each invoice.
+      queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      onSuccess();
+    },
   });
 
 export const useCollectInvoices = (onSuccess: (voucher: Voucher) => void) =>
